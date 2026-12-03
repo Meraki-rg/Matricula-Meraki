@@ -1,0 +1,48 @@
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 15px;
+}
+
+th, td {
+  text-align: left;
+  padding: 10px 8px;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+}
+
+th { color: var(--mute); font-weight: 600; }
+td.n { text-align: right; white-space: nowrap; }
+
+.section-title {
+  margin: 22px 0 8px;
+  color: var(--teal);
+}
+
+.section-title.spaced { margin-top: 26px; }
+
+/* En móvil, cada fila de .stack se apila como tarjeta usando data-l como etiqueta */
+@media (max-width: 600px) {
+  table { font-size: 13px; }
+  .stack thead { display: none; }
+  .stack tr {
+    display: grid;
+    padding-block: 10px;
+    border-bottom: 1px solid var(--line);
+  }
+  .stack td {
+    display: flow-root;
+    border: 0;
+    padding: 3px 0;
+    padding-inline-start: 8em;
+    text-align: start;
+  }
+  .stack td::before {
+    content: attr(data-l);
+    float: inline-start;
+    width: 7.5em;
+    margin-inline-start: -8em;
+    color: var(--mute);
+  }
+  .stack td:empty { display: none; }
+}

@@ -1,0 +1,25 @@
+.sum {
+  margin: 0;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 8px 18px;
+}
+
+.sum dt { color: var(--mute); }
+.sum dd { margin: 0; font-weight: 600; }
+
+.total {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  border-top: 2px dashed var(--line);
+  margin-top: 18px;
+  padding-top: 14px;
+}
+
+.total b {
+  font-family: var(--font-display);
+  font-size: 30px;
+  color: var(--coralInk);
+  white-space: nowrap;
+}

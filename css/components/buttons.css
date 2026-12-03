@@ -1,0 +1,29 @@
+.acts {
+  display: flex;
+  gap: 12px;
+  justify-content: space-between;
+  margin-top: 26px;
+  flex-wrap: wrap;
+}
+
+.btn {
+  font: inherit;
+  font-weight: 700;
+  font-size: 16px;
+  min-height: 48px;
+  padding: 0 24px;
+  border-radius: 99px;
+  border: 0;
+  cursor: pointer;
+  background: var(--coral);
+  color: #fff;
+}
+
+.btn.ghost {
+  background: transparent;
+  color: var(--ink);
+  border: 2px solid var(--line);
+}
+
+.btn:focus-visible { outline: 3px solid var(--sun); outline-offset: 2px; }
+.btn:disabled { opacity: .45; cursor: not-allowed; }

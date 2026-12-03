@@ -1,0 +1,26 @@
+/* VOICE: friendly, clear, made for parents on a phone from a WhatsApp link
+   IDEA: a competition number bib / entry card that fills in step by step
+   PICTURE: the form itself, under a coral band with a looping ribbon line
+   COLOUR and TYPE: coral #ff5a5f dominant, deep teal #0f4c5c support, sunny #ffc145 accent; Fredoka + Figtree
+   LAYOUT: one calm column, stepper on top, sticky actions at the bottom on phones */
+:root {
+  color-scheme: light dark;
+
+  --bg: light-dark(#fff7f3, #141a1c);
+  --card: light-dark(#ffffff, #1d2528);
+  --ink: light-dark(#1b2326, #f1eeea);
+  --mute: light-dark(#5f6b6f, #a8b2b5);
+  --line: light-dark(#f0dcd4, #2e3a3e);
+  --soft: light-dark(#ffe9e2, #2a2023);
+
+  --coral: #ff5a5f;
+  --coralInk: light-dark(#d93c42, #ff8589);
+  --teal: light-dark(#0f4c5c, #7fd0de);
+  --sun: #ffc145;
+
+  --font-body: Figtree, system-ui, sans-serif;
+  --font-display: Fredoka, Figtree, sans-serif;
+}
+
+:root[data-theme=light] { color-scheme: light; }
+:root[data-theme=dark]  { color-scheme: dark; }

@@ -1,0 +1,31 @@
+.steps {
+  display: flex;
+  gap: 6px;
+  margin: 0 0 22px;
+  padding: 0;
+  list-style: none;
+}
+
+.steps li {
+  flex: 1;
+  text-align: center;
+  font-size: 13px;
+  color: var(--mute);
+}
+
+.steps li::before {
+  content: "";
+  display: block;
+  height: 6px;
+  border-radius: 9px;
+  background: var(--line);
+  margin-bottom: 6px;
+}
+
+.steps li.on { color: var(--ink); font-weight: 700; }
+.steps li.on::before { background: var(--coral); }
+.steps li.done::before { background: var(--teal); }
+
+@media (max-width: 520px) {
+  .steps li span { display: none; }
+}

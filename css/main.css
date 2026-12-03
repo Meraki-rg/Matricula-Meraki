@@ -1,0 +1,20 @@
+/* Punto de entrada de estilos. El orden importa: base → layout → componentes → utilidades. */
+@import url("base/variables.css");
+@import url("base/reset.css");
+@import url("base/typography.css");
+
+@import url("layout/header.css");
+@import url("layout/main.css");
+
+@import url("components/stepper.css");
+@import url("components/options.css");
+@import url("components/meter.css");
+@import url("components/tag.css");
+@import url("components/forms.css");
+@import url("components/buttons.css");
+@import url("components/summary.css");
+@import url("components/confirmation.css");
+@import url("components/tables.css");
+
+@import url("utilities/animations.css");
+@import url("utilities/helpers.css");

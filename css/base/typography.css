@@ -1,0 +1,23 @@
+h1, h2, h3 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  line-height: 1.05;
+  text-wrap: balance;
+  margin: 0;
+}
+
+h2 {
+  font-size: 28px;
+  margin-bottom: 6px;
+}
+
+.lead {
+  color: var(--mute);
+  margin: 0 0 20px;
+}
+
+.note {
+  font-size: 13px;
+  color: var(--mute);
+  margin-top: 18px;
+}

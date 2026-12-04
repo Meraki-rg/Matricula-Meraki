@@ -1,32 +1,43 @@
-import { getSede, gruposPorEdad, libres, ocupados } from '../../services/grupos.js';
+import { CONTENIDO } from '../../data/contenido.js';
+import { DIAS } from '../../data/grupos.js';
+import { edadTexto, filtrarGrupos, getModalidad, getSede, horarioTexto, libres, ocupados, precioTexto } from '../../services/grupos.js';
 import { state } from '../../state/store.js';
 import { edadDe } from '../../utils/dates.js';
-import { crc } from '../../utils/format.js';
+import { esc, whatsapp } from '../../utils/format.js';
 import { acciones } from '../components.js';
+import { icono } from '../icons.js';
 
 function tarjetaGrupo(g) {
   const quedan = libres(g);
   const pct = Math.min(100, Math.round((ocupados(g) / g.cupo) * 100));
   return `
     <button class="opt" data-grupo="${g.id}" aria-pressed="${state.grupo === g.id}" ${quedan ? '' : 'disabled'}>
-      <b>${g.nombre}</b>
-      <small>${g.horario}</small>
-      <small>${g.min}–${g.max} años · ${crc(g.precio)} al mes</small>
-      <div class="meter"><i class="${quedan ? '' : 'full'}" style="width:${pct}%"></i></div>
+      <b>${esc(g.nombre)}</b>
+      <span class="dias dias-chicos" aria-hidden="true">${Object.entries(DIAS).map(([id, [ini]]) => `<i class="${g.dias.includes(id) ? 'si' : ''}">${ini}</i>`).join('')}</span>
+      <small>${icono('reloj')} ${esc(horarioTexto(g))}</small>
+      <small>${edadTexto(g)} · ${precioTexto(g)} al mes</small>
+      <span class="meter"><i class="${quedan ? '' : 'full'}" style="--w:${pct}%"></i></span>
       <span class="tag ${quedan ? '' : 'no'}">${quedan ? `Quedan ${quedan} de ${g.cupo}` : 'Grupo lleno'}</span>
+      <span class="opt-check">${icono('check')}</span>
     </button>`;
 }
 
 export function pasoGrupo() {
   const edad = edadDe(state.nac);
-  const grupos = gruposPorEdad(state.sede, edad);
+  const s = getSede(state.sede);
+  const m = getModalidad(state.modalidad);
+  const grupos = filtrarGrupos(state.sede, { modalidad: state.modalidad, edad, soloIngreso: true });
+  const aviso = `Hola, busco grupo ${m.nombre.toLowerCase()} para ${edad} años en la sede de ${s.nombre}.`;
   const contenido = grupos.length
     ? `<div class="opts">${grupos.map(tarjetaGrupo).join('')}</div>`
-    : `<p>No hay grupos para ${edad} años en esta sede. Escríbanos por WhatsApp y le avisamos cuando abra uno.</p>`;
+    : `<div class="vacio">
+        <p>No hay grupos de modalidad ${esc(m.nombre.toLowerCase())} para ${edad} años en esta sede.</p>
+        <a class="btn ghost" href="${whatsapp(CONTENIDO.contacto.whatsapp, aviso)}" target="_blank" rel="noopener">${icono('whatsapp')} Avísenme cuando abra uno</a>
+      </div>`;
 
   return `
-    <h2>Escoja el grupo</h2>
-    <p class="lead">${getSede(state.sede).nombre} · ${edad} años</p>
+    <h2 tabindex="-1">Escoja el grupo</h2>
+    <p class="lead">${esc(s.nombre)} · ${esc(m.nombre)} · ${edad} años</p>
     ${contenido}
     ${acciones('next', !!state.grupo)}`;
 }

@@ -1,54 +1,71 @@
-# Matrícula de gimnasia
+# Meraki · Academia de Gimnasia Rítmica
 
-Prototipo de página web para que una academia de gimnasia con dos sedes reciba matrículas en línea. La idea es reemplazar el link de Canva que hoy se envía por WhatsApp.
+Sitio de matrícula para las familias de la academia (sedes **Naranjo** y **San Ramón**). No es la página de marketing: es para quienes ya las conocen en persona o por redes. Reemplaza el link de Canva que hoy se envía por WhatsApp. Está pensado primero para el celular.
 
-## Cómo funciona
+## Recorrido
 
-La página está pensada para usarse en el celular y lleva a los padres por cinco pasos:
+| Ruta | Pantalla |
+|---|---|
+| `#inicio` | Portada: bienvenida tipo ojo de huracán (la cinta gira y descubre la página), la cinta queda enmarcando la información (en computadora sigue al mouse), noche estrellada y una pelotita que salta sobre los botones |
+| `#sedes` | Escoger sede |
+| `#sede/naranjo` | Menú de la sede: Ubicación, Modalidades, Horarios y Matricular |
+| `#sede/:id/ubicacion` | Dirección, botones a Google Maps / Waze / WhatsApp y mapa a pedido |
+| `#sede/:id/horarios?modalidad=competitiva` | Grupos por modalidad, filtros por edad y día, cupos |
+| `#sede/:id/modalidades` · `#modalidades` | Recreativa vs Competitiva + mini test "¿No sabe cuál escoger?" |
+| `#sede/:id/matricula` | Matrícula con la sede ya escogida (pasos: modalidad → edad → grupo → datos → confirmar) |
+| `#matricula` | Matrícula completa, empezando por la sede |
+| `#cupos` | Vista interna de la academia: cupos y matrículas guardadas |
 
-1. **Sede:** se escoge entre Sede 1 y Sede 2.
-2. **Edad:** con la fecha de nacimiento se calcula la edad y solo se muestran los grupos de ese rango.
-3. **Grupo:** cada grupo muestra su horario, la mensualidad y los cupos disponibles. Los grupos llenos aparecen bloqueados.
-4. **Datos:** información del alumno y del encargado, contacto de emergencia, condiciones de salud y aceptación del reglamento.
-5. **Confirmación:** resumen con el total a pagar, un código de matrícula y un mensaje listo para copiar y enviar por WhatsApp.
+## Dónde se cambia cada cosa
 
-Además incluye una vista **Cupos (academia)** con los espacios ocupados y libres de cada grupo y la lista de matrículas registradas.
+- **Textos:** `js/data/contenido.js` (todo lo marcado `TODO` está pendiente de confirmar).
+- **Sedes:** `js/data/sedes.js` (dirección, enlaces de mapas).
+- **Modalidades:** `js/data/modalidades.js`.
+- **Grupos, horarios, precios y cupos:** `js/data/grupos.js`.
+- **Precio de matrícula:** `js/config/constants.js`.
+- **Colores y fuentes:** `css/base/variables.css` y `css/base/typography.css`.
 
 ## Estructura
 
 ```
-├── index.html              # Solo el marcado; carga css/main.css y js/main.js
+├── index.html
+├── assets/
+│   ├── img/      # logos, aparatos y fotos del equipo (WebP optimizado)
+│   └── fonts/    # Mont, Mont Heavy, Mont ExtraLight y Eyeful (woff2, recortadas)
 ├── css/
-│   ├── main.css            # Punto de entrada: importa todo en orden
-│   ├── base/               # Variables (colores, fuentes), reset, tipografía
-│   ├── layout/             # Encabezado y contenedor principal
-│   ├── components/         # Stepper, opciones, formularios, botones, tablas…
-│   └── utilities/          # Animaciones y clases auxiliares
+│   ├── main.css          # importa todo en orden
+│   ├── base/             # variables de marca, reset, tipografía
+│   ├── layout/           # barra, contenedor, hero
+│   ├── components/       # botones, tarjetas, chips, opciones, horarios, ubicación…
+│   └── utilities/        # animaciones (todas respetan prefers-reduced-motion)
 └── js/
-    ├── main.js             # Punto de entrada
-    ├── router.js           # Decide qué vista mostrar según el #hash
-    ├── config/             # Constantes (precio de matrícula, pasos, clave de storage)
-    ├── data/               # Datos de sedes y grupos
-    ├── services/           # Lógica de negocio (cupos) y persistencia (localStorage)
-    ├── state/              # Estado del asistente
-    ├── utils/              # Formato de moneda, escape de HTML, fechas
-    ├── views/              # Plantillas HTML: componentes, cupos y cada paso (steps/)
-    ├── events/             # Manejadores de clics e inputs
-    └── ui/                 # Comportamientos de interfaz (tablas apilables en móvil)
+    ├── main.js · router.js   # rutas por #hash con transiciones entre pantallas
+    ├── config/ data/ services/ state/ utils/
+    ├── views/                # una vista por pantalla + steps/ de la matrícula
+    ├── events/               # clics e inputs de la matrícula
+    └── ui/                   # cinta animada, pelotita de los botones, revelar al hacer scroll, toques, celebración
 ```
+
+Sin dependencias ni paso de compilación: HTML, CSS y JavaScript con módulos ES.
 
 ## Cómo probarlo
 
-Usa módulos ES (`type="module"`), así que hay que abrirlo desde un servidor local (el navegador bloquea módulos con `file://`). Cualquiera de estas opciones sirve:
+Hay que abrirlo desde un servidor local (los módulos ES no funcionan con `file://`):
 
 ```bash
 npx serve .
-# o
-python -m http.server 8000
 ```
 
-O con la extensión **Live Server** de VS Code.
+O con la extensión **Live Server** de VS Code (clic derecho en `index.html` → *Open with Live Server*).
 
-## Estado
+## Accesibilidad y movimiento
 
-Es una versión de demostración: los grupos, horarios y precios son de ejemplo, y las matrículas solo se guardan en el navegador (`localStorage`). Lo siguiente sería conectarla a una base de datos (por ejemplo, Supabase) y cargar la información real de la academia.
+- Botones de al menos 44 px, foco visible y contraste revisado (texto blanco solo sobre morado).
+- La animación de la portada tiene botón de pausa y se detiene sola fuera de pantalla. La bienvenida sale cada vez que se carga la página (no al volver al inicio desde otra pantalla).
+- Con "reducir movimiento" activado en el teléfono o la computadora, todo queda quieto.
+
+## Notas
+
+- **Fuentes:** Mont Heavy y Mont ExtraLight son versiones *DEMO*; las letras con tilde, ñ, ¿ ¡ se muestran con la fuente del sistema. Para usar la tipografía completa hay que comprar la licencia.
+- **Datos:** horarios y precios 2026 tomados del Canva; los cupos todavía son de ejemplo y las matrículas solo se guardan en el navegador (`localStorage`). El siguiente paso es conectarlo a una base de datos.
+- `recursos_meraki/` contiene los originales de marca (pesados); el sitio solo usa `assets/`.

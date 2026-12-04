@@ -1,0 +1,22 @@
+import { MODALIDADES } from '../../data/modalidades.js';
+import { state } from '../../state/store.js';
+import { esc } from '../../utils/format.js';
+import { acciones, imagen } from '../components.js';
+import { icono } from '../icons.js';
+
+export function pasoModalidad() {
+  const opciones = MODALIDADES.map((m) => `
+    <button class="opt opt-grande tono-${m.color}" data-modalidad="${m.id}" aria-pressed="${state.modalidad === m.id}">
+      <span class="opt-img">${imagen(m.aparato)}</span>
+      <b>${esc(m.nombre)}</b>
+      <small>${esc(m.resumen)}</small>
+      ${m.nota ? `<small class="opt-nota">${esc(m.nota)}</small>` : ''}
+      <span class="opt-check">${icono('check')}</span>
+    </button>`).join('');
+
+  return `
+    <h2 tabindex="-1">¿Qué modalidad?</h2>
+    <p class="lead">Así le mostramos solo los grupos que le sirven. <a href="${state.sede ? `#sede/${state.sede}/modalidades` : '#modalidades'}">Comparar modalidades</a></p>
+    <div class="opts">${opciones}</div>
+    ${acciones('next', !!state.modalidad)}`;
+}

@@ -1,0 +1,246 @@
+/* ── Tarjetas-enlace (sedes, menú de sede, modalidades) ─────────────────── */
+.tarjeta-link {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  isolation: isolate;
+  border-radius: var(--radio);
+  padding: 22px;
+  background: var(--tono, var(--card));
+  color: var(--tono-tinta, var(--ink));
+  text-decoration: none;
+  box-shadow: var(--sombra);
+  transition: box-shadow .3s, scale .15s;
+}
+
+.tarjeta-link:hover { box-shadow: var(--sombra-alta); }
+.tarjeta-link:active { scale: .98; }
+.tarjeta-link h2, .tarjeta-link h3 { color: inherit; }
+
+.flecha {
+  position: absolute;
+  right: 16px;
+  bottom: 16px;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: rgba(255, 255, 255, .45);
+  color: var(--tono-tinta, var(--ink));
+  transition: translate .35s var(--ease-spring), background .2s;
+}
+
+.flecha .ic { width: 22px; height: 22px; }
+.tarjeta-link:hover .flecha { translate: 5px 0; background: rgba(255, 255, 255, .7); }
+.tono-morado .flecha { background: rgba(255, 255, 255, .18); }
+
+/* inclinación 3D con mouse + brillo que sigue al puntero */
+[data-tilt] {
+  transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transform-style: preserve-3d;
+}
+
+[data-tilt]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  border-radius: inherit;
+  background: radial-gradient(circle at var(--mx, 50%) var(--my, 50%), rgba(255, 255, 255, .35), transparent 55%);
+  opacity: 0;
+  transition: opacity .3s;
+}
+
+[data-tilt]:hover::after { opacity: 1; }
+
+/* ── Sedes ── */
+.sede-card { min-height: 250px; padding: 24px 24px 76px; }
+.sede-card .kicker { color: inherit; opacity: .85; }
+.sede-card h2 { font-size: clamp(44px, 11vw, 68px); margin-bottom: 12px; max-width: 70%; }
+
+.sede-card-lugar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 6px;
+  font-weight: 700;
+}
+
+.sede-card-dato { margin: 0; }
+.sede-card-dato b { font-family: var(--font-display); font-size: 28px; font-weight: 900; }
+
+.sede-card-deco {
+  position: absolute;
+  z-index: -1;
+  right: -36px;
+  top: -30px;
+  width: 58%;
+  max-width: 230px;
+  transition: rotate 1s var(--ease-spring), scale 1s var(--ease-spring);
+}
+
+.sede-card-deco img { width: 100%; height: auto; }
+.sede-card:hover .sede-card-deco { rotate: 25deg; scale: 1.1; }
+
+/* ── Menú de la sede ── */
+.sede-menu-deco {
+  position: absolute;
+  z-index: -1;
+  right: -60px;
+  top: -10px;
+  width: min(46vw, 300px);
+  opacity: .9;
+  pointer-events: none;
+}
+
+.sede-menu-deco img { width: 100%; height: auto; }
+
+.chip-accion { text-decoration: none; color: var(--ink); }
+
+.menu-grid {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(2, 1fr);
+}
+
+.menu-card {
+  min-height: 168px;
+  padding: 18px 18px 64px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.menu-card h2 { font-size: clamp(22px, 5.6vw, 30px); }
+.menu-card p { margin: 0; font-size: 14px; }
+.menu-card .tag { align-self: flex-start; margin-top: 4px; }
+.m-horarios { grid-column: 1 / -1; }
+.m-matricular { grid-column: 1 / -1; min-height: 140px; }
+.m-matricular .tag { background: var(--lima-claro); color: var(--negro); }
+
+.menu-ic {
+  width: 52px;
+  height: 52px;
+  border-radius: 18px;
+  display: grid;
+  place-items: center;
+  background: rgba(255, 255, 255, .55);
+  margin-bottom: 6px;
+}
+
+.tono-morado .menu-ic { background: rgba(255, 255, 255, .16); }
+.menu-ic .ic { width: 28px; height: 28px; }
+
+@media (min-width: 760px) {
+  .menu-grid { grid-template-columns: repeat(4, 1fr); }
+  .m-matricular, .m-horarios { grid-column: auto; }
+  .menu-card { min-height: 220px; }
+}
+
+/* ── Modalidades ── */
+.mod-card {
+  position: relative;
+  border-radius: var(--radio);
+  background: var(--card);
+  box-shadow: var(--sombra);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  transition: box-shadow .3s, outline-color .3s;
+  outline: 4px solid transparent;
+  outline-offset: 3px;
+}
+
+.mod-card-top {
+  position: relative;
+  padding: 24px 24px 22px;
+  background: var(--tono);
+  color: var(--tono-tinta);
+  min-height: 210px;
+}
+
+.mod-card-top .tag { background: rgba(255, 255, 255, .7); color: var(--negro); }
+.mod-card-top h2 { font-size: clamp(36px, 9vw, 52px); margin: 12px 0 8px; max-width: 70%; }
+.mod-card-top p { margin: 0; max-width: 34ch; }
+
+.mod-card-img {
+  position: absolute;
+  right: -14px;
+  top: -10px;
+  width: 40%;
+  max-width: 180px;
+  transition: rotate .8s var(--ease-spring), scale .8s var(--ease-spring);
+}
+
+.mod-card-img img { width: 100%; height: auto; }
+.mod-card:hover .mod-card-img { rotate: -14deg; scale: 1.08; }
+
+.mod-puntos {
+  list-style: none;
+  margin: 0;
+  padding: 18px 22px 4px;
+  display: grid;
+  gap: 14px;
+}
+
+.mod-puntos li { display: flex; gap: 12px; align-items: flex-start; }
+.mod-puntos .ic { width: 26px; height: 26px; color: var(--tono-texto); margin-top: 2px; }
+.mod-puntos b { display: block; font-size: 14px; letter-spacing: .04em; text-transform: uppercase; color: var(--tono-texto); }
+
+.mod-nota {
+  margin: 12px 22px 0;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: var(--tono-suave);
+  font-size: 14px;
+}
+
+.mod-ctas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 18px 22px 22px;
+  margin-top: auto;
+}
+
+.mod-card.sugerida { outline-color: var(--tono); box-shadow: var(--sombra-alta); }
+
+.mod-card.sugerida::before {
+  content: "Sugerida";
+  position: absolute;
+  z-index: 3;
+  left: 22px;
+  top: -2px;
+  padding: 4px 12px 6px;
+  border-radius: 0 0 12px 12px;
+  background: var(--negro);
+  color: var(--blanco);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+/* tabla de resumen */
+.resumen { margin-top: 40px; }
+.resumen h2 { margin-bottom: 14px; }
+
+.tabla-scroll { overflow-x: auto; border-radius: var(--radio); box-shadow: var(--sombra); }
+
+.comparar {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--card);
+  font-size: 15px;
+}
+
+.comparar th, .comparar td { padding: 14px 16px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); }
+.comparar tbody tr:last-child > * { border-bottom: 0; }
+.comparar tbody th { color: var(--mute); font-weight: 700; white-space: nowrap; }
+.comparar thead th { background: var(--tono); color: var(--tono-tinta); font-family: var(--font-display); font-weight: 900; font-size: 18px; }
+
+
+/* el texto de la cabecera siempre por encima del aparato decorativo */
+.mod-card-top > :not(.mod-card-img) { position: relative; z-index: 1; }
+.mod-card-top h2 { font-size: clamp(34px, 8vw, 46px); }
+.mod-card-img { width: 32%; max-width: 140px; right: -22px; top: -22px; opacity: .95; }

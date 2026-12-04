@@ -1,31 +1,55 @@
+.progreso {
+  height: 8px;
+  border-radius: 99px;
+  background: var(--gris-claro);
+  overflow: hidden;
+  margin-bottom: 14px;
+}
+
+.progreso i {
+  display: block;
+  height: 100%;
+  width: max(var(--p), 8px);
+  border-radius: inherit;
+  background: var(--degradado);
+  background-size: 300px 100%;
+  transition: width .6s var(--ease-out);
+}
+
 .steps {
   display: flex;
-  gap: 6px;
-  margin: 0 0 22px;
+  gap: 4px;
+  margin: 0 0 24px;
   padding: 0;
   list-style: none;
 }
 
 .steps li {
   flex: 1;
+  display: grid;
+  justify-items: center;
+  gap: 4px;
   text-align: center;
-  font-size: 13px;
+  font-size: 12px;
   color: var(--mute);
 }
 
-.steps li::before {
-  content: "";
-  display: block;
-  height: 6px;
-  border-radius: 9px;
-  background: var(--line);
-  margin-bottom: 6px;
+.steps b {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--gris-claro);
+  font-size: 13px;
+  transition: background .3s, color .3s, scale .4s var(--ease-spring);
 }
 
+.steps b .ic { width: 16px; height: 16px; stroke-width: 3; }
 .steps li.on { color: var(--ink); font-weight: 700; }
-.steps li.on::before { background: var(--coral); }
-.steps li.done::before { background: var(--teal); }
+.steps li.on b { background: var(--morado); color: var(--blanco); scale: 1.12; }
+.steps li.done b { background: var(--turquesa); color: var(--negro); }
 
 @media (max-width: 520px) {
-  .steps li span { display: none; }
+  .steps li:not(.on) span { display: none; }
 }

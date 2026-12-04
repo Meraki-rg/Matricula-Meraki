@@ -1,0 +1,325 @@
+/* ── Hero del inicio ─────────────────────────────────────────────────────── */
+.hero {
+  position: relative;
+  min-height: 100svh;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  isolation: isolate;
+  padding: 58px 28px 36px; /* espacio a los lados para que el marco de la cinta no se corte */
+  touch-action: pan-y;
+}
+
+.hero-fondo {
+  position: absolute;
+  inset: -15%;
+  z-index: -3;
+  /* manchas difuminadas con los colores de la marca: sutiles, para quien se fija */
+  background:
+    radial-gradient(circle at 85% 12%, rgba(120, 200, 196, .62), transparent 38%),
+    radial-gradient(circle at 8% 78%, rgba(176, 132, 192, .55), transparent 42%),
+    radial-gradient(circle at 72% 96%, rgba(195, 216, 111, .5), transparent 34%),
+    radial-gradient(circle at 14% 18%, rgba(195, 216, 111, .28), transparent 30%),
+    radial-gradient(circle at 92% 58%, rgba(176, 132, 192, .22), transparent 28%),
+    var(--gris-claro);
+}
+
+.hero-cinta {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+  pointer-events: none;
+  overflow: visible;
+}
+
+.cinta { filter: drop-shadow(0 8px 10px rgba(94, 52, 139, .14)); }
+.cinta-cola { stop-color: #5E348B; transition: stop-color 1.2s; }
+.cinta-brillo { fill: #fff; opacity: .38; }
+.varilla { stroke: #A9A6A7; stroke-width: 4; stroke-linecap: round; transition: opacity .4s; }
+
+/* contenido */
+.hero-in {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 460px;
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  gap: 20px;
+}
+
+.hero-logo {
+  height: clamp(130px, 21svh, 220px);
+  margin-bottom: 28px; /* aire entre el logo y el marco de la cinta */
+  width: auto;
+  view-transition-name: marca;
+}
+
+/* la tarjeta de la información: blanca, con un borde lila finito y una sombra suave */
+.hero-texto {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  padding: 22px 18px 20px;
+  border-radius: 30px;
+  background: rgba(255, 255, 255, .9);
+  border: 1px solid rgba(188, 155, 199, .38);
+  box-shadow:
+    inset 0 1px 0 #fff,
+    0 26px 60px -20px rgba(94, 52, 139, .3),
+    0 10px 22px -12px rgba(94, 52, 139, .2);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.hero-hola {
+  margin: 0 0 -6px;
+  font-family: var(--font-fun);
+  font-size: clamp(30px, 8vw, 46px);
+  line-height: 1;
+  color: var(--morado);
+  rotate: -5deg;
+}
+
+.hero h1 {
+  font-size: clamp(30px, 8.4vw, 42px);
+  line-height: 1;
+  text-wrap: balance;
+}
+
+.hero-lead {
+  margin: 0;
+  max-width: 40ch;
+  color: var(--mute);
+  font-size: 16px;
+}
+
+.hero-ctas {
+  display: grid;
+  width: 100%;
+  max-width: 380px;
+  gap: 30px; /* espacio para que la pelotita salte entre los botones */
+  margin-top: 34px;
+}
+
+.hero-pista {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 2px 0 0;
+  font-size: 14px;
+  color: var(--mute);
+}
+
+.hero-pista .ic { width: 22px; height: 22px; color: var(--turquesa-texto); }
+
+/* controles */
+.hero-pausa {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  z-index: 2;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 0;
+  display: grid;
+  place-items: center;
+  background: color-mix(in srgb, var(--blanco) 75%, transparent);
+  box-shadow: var(--sombra);
+  cursor: pointer;
+}
+
+.hero-pausa .ic { grid-area: 1 / 1; width: 20px; height: 20px; }
+.hero-pausa .ic-play { display: none; }
+.hero-pausa[aria-pressed=true] .ic-play { display: block; }
+.hero-pausa[aria-pressed=true] .ic-pausa { display: none; }
+
+/* pensado para celular en vertical: en computadora se mantiene la misma columna, centrada */
+@media (min-width: 700px) {
+  .hero { padding-block: 36px; }
+  .hero-in { gap: 16px; }
+  .hero-logo { height: clamp(120px, 17svh, 200px); margin-bottom: 26px; }
+  .hero-ctas { margin-top: 28px; gap: 28px; }
+  .hero-texto { padding: 22px 28px 18px; }
+}
+
+/* sin movimiento la cinta queda quieta: la pista no aplica */
+html:not(.motion) .hero-pista { display: none; }
+
+/* ── Noche estrellada: puntitos, estrellas y luceros que destellan a destiempo ── */
+.hero-estrellas { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+
+.astro, .chispa {
+  position: absolute;
+  width: var(--t, 14px);
+  height: var(--t, 14px);
+  pointer-events: none;
+}
+
+.astro { translate: -50% -50%; opacity: 0; }
+
+.astro svg, .chispa svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  fill: #fff;
+  overflow: visible;
+  /* halo morado y blanco para que se vean sobre el fondo claro */
+  filter: drop-shadow(0 0 1.5px rgba(94, 52, 139, .9)) drop-shadow(0 0 6px rgba(94, 52, 139, .4)) drop-shadow(0 0 10px #fff);
+}
+
+.punto {
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff 45%, rgba(255, 255, 255, .6) 70%, transparent 72%);
+  filter: drop-shadow(0 0 1.5px rgba(94, 52, 139, .85)) drop-shadow(0 0 5px rgba(94, 52, 139, .45)) drop-shadow(0 0 8px #fff);
+}
+
+.lucero svg {
+  filter: drop-shadow(0 0 2px rgba(94, 52, 139, .95)) drop-shadow(0 0 9px rgba(94, 52, 139, .45)) drop-shadow(0 0 16px #fff);
+}
+
+.motion .punto { animation: titilar var(--dur, 2s) var(--del, 0s) ease-in-out infinite; }
+.motion .estrella { animation: destello var(--dur, 5s) var(--del, 0s) ease-in-out infinite; }
+.motion .lucero { animation: lucero var(--dur, 7s) var(--del, 0s) ease-in-out infinite; }
+html:not(.motion) .astro { opacity: .85; }
+.chispa { z-index: 6; }
+
+@keyframes titilar {
+  0%, 100% { opacity: 0; scale: .3; }
+  30% { opacity: 1; scale: 1; }
+  45% { opacity: .35; scale: .7; }
+  60% { opacity: 1; scale: 1.1; }
+  80% { opacity: 0; scale: .4; }
+}
+
+@keyframes destello {
+  0%, 55%, 100% { opacity: 0; scale: .2; rotate: var(--giro, 0deg); }
+  68% { opacity: 1; scale: 1; rotate: calc(var(--giro, 0deg) + 35deg); }
+  74% { opacity: .7; scale: .85; }
+  86% { opacity: 0; scale: .4; rotate: calc(var(--giro, 0deg) + 80deg); }
+}
+
+@keyframes lucero {
+  0%, 50%, 100% { opacity: 0; scale: .1; rotate: 0deg; }
+  62% { opacity: 1; scale: 1.1; rotate: 20deg; }
+  70% { opacity: .85; scale: .9; rotate: 28deg; }
+  78% { opacity: 1; scale: 1; rotate: 36deg; }
+  92% { opacity: 0; scale: .2; rotate: 60deg; }
+}
+
+/* ── Intro: el velo morado que la cinta va borrando ─────────────────────── */
+.hero-velo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 4;
+  pointer-events: none;
+  transition: opacity .6s ease-out;
+}
+
+.hero.intro .hero-cinta { z-index: 6; }
+
+/* margen de tul: el ruedo translúcido del velo */
+.velo-tul { opacity: .45; }
+
+/* borde del velo: un hilo color perla, limpio y con un brillo suave */
+.velo-borde {
+  fill: none;
+  stroke: rgba(255, 255, 255, .75);
+  stroke-width: 1.4;
+  filter: drop-shadow(0 0 5px rgba(255, 255, 255, .55));
+}
+.hero.intro .hero-estrellas { z-index: 5; }
+
+.hero.intro .cinta-cola { stop-color: #E6D8EC; }
+.hero.fin-intro .hero-velo { opacity: 0; }
+.hero:not(.intro) .hero-velo { display: none; }
+.hero-pausa { z-index: 7; }
+
+/* con intro, el contenido ya está en su lugar debajo del velo: sin animaciones de entrada */
+.hero.con-intro .palabra,
+.hero.con-intro :is(.hero-logo, .hero-hola, .hero-lead, .hero-ctas, .hero-pista) { animation: none; }
+
+/* durante la bienvenida no se puede hacer nada más: sin scroll y el velo recibe los toques */
+html.en-intro, html.en-intro body { overflow: hidden; overscroll-behavior: none; }
+.hero.intro .hero-velo { pointer-events: auto; touch-action: none; cursor: default; }
+.hero.fin-intro .hero-velo { pointer-events: none; }
+.hero.intro .hero-pausa { visibility: hidden; }
+
+/* ── Pelotita que salta sobre los botones ─────────────────────────────── */
+.hero-ctas { position: relative; }
+
+.pelotita, .pelotita-sombra {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 32px;
+  height: 32px;
+  pointer-events: none;
+  will-change: transform;
+}
+
+/* la gotita que revienta: salpicaduras y el celeste que pinta el botón */
+.gotita {
+  position: absolute;
+  z-index: 3;
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(circle at 35% 30%, #fff 0 22%, #9EDCD8 45%, #50BBB8);
+}
+
+.pintura {
+  position: absolute;
+  z-index: -1; /* encima del color del botón, debajo del texto */
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(circle, #B4E6E2 0 50%, #93D6D2);
+  transform: translate(-50%, -50%) scale(0);
+}
+
+.btn.pintado { color: var(--ink); transition: color .3s; }
+
+/* botones del inicio: letra seria (Mont) con forma viva, como gelatina que respira muy suave */
+.hero-ctas .btn {
+  min-height: 56px;
+  font-size: 17px;
+  letter-spacing: .01em;
+  border-radius: 30px 34px 30px 36px / 32px 28px 34px 30px;
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, .28),
+    inset 0 -3px 0 rgba(0, 0, 0, .1),
+    0 10px 22px -6px var(--sombra-btn, rgba(94, 52, 139, .35));
+}
+.hero-ctas .btn-verde { --sombra-btn: rgba(122, 140, 20, .35); }
+.motion .hero-ctas .btn { animation: gelatina 7s ease-in-out infinite; }
+.motion .hero-ctas .btn-verde { animation-duration: 8.5s; animation-delay: -3s; }
+@keyframes gelatina {
+  0%, 100% { border-radius: 30px 34px 30px 36px / 32px 28px 34px 30px; }
+  33% { border-radius: 36px 28px 34px 30px / 28px 34px 30px 33px; }
+  66% { border-radius: 32px 36px 28px 32px / 34px 30px 28px 34px; }
+}
+/* la flechita invita a avanzar de vez en cuando */
+.motion .hero-ctas .btn .ic:last-child { animation: invita 3.6s 2s ease-in-out infinite; }
+@keyframes invita { 0%, 70%, 100% { translate: 0 0; } 80% { translate: 5px 0; } 90% { translate: 0 0; } }
+
+.pelotita {
+  z-index: 2;
+  border-radius: 50%;
+  transform-origin: 50% 100%;
+  background: url('../../assets/img/pelota.webp') center / contain no-repeat; /* la pelota de los recursos de la marca */
+  filter: drop-shadow(0 2px 3px rgba(26, 112, 109, .3));
+}
+
+.pelotita-sombra {
+  z-index: 1;
+  height: 9px;
+  border-radius: 50%;
+  background: rgba(54, 30, 80, .45);
+  filter: blur(1.5px);
+  transform-origin: 50% 50%;
+}

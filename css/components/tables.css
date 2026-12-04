@@ -11,19 +11,20 @@ th, td {
   vertical-align: top;
 }
 
-th { color: var(--mute); font-weight: 600; }
+th { color: var(--mute); font-weight: 700; }
 td.n { text-align: right; white-space: nowrap; }
 
 .section-title {
   margin: 22px 0 8px;
-  color: var(--teal);
+  color: var(--morado);
 }
 
-.section-title.spaced { margin-top: 26px; }
+.section-title:first-child { margin-top: 0; }
+.section-title.spaced { margin-top: 30px; }
 
 /* En móvil, cada fila de .stack se apila como tarjeta usando data-l como etiqueta */
 @media (max-width: 600px) {
-  table { font-size: 13px; }
+  table.stack { font-size: 14px; }
   .stack thead { display: none; }
   .stack tr {
     display: grid;

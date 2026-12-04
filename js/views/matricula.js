@@ -1,9 +1,35 @@
-import { PASO_EXITO } from '../config/constants.js';
-import { state } from '../state/store.js';
-import { stepper } from './components.js';
+import { getSede } from '../services/grupos.js';
+import { celebrar } from '../ui/celebrar.js';
+import { pasoActual, prepararMatricula, state } from '../state/store.js';
+import { encabezado, nota, stepper } from './components.js';
 import { PASOS_VISTAS } from './steps/index.js';
 
-export function vistaMatricula() {
-  const encabezado = state.paso < PASO_EXITO ? stepper() : '';
-  return `<div class="fade">${encabezado}${PASOS_VISTAS[state.paso]()}</div>`;
-}
+export const vistaMatricula = {
+  id: 'matricula',
+  nivel: ({ sede }) => (sede ? 3 : 1),
+  titulo: ({ sede }) => (sede ? `Matrícula · Sede ${getSede(sede).nombre}` : 'Matrícula · Meraki'),
+  padre: ({ sede }) => (sede ? [`#sede/${sede}`, `Sede ${getSede(sede).nombre}`] : ['#inicio', 'Inicio']),
+  entrar({ sede, query }) {
+    prepararMatricula({ sede, modalidad: query.modalidad });
+  },
+  html({ sede }) {
+    const paso = pasoActual();
+    const enExito = paso === 'exito';
+    const s = sede ? getSede(sede) : null;
+    return `
+      <div class="pagina pagina-matricula">
+        ${enExito ? '' : encabezado({ kicker: s ? `Sede ${s.nombre}` : 'Meraki', titulo: 'Matrícula' })}
+        <div class="card card-matricula">
+          ${enExito ? '' : stepper()}
+          <div class="paso paso-${state.dir}" data-paso="${paso}">${PASOS_VISTAS[paso]()}</div>
+        </div>
+        ${nota()}
+      </div>`;
+  },
+  montar() {
+    if (pasoActual() === 'exito' && !state.celebrado) {
+      state.celebrado = true;
+      celebrar();
+    }
+  },
+};

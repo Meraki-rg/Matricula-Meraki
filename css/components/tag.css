@@ -2,13 +2,14 @@
   display: inline-block;
   font-size: 13px;
   font-weight: 700;
-  padding: 2px 10px;
+  padding: 3px 11px;
   border-radius: 99px;
-  background: var(--sun);
-  color: #3b2a00;
+  background: var(--lima-claro);
+  color: var(--negro);
   margin-top: 8px;
   white-space: nowrap;
 }
 
-.tag.no { background: var(--coral); color: #fff; }
+.tag.no { background: var(--negro); color: var(--blanco); }
 .tag.flat { margin: 0; }
+.tag-suave { background: var(--gris-claro); margin: 0; }

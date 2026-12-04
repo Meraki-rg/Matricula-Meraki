@@ -1,3 +1,14 @@
+.ic {
+  width: 1.25em;
+  height: 1.25em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex: none;
+}
+
 .acts {
   display: flex;
   gap: 12px;
@@ -7,23 +18,82 @@
 }
 
 .btn {
-  font: inherit;
-  font-weight: 700;
-  font-size: 16px;
+  position: relative;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font: 700 16px/1.1 var(--font-body);
   min-height: 48px;
   padding: 0 24px;
   border-radius: 99px;
   border: 0;
   cursor: pointer;
-  background: var(--coral);
-  color: #fff;
+  background: var(--morado);
+  color: var(--blanco);
+  text-decoration: none;
+  box-shadow: 0 8px 18px rgba(94, 52, 139, .28);
+  transform: translate(var(--tx, 0), var(--ty, 0));
+  transition: transform .3s var(--ease-out), scale .15s, background .2s, box-shadow .2s;
 }
+
+.btn:hover { background: var(--morado-oscuro); box-shadow: 0 12px 26px rgba(94, 52, 139, .34); }
+.btn:active { scale: .96; }
+.btn .ic { width: 20px; height: 20px; transition: translate .3s var(--ease-out); }
+.btn:hover .ic:last-child { translate: 3px 0; }
+
+.btn-grande { min-height: 58px; padding: 0 30px; font-size: 18px; }
+.btn-chico { min-height: 44px; padding: 0 18px; font-size: 15px; box-shadow: none; }
 
 .btn.ghost {
-  background: transparent;
+  background: var(--blanco);
   color: var(--ink);
-  border: 2px solid var(--line);
+  box-shadow: inset 0 0 0 2px var(--gris);
 }
 
-.btn:focus-visible { outline: 3px solid var(--sun); outline-offset: 2px; }
-.btn:disabled { opacity: .45; cursor: not-allowed; }
+.btn.ghost:hover { box-shadow: inset 0 0 0 2px var(--morado); }
+
+.btn-verde { background: var(--lima-claro); color: var(--ink); box-shadow: 0 8px 18px rgba(122, 140, 20, .28); }
+.btn-verde:hover { background: #B6CC5E; box-shadow: 0 12px 26px rgba(122, 140, 20, .34); }
+
+.btn-turquesa { background: var(--turquesa); color: var(--negro); box-shadow: 0 8px 18px rgba(26, 112, 109, .25); }
+.btn-turquesa:hover { background: #45ABA8; }
+
+.btn-claro { background: var(--blanco); color: var(--morado); box-shadow: 0 10px 24px rgba(0, 0, 0, .2); }
+.btn-claro:hover { background: var(--lila-suave); }
+
+.btn-whatsapp { background: #25D366; color: var(--negro); box-shadow: 0 8px 18px rgba(37, 211, 102, .3); }
+.btn-whatsapp:hover { background: #1FBE5B; }
+
+.btn:disabled { opacity: .4; cursor: not-allowed; box-shadow: none; }
+.btn:disabled:active { scale: none; }
+
+/* botón con apariencia de enlace */
+.link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 44px;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+/* onda al tocar */
+.onda {
+  position: absolute;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: .22;
+  transform: scale(0);
+  pointer-events: none;
+  animation: onda .65s var(--ease-out) forwards;
+}
+
+@keyframes onda { to { transform: scale(1); opacity: 0; } }

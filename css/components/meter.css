@@ -1,7 +1,8 @@
 .meter {
+  display: block;
   height: 8px;
   border-radius: 9px;
-  background: var(--line);
+  background: var(--gris-claro);
   margin-top: 10px;
   overflow: hidden;
 }
@@ -9,7 +10,9 @@
 .meter i {
   display: block;
   height: 100%;
-  background: var(--teal);
+  width: var(--w);
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--turquesa), var(--morado));
 }
 
-.meter i.full { background: var(--coral); }
+.meter i.full { background: var(--mute); }

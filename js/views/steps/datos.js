@@ -14,7 +14,7 @@ const campo = (id, etiqueta, tipo = 'text', extra = '') => `
 export function pasoDatos() {
   const d = state.datos;
   return `
-    <h2>Datos</h2>
+    <h2 tabindex="-1">Datos</h2>
     <p class="lead">Los campos con * son obligatorios.</p>
     <fieldset>
       <legend>Alumno o alumna</legend>

@@ -2,24 +2,36 @@
   margin: 0;
   display: grid;
   grid-template-columns: auto 1fr;
-  gap: 8px 18px;
+  gap: 10px 18px;
 }
 
 .sum dt { color: var(--mute); }
-.sum dd { margin: 0; font-weight: 600; }
+.sum dd { margin: 0; font-weight: 700; }
+
+.aviso {
+  margin: 18px 0 0;
+  padding: 12px 16px;
+  border-radius: 14px;
+  background: var(--lila-suave);
+  border-left: 4px solid var(--morado);
+  font-size: 15px;
+}
 
 .total {
   display: flex;
   justify-content: space-between;
   align-items: baseline;
+  gap: 12px;
   border-top: 2px dashed var(--line);
   margin-top: 18px;
   padding-top: 14px;
+  flex-wrap: wrap;
 }
 
 .total b {
   font-family: var(--font-display);
-  font-size: 30px;
-  color: var(--coralInk);
+  font-weight: 900;
+  font-size: 32px;
+  color: var(--morado);
   white-space: nowrap;
 }

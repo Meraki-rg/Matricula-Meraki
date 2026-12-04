@@ -1,5 +1,27 @@
-// Datos de ejemplo de las sedes de la academia.
+// Sedes de la academia.
+// Waze: enlaces reales del Canva. TODO: dirección exacta escrita y, si lo tienen, el enlace de Google Maps
+// (si "maps" queda vacío, se busca con el texto de "mapa").
 export const SEDES = [
-  { id: 's1', nombre: 'Sede 1', dir: 'Dirección de la sede 1' },
-  { id: 's2', nombre: 'Sede 2', dir: 'Dirección de la sede 2' },
+  {
+    id: 'naranjo',
+    nombre: 'Naranjo',
+    lugar: 'Naranjo, Alajuela',
+    dir: 'Toque «Abrir en Waze» para llegar directo.', // TODO: dirección exacta escrita
+    mapa: 'Naranjo, Alajuela, Costa Rica',
+    maps: '',
+    waze: 'https://waze.com/ul/hd1u12j2h1',
+    color: 'turquesa',
+    aparato: 'pelota',
+  },
+  {
+    id: 'san-ramon',
+    nombre: 'San Ramón',
+    lugar: 'San Ramón, Alajuela',
+    dir: 'Toque «Abrir en Waze» para llegar directo.', // TODO: dirección exacta escrita
+    mapa: 'San Ramón, Alajuela, Costa Rica',
+    maps: '',
+    waze: 'https://waze.com/ul/hd1gcmttcb',
+    color: 'morado',
+    aparato: 'aro',
+  },
 ];

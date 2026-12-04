@@ -1,32 +1,41 @@
-import { PASO_EXITO } from '../config/constants.js';
 import { getGrupo, libres } from '../services/grupos.js';
 import { agregarRegistro, borrarRegistros } from '../services/storage.js';
-import { resetState, state } from '../state/store.js';
+import { nuevaMatricula, pasoActual, pasosActivos, state } from '../state/store.js';
 import { edadDe } from '../utils/dates.js';
 import { render } from '../router.js';
 import { textoEdad } from '../views/steps/edad.js';
 import { leerDatos, validarDatos } from '../views/steps/datos.js';
 
-const PASO_DATOS = 3;
+const mostrarError = (msg) => {
+  document.getElementById('err').textContent = msg;
+};
 
-const mostrarError = (msg) => { document.getElementById('err').textContent = msg; };
+/** Cambia de paso con animación en la dirección indicada. */
+function irAPaso(paso, dir) {
+  state.paso = paso;
+  state.dir = dir;
+  render();
+}
+
+/** Re-pinta tras escoger una opción, sin animar el paso y dejando el foco en la opción. */
+function seleccionar(selector) {
+  state.dir = 'quieto';
+  render({ enfocar: selector });
+}
 
 const acciones = {
   back() {
-    if (state.paso === PASO_DATOS) leerDatos();
-    state.paso--;
-    render();
+    if (pasoActual() === 'datos') leerDatos();
+    irAPaso(state.paso - 1, 'atras');
   },
   next() {
-    state.paso++;
-    render();
+    irAPaso(state.paso + 1, 'adelante');
   },
   datos() {
     leerDatos();
     const error = validarDatos(state.datos);
     if (error) return mostrarError(error);
-    state.paso++;
-    render();
+    irAPaso(state.paso + 1, 'adelante');
   },
   fin() {
     if (!libres(getGrupo(state.grupo))) {
@@ -35,17 +44,17 @@ const acciones = {
     agregarRegistro({
       cod: 'M-' + String(Date.now()).slice(-5),
       sede: state.sede,
+      modalidad: state.modalidad,
       grupo: state.grupo,
       nac: state.nac,
       ...state.datos,
       fecha: new Date().toLocaleString('es-CR'),
     });
-    state.paso = PASO_EXITO;
-    render();
+    irAPaso(pasosActivos().length, 'adelante');
   },
   nueva() {
-    resetState();
-    render();
+    nuevaMatricula();
+    irAPaso(0, 'atras');
   },
   copiar(boton) {
     navigator.clipboard.writeText(document.getElementById('msg').textContent).then(
@@ -61,17 +70,22 @@ const acciones = {
 
 function onClick(e) {
   const boton = e.target.closest('button');
-  if (!boton) return;
-  const { sede, grupo, a } = boton.dataset;
+  if (!boton || !boton.closest('#app')) return;
+  const { sede, modalidad, grupo, a } = boton.dataset;
 
   if (sede) {
     if (state.sede !== sede) state.grupo = null;
     state.sede = sede;
-    return render();
+    return seleccionar(`[data-sede="${sede}"]`);
+  }
+  if (modalidad) {
+    if (state.modalidad !== modalidad) state.grupo = null;
+    state.modalidad = modalidad;
+    return seleccionar(`[data-modalidad="${modalidad}"]`);
   }
   if (grupo) {
     state.grupo = grupo;
-    return render();
+    return seleccionar(`[data-grupo="${grupo}"]`);
   }
   acciones[a]?.(boton);
 }
@@ -89,5 +103,4 @@ function onInput(e) {
 export function initEventos(app) {
   app.addEventListener('click', onClick);
   app.addEventListener('input', onInput);
-  window.addEventListener('hashchange', render);
 }

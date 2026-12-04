@@ -3,10 +3,60 @@
   min-width: 0;
 }
 
+html {
+  -webkit-text-size-adjust: 100%;
+  scroll-padding-top: calc(var(--bar-h) + 12px);
+}
+
 body {
   margin: 0;
   background: var(--bg);
   color: var(--ink);
   font: 16px/1.55 var(--font-body);
   overflow-x: clip;
+  -webkit-tap-highlight-color: transparent;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
 }
+
+img, svg { display: block; max-width: 100%; }
+
+button { font: inherit; color: inherit; }
+
+[hidden] { display: none !important; }
+
+:focus-visible {
+  outline: 3px solid var(--foco);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+/* Solo para lectores de pantalla */
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.defs { position: absolute; }
+
+.saltar {
+  position: fixed;
+  left: 12px;
+  top: 12px;
+  translate: 0 -200%;
+  z-index: 200;
+  background: var(--morado);
+  color: #fff;
+  padding: 12px 18px;
+  border-radius: 99px;
+  font-weight: 700;
+  text-decoration: none;
+  transition: translate .2s;
+}
+
+.saltar:focus { translate: none; }

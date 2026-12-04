@@ -1,17 +1,63 @@
-import { GRUPOS } from '../data/grupos.js';
+import { DIAS, GRUPOS } from '../data/grupos.js';
+import { MODALIDADES } from '../data/modalidades.js';
 import { SEDES } from '../data/sedes.js';
+import { crc } from '../utils/format.js';
 import { getRegistros } from './storage.js';
 
 export const getGrupo = (id) => GRUPOS.find((g) => g.id === id);
 export const getSede = (id) => SEDES.find((s) => s.id === id);
+export const getModalidad = (id) => MODALIDADES.find((m) => m.id === id);
 export const gruposDeSede = (sedeId) => GRUPOS.filter((g) => g.sede === sedeId);
 
-/** Grupos de una sede aptos para una edad. */
-export const gruposPorEdad = (sedeId, edad) =>
-  gruposDeSede(sedeId).filter((g) => edad >= g.min && edad <= g.max);
+/** Grupo al que se puede matricular directamente (los niveles avanzados los asigna la entrenadora). */
+export const abierto = (g) => g.ingreso !== false;
+
+/** Grupos de una sede, opcionalmente filtrados por modalidad, edad, día y si aceptan ingreso directo. */
+export const filtrarGrupos = (sedeId, { modalidad, edad, dia, soloIngreso } = {}) =>
+  gruposDeSede(sedeId).filter(
+    (g) =>
+      (!modalidad || g.modalidad === modalidad) &&
+      (edad == null || (g.min != null && edad >= g.min && edad <= g.max)) &&
+      (!dia || g.dias.includes(dia)) &&
+      (!soloIngreso || abierto(g)),
+  );
 
 /** Cupos ocupados: los iniciales más las matrículas registradas. */
 export const ocupados = (g) => g.ocup + getRegistros().filter((r) => r.grupo === g.id).length;
 
 /** Cupos libres (nunca negativo). */
 export const libres = (g) => Math.max(0, g.cupo - ocupados(g));
+
+/** "Lun y Mié", "Lun, Mié y Vie"; con o=true: "Mar y/o Jue". */
+export function diasTexto(dias, o = false) {
+  const n = dias.map((d) => DIAS[d][1]);
+  return n.length > 1 ? `${n.slice(0, -1).join(', ')} ${o ? 'y/o' : 'y'} ${n.at(-1)}` : n[0];
+}
+
+/** Hora de la clase; si cada día tiene su hora: "Mar 5:30 – 7:00 pm y/o Sáb 11:00 am – 12:30 pm". */
+export const horaTexto = (g) =>
+  g.tramos ? g.tramos.map((t) => `${diasTexto(t.dias)} ${t.hora}`).join(g.o ? ' y/o ' : ' · ') : g.hora;
+
+/** "Lun y Mié · 3:00 – 4:00 pm" */
+export const horarioTexto = (g) => (g.tramos ? horaTexto(g) : `${diasTexto(g.dias, g.o)} · ${g.hora}`);
+
+/** "5–8", "12+" o null cuando va según nivel. */
+export const rangoTexto = (min, max) => (min == null ? null : max >= 99 ? `${min}+` : `${min}–${max}`);
+
+/** "5–8 años", "12 años o más", "Según nivel". */
+export const edadTexto = (g) =>
+  g.min == null ? 'Según nivel' : g.max >= 99 ? `${g.min} años o más` : `${g.min}–${g.max} años`;
+
+/** Enlaces de mapas de una sede (usa los exactos si existen). */
+export function enlacesMapa(s) {
+  const q = encodeURIComponent(s.mapa);
+  return {
+    maps: s.maps || `https://www.google.com/maps/search/?api=1&query=${q}`,
+    waze: s.waze || `https://waze.com/ul?q=${q}&navigate=yes`,
+    embed: `https://www.google.com/maps?q=${q}&output=embed`,
+  };
+}
+
+/** "₡16 000" o, si depende de los días, "₡22 000 (1 día) o ₡28 000 (2 días)". */
+export const precioTexto = (g) =>
+  g.precios ? g.precios.map(([etq, monto]) => `${crc(monto)} (${etq})`).join(' o ') : crc(g.precio);

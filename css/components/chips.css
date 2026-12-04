@@ -1,0 +1,118 @@
+/* Chips, control segmentado y semana */
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+
+.chip {
+  position: relative;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 99px;
+  border: 0;
+  background: var(--blanco);
+  box-shadow: inset 0 0 0 2px var(--gris);
+  font-weight: 700;
+  font-size: 15px;
+  cursor: pointer;
+  transition: background .2s, color .2s, box-shadow .2s, scale .15s;
+}
+
+.chip:hover { box-shadow: inset 0 0 0 2px var(--morado); }
+.chip:active { scale: .95; }
+.chip[aria-pressed=true] { background: var(--morado); color: var(--blanco); box-shadow: none; }
+.chip .ic { width: 18px; height: 18px; }
+
+/* control segmentado con pastilla que se desliza */
+.seg {
+  position: relative;
+  display: inline-grid;
+  grid-template-columns: 1fr 1fr;
+  padding: 5px;
+  border-radius: 99px;
+  background: var(--blanco);
+  box-shadow: var(--sombra);
+  margin-top: 4px;
+}
+
+.seg button {
+  position: relative;
+  z-index: 1;
+  overflow: hidden;
+  min-height: 48px;
+  padding: 0 22px;
+  border: 0;
+  border-radius: 99px;
+  background: none;
+  font-weight: 700;
+  cursor: pointer;
+  transition: color .35s;
+}
+
+.seg button.tono-morado[aria-selected=true] { color: var(--blanco); }
+
+.seg-pastilla {
+  position: absolute;
+  top: 5px;
+  bottom: 5px;
+  left: 5px;
+  width: calc(50% - 5px);
+  border-radius: 99px;
+  background: var(--turquesa);
+  transition: translate .45s var(--ease-spring), background .35s;
+}
+
+.seg[data-pos="1"] .seg-pastilla { translate: 100% 0; background: var(--morado); }
+
+/* filtros de horarios */
+.filtros { display: grid; gap: 14px; margin-bottom: 22px; }
+.filtro-fila { display: grid; gap: 8px; }
+.filtro-label { font-size: 13px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--mute); }
+
+.semana { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; max-width: 480px; }
+
+.dia {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 0;
+  min-height: 60px;
+  padding: 8px 0 10px;
+  border: 0;
+  border-radius: 16px;
+  background: var(--blanco);
+  box-shadow: inset 0 0 0 2px var(--gris);
+  cursor: pointer;
+  transition: background .2s, box-shadow .2s, scale .15s;
+}
+
+.dia b { font-family: var(--font-display); font-weight: 900; font-size: 20px; line-height: 1.1; }
+.dia small { font-size: 11px; color: var(--mute); }
+.dia i { position: absolute; bottom: 6px; width: 6px; height: 6px; border-radius: 50%; background: var(--turquesa); }
+.dia:hover { box-shadow: inset 0 0 0 2px var(--turquesa); }
+.dia:active { scale: .94; }
+.dia[aria-pressed=true] { background: var(--turquesa); box-shadow: none; }
+.dia[aria-pressed=true] small { color: var(--negro); }
+.dia[aria-pressed=true] i { background: var(--negro); }
+.dia:disabled { opacity: .35; cursor: not-allowed; }
+
+/* días de un grupo */
+.dias { list-style: none; display: flex; gap: 4px; margin: 0; padding: 0; }
+
+.dias li, .dias i {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 12px;
+  font-weight: 700;
+  font-style: normal;
+  background: var(--gris-claro);
+  color: #6E696A;
+}
+
+.dias .si { background: var(--turquesa); color: var(--negro); }
+.dias-chicos { margin: 6px 0 4px; }
+.dias-chicos i { width: 24px; height: 24px; font-size: 11px; }

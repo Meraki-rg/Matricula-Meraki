@@ -2,34 +2,48 @@
 <html lang="es">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Matrícula de gimnasia</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>Meraki · Academia de Gimnasia Rítmica</title>
+  <meta name="description" content="Meraki, Academia de Gimnasia Rítmica en Naranjo y San Ramón. Horarios, modalidades y matrícula en línea.">
+  <meta name="theme-color" content="#5E348B">
 
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
+  <!-- Vista previa al compartir por WhatsApp -->
+  <meta property="og:title" content="Meraki · Academia de Gimnasia Rítmica">
+  <meta property="og:description" content="Sedes en Naranjo y San Ramón. Vea horarios y matricule en menos de 3 minutos.">
+  <meta property="og:image" content="assets/img/logo-horizontal-color.webp">
+
+  <link rel="icon" href="assets/img/favicon.png">
+  <link rel="preload" href="assets/fonts/mont-regular.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/mont-heavy.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="css/main.css">
 
   <script type="module" src="js/main.js"></script>
 </head>
 <body>
-  <header class="top">
-    <svg viewBox="0 0 420 200" aria-hidden="true">
-      <path d="M10 150 C 90 20, 150 190, 220 90 S 330 10, 300 110 S 380 190, 410 60" fill="none" stroke="#ffc145" stroke-width="10" stroke-linecap="round"/>
-      <path d="M40 180 C 120 60, 180 200, 250 130 S 360 60, 420 140" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="6" stroke-linecap="round"/>
-    </svg>
-    <div class="in">
-      <nav class="nav">
-        <a href="#matricula" id="nM">Matricular</a>
-        <a href="#cupos" id="nC">Cupos (academia)</a>
-      </nav>
-      <h1>Matrícula de gimnasia</h1>
-      <p>Escoja la sede, la edad y el grupo. En menos de 3 minutos queda listo.</p>
+  <a class="saltar" href="#contenido">Saltar al contenido</a>
+
+  <!-- Degradado de marca reutilizable (lima → turquesa → morado) -->
+  <svg width="0" height="0" class="defs" aria-hidden="true" focusable="false">
+    <defs>
+      <linearGradient id="gradMarca" x1="0" x2="1" y1="0" y2="0">
+        <stop offset="0" stop-color="#C3D86F"/>
+        <stop offset=".5" stop-color="#50BBB8"/>
+        <stop offset="1" stop-color="#5E348B"/>
+      </linearGradient>
+    </defs>
+  </svg>
+
+  <header class="bar">
+    <div class="bar-in">
+      <a class="bar-volver" id="volver" href="#inicio" hidden></a>
+      <a class="marca" href="#inicio" aria-label="Meraki, ir al inicio">
+        <img src="assets/img/logo-horizontal-color.webp" alt="" width="720" height="252">
+      </a>
+      <a class="btn btn-chico" id="ctaBar" href="#sedes">Matricular</a>
     </div>
   </header>
 
-  <main>
-    <div class="card" id="app"></div>
-  </main>
+  <main id="app" tabindex="-1"></main>
+
 </body>
 </html>

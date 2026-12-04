@@ -1,23 +1,77 @@
+/* Mont Regular: completa (tildes, ñ, ¿¡). Las negritas del texto se sintetizan a partir de ella. */
+@font-face {
+  font-family: 'Mont';
+  src: url('../../assets/fonts/mont-regular.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+
+/* Mont Heavy DEMO y ExtraLight DEMO cambian las tildes, ñ, ¿¡ # % / por la marca "DEMO".
+   unicode-range limita la fuente a los caracteres sanos: el resto sale de la letra gruesa del sistema.
+   TODO: con la licencia completa, reemplazar los archivos y quitar unicode-range. */
+@font-face {
+  font-family: 'Mont Heavy';
+  src: url('../../assets/fonts/mont-heavy.woff2') format('woff2');
+  font-weight: 900;
+  font-display: swap;
+  unicode-range: U+0020-0022, U+0024, U+0026-002E, U+0030-007E, U+2018-2019, U+201C-201D;
+}
+
+@font-face {
+  font-family: 'Mont Light';
+  src: url('../../assets/fonts/mont-extralight.woff2') format('woff2');
+  font-weight: 200;
+  font-display: swap;
+  unicode-range: U+0020-0022, U+0024, U+0026-002E, U+0030-007E, U+2018-2019, U+201C-201D;
+}
+
+/* Eyeful DEMO: solo ASCII, para palabras decorativas sin tildes. */
+@font-face {
+  font-family: 'Eyeful';
+  src: url('../../assets/fonts/eyeful.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+  unicode-range: U+0020-007E;
+}
+
 h1, h2, h3 {
   font-family: var(--font-display);
-  font-weight: 600;
-  line-height: 1.05;
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -.01em;
   text-wrap: balance;
   margin: 0;
 }
 
-h2 {
-  font-size: 28px;
-  margin-bottom: 6px;
+h1 { font-size: clamp(38px, 9vw, 66px); }
+h2 { font-size: clamp(28px, 6vw, 40px); }
+h3 { font-size: 22px; }
+
+h1:focus, h2:focus { outline: none; }
+
+b, strong { font-weight: 700; }
+
+.kicker {
+  margin: 0 0 8px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--tono-texto, var(--morado));
 }
 
 .lead {
   color: var(--mute);
   margin: 0 0 20px;
+  font-size: 17px;
+  max-width: 60ch;
 }
 
 .note {
   font-size: 13px;
   color: var(--mute);
   margin-top: 18px;
+  text-align: center;
 }
+
+a { color: var(--morado); text-underline-offset: 3px; }

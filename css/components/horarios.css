@@ -1,0 +1,100 @@
+.grupos {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr));
+}
+
+.grupo-card {
+  position: relative;
+  display: grid;
+  gap: 8px;
+  align-content: start;
+  padding: 18px;
+  border-radius: 22px;
+  background: var(--card);
+  box-shadow: var(--sombra);
+}
+
+.grupo-card header { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.grupo-card h3 { font-size: 24px; }
+.grupo-card p { margin: 0; }
+.grupo-hora { display: flex; align-items: center; gap: 6px; font-weight: 700; }
+.grupo-hora .ic { color: var(--turquesa-texto); }
+.grupo-precio { font-family: var(--font-display); font-weight: 900; font-size: 22px; }
+.grupo-precio small { font-family: var(--font-body); font-weight: 400; font-size: 14px; color: var(--mute); }
+.grupo-cupos { font-size: 14px; color: var(--mute); }
+.grupo-cupos b { color: var(--ink); }
+.grupo-card .btn { margin-top: 4px; justify-self: start; }
+.grupo-card.lleno { background: color-mix(in srgb, var(--card) 70%, var(--gris-claro)); }
+
+.vacio {
+  grid-column: 1 / -1;
+  padding: 26px;
+  border-radius: 22px;
+  border: 2px dashed var(--line);
+  text-align: center;
+  color: var(--mute);
+}
+
+.vacio .btn { margin-top: 10px; }
+
+/* precio con selector 1 día / 2 días */
+.grupo-precio { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin: 0; }
+.grupo-precio b { font: inherit; display: inline-block; }
+.grupo-precio b.salta { animation: salta-precio .45s var(--ease-spring); }
+@keyframes salta-precio { 40% { scale: 1.12; color: var(--morado); } }
+
+.seg-mini { margin: 0; padding: 3px; box-shadow: none; background: var(--gris-claro); }
+.seg-mini button { min-height: 44px; padding: 0 14px; font-size: 14px; color: var(--ink); }
+.seg-mini button[aria-pressed=true] { color: var(--blanco); }
+.seg-mini .seg-pastilla { top: 3px; bottom: 3px; left: 3px; width: calc(50% - 3px); background: var(--morado); }
+.seg-mini[data-pos="1"] .seg-pastilla { background: var(--morado); }
+
+/* "Hoy hay clase" */
+.hoy {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 3px 11px 3px 9px;
+  border-radius: 99px;
+  background: var(--lima-claro);
+  color: var(--negro);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.hoy::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--lima-texto);
+}
+
+.motion .hoy::before { animation: pulso-hoy 1.6s ease-out infinite; }
+@keyframes pulso-hoy { 0% { box-shadow: 0 0 0 0 rgba(92, 106, 10, .55); } 100% { box-shadow: 0 0 0 8px rgba(92, 106, 10, 0); } }
+
+.dias .hoy-dia { outline: 2px solid var(--lima-texto); outline-offset: 2px; }
+
+/* niveles avanzados (informativos) */
+.grupo-nivel { background: linear-gradient(160deg, var(--lila-suave), var(--card) 55%); }
+.grupo-nivel .grupo-cupos { display: flex; align-items: center; gap: 6px; color: var(--morado); font-weight: 700; }
+
+.grupo-hora small { font-weight: 400; color: var(--mute); }
+
+/* matrícula e I.V.A. al final de la lista */
+.nota-precios {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 4px 0 0;
+  padding: 12px 16px;
+  border-radius: 16px;
+  background: var(--menta-suave);
+  font-size: 15px;
+}
+
+.nota-precios .ic { flex: none; color: var(--turquesa-texto); }
+.total b small { font: 400 14px var(--font-body); color: var(--mute); }

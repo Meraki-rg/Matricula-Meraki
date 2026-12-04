@@ -1,26 +1,62 @@
-/* VOICE: friendly, clear, made for parents on a phone from a WhatsApp link
-   IDEA: a competition number bib / entry card that fills in step by step
-   PICTURE: the form itself, under a coral band with a looping ribbon line
-   COLOUR and TYPE: coral #ff5a5f dominant, deep teal #0f4c5c support, sunny #ffc145 accent; Fredoka + Figtree
-   LAYOUT: one calm column, stepper on top, sticky actions at the bottom on phones */
+/* Identidad Meraki
+   VOZ: cálida, clara y sin imponer; para familias que abren el link desde WhatsApp.
+   IDEA: la cinta de gimnasia rítmica como hilo conductor (se dibuja, ondula, subraya títulos).
+   COLOR: paleta oficial; morado para acciones, turquesa/menta/lila/lima como tonos de tarjetas.
+   Texto oscuro sobre lima, menta, lila y turquesa; blanco solo sobre morado (contraste AA). */
 :root {
-  color-scheme: light dark;
+  color-scheme: light;
 
-  --bg: light-dark(#fff7f3, #141a1c);
-  --card: light-dark(#ffffff, #1d2528);
-  --ink: light-dark(#1b2326, #f1eeea);
-  --mute: light-dark(#5f6b6f, #a8b2b5);
-  --line: light-dark(#f0dcd4, #2e3a3e);
-  --soft: light-dark(#ffe9e2, #2a2023);
+  /* Paleta oficial */
+  --negro: #2A2627;
+  --gris: #DDDBDB;
+  --gris-claro: #F2F2F2;
+  --blanco: #FFFFFF;
+  --turquesa: #50BBB8;
+  --menta: #9BD1C8;
+  --morado: #5E348B;
+  --lila: #BC9BC7;
+  --lima: #A2B81B;
+  --lima-claro: #C3D86F;
 
-  --coral: #ff5a5f;
-  --coralInk: light-dark(#d93c42, #ff8589);
-  --teal: light-dark(#0f4c5c, #7fd0de);
-  --sun: #ffc145;
+  /* Tonos de apoyo para texto con buen contraste (≥ 4.5:1 sobre blanco y gris claro) */
+  --turquesa-texto: #1A706D;
+  --morado-oscuro: #45246A;
+  --lima-texto: #5C6A0A;
+  --lila-suave: #F1EAF4;
+  --menta-suave: #E3F2EF;
+  --lima-suave: #EEF4D4;
 
-  --font-body: Figtree, system-ui, sans-serif;
-  --font-display: Fredoka, Figtree, sans-serif;
+  /* Usos */
+  --bg: var(--gris-claro);
+  --card: var(--blanco);
+  --ink: var(--negro);
+  --mute: #5E5A5B;
+  --line: var(--gris);
+  --primario: var(--morado);
+  --foco: var(--morado-oscuro);
+  --degradado: linear-gradient(90deg, var(--lima-claro), var(--turquesa) 50%, var(--morado));
+
+  /* Tipografía */
+  --font-body: 'Mont', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-display: 'Mont Heavy', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-fun: 'Eyeful', 'Mont Heavy', system-ui, sans-serif;
+  --font-light: 'Mont Light', 'Mont', system-ui, sans-serif;
+
+  /* Forma */
+  --radio: 26px;
+  --radio-sm: 16px;
+  --sombra: 0 10px 28px rgba(42, 38, 39, .08), 0 2px 6px rgba(42, 38, 39, .05);
+  --sombra-alta: 0 20px 44px rgba(94, 52, 139, .18), 0 4px 10px rgba(42, 38, 39, .06);
+  --bar-h: 64px;
+
+  /* Movimiento */
+  --ease-out: cubic-bezier(.22, 1, .36, 1);
+  --ease-spring: cubic-bezier(.34, 1.56, .64, 1);
 }
 
-:root[data-theme=light] { color-scheme: light; }
-:root[data-theme=dark]  { color-scheme: dark; }
+/* Tonos de tarjeta: --tono (fondo), --tono-tinta (texto sobre el fondo), --tono-texto (texto de color sobre blanco) */
+.tono-turquesa { --tono: var(--turquesa); --tono-suave: var(--menta-suave); --tono-tinta: var(--negro); --tono-texto: var(--turquesa-texto); }
+.tono-morado { --tono: var(--morado); --tono-suave: var(--lila-suave); --tono-tinta: var(--blanco); --tono-texto: var(--morado); }
+.tono-menta { --tono: var(--menta); --tono-suave: var(--menta-suave); --tono-tinta: var(--negro); --tono-texto: var(--turquesa-texto); }
+.tono-lila { --tono: var(--lila); --tono-suave: var(--lila-suave); --tono-tinta: var(--negro); --tono-texto: var(--morado); }
+.tono-lima { --tono: var(--lima-claro); --tono-suave: var(--lima-suave); --tono-tinta: var(--negro); --tono-texto: var(--lima-texto); }

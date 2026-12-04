@@ -1,9 +1,167 @@
-.fade { animation: fade-in .35s ease; }
+/* Todas las animaciones decorativas cuelgan de html.motion (se quita con prefers-reduced-motion). */
 
-@keyframes fade-in {
-  from { opacity: 0; transform: translateY(8px); }
+/* ── Entradas ─────────────────────────────────────────────────────────────── */
+.motion .palabra {
+  display: inline-block;
+  animation: palabra-sube .75s var(--ease-spring) both;
+  animation-delay: calc(var(--i) * 70ms + 120ms);
 }
 
+@keyframes palabra-sube {
+  from { opacity: 0; transform: translateY(.55em) rotate(5deg); }
+}
+
+.motion .pagina-head .subrayado path {
+  animation: trazar 1.2s .3s var(--ease-out) both;
+}
+
+@keyframes trazar { from { stroke-dashoffset: 1; } }
+
+.motion .pagina-head .kicker,
+.motion .pagina-head .lead,
+.motion .pagina-head .chip,
+.motion .pagina-head .seg {
+  animation: aparecer .6s .35s var(--ease-out) both;
+}
+
+@keyframes aparecer { from { opacity: 0; translate: 0 14px; } }
+
+/* revelar al hacer scroll (usa translate/scale para no chocar con la inclinación 3D) */
+.motion [data-reveal] {
+  --rd: calc(var(--i, 0) * 90ms);
+  opacity: 0;
+  translate: 0 28px;
+  scale: .97;
+  transition:
+    opacity .7s var(--ease-out) var(--rd),
+    translate .9s var(--ease-out) var(--rd),
+    scale .9s var(--ease-out) var(--rd),
+    transform .25s ease-out,
+    box-shadow .3s,
+    outline-color .3s;
+}
+
+.motion [data-reveal].visto { opacity: 1; translate: none; scale: none; }
+.motion [data-reveal].visto:active { scale: .98; transition-delay: 0s; }
+
+/* grupos y opciones entran en cascada */
+.motion .grupos > *,
+.motion :is(.paso-adelante, .paso-atras) .opts > * {
+  animation: aparecer .5s var(--ease-out) both;
+  animation-delay: calc(var(--i, 0) * 60ms);
+}
+
+.motion .opts > :nth-child(2) { --i: 1; }
+.motion .opts > :nth-child(3) { --i: 2; }
+.motion .opts > :nth-child(4) { --i: 3; }
+.motion .opts > :nth-child(n+5) { --i: 4; }
+
+/* las barras de cupo se llenan al aparecer (no al re-pintar por escoger una opción) */
+.motion .meter i { animation: llenar 1.1s .2s var(--ease-out) both; }
+.motion .paso-quieto .meter i { animation: none; }
+@keyframes llenar { from { width: 0; } }
+
+/* pasos de la matrícula: deslizan según la dirección */
+.motion .paso-adelante { animation: paso-entra-der .5s var(--ease-out) both; }
+.motion .paso-atras { animation: paso-entra-izq .5s var(--ease-out) both; }
+@keyframes paso-entra-der { from { opacity: 0; translate: 40px 0; } }
+@keyframes paso-entra-izq { from { opacity: 0; translate: -40px 0; } }
+
+.motion .edad-num { display: inline-block; animation: pop .55s var(--ease-spring) both; }
+@keyframes pop { from { scale: .3; opacity: 0; } }
+
+.motion .ok .badge { animation: pop .7s .1s var(--ease-spring) both; }
+.motion .ok .badge .ic path { stroke-dasharray: 30; animation: dibujar-check .6s .45s var(--ease-out) both; }
+@keyframes dibujar-check { from { stroke-dashoffset: 30; } }
+
+.motion .quiz-resultado.visible { animation: pop .5s var(--ease-spring) both; }
+.motion .mod-card.latido { animation: latido .9s var(--ease-out); }
+@keyframes latido { 30% { scale: 1.03; } 60% { scale: .99; } }
+
+/* ── Hero ─────────────────────────────────────────────────────────────────── */
+.motion .hero-fondo { animation: fondo-respira 16s ease-in-out infinite alternate; }
+@keyframes fondo-respira { to { transform: translate(3%, -2%) scale(1.06) rotate(2deg); } }
+
+.motion .hero-logo { animation: logo-entra 1s .1s var(--ease-spring) both; }
+@keyframes logo-entra { from { opacity: 0; scale: .7; rotate: -6deg; } }
+
+.motion .hero-hola { animation: hola 1s .5s var(--ease-spring) both; }
+@keyframes hola { from { opacity: 0; scale: .4; rotate: -25deg; } }
+
+.motion .hero-lead,
+.motion .hero-ctas,
+.motion .hero-pista { animation: aparecer .8s var(--ease-out) both; }
+.motion .hero-lead { animation-delay: .55s; }
+.motion .hero-ctas { animation-delay: .7s; }
+.motion .hero-pista { animation-delay: 1.1s; }
+
+.motion .hero-pista .ic { animation: saludar 2.4s 1.6s ease-in-out infinite; transform-origin: 60% 90%; }
+@keyframes saludar { 0%, 60%, 100% { rotate: 0deg; } 15% { rotate: -18deg; } 30% { rotate: 14deg; } 45% { rotate: -8deg; } }
+
+@keyframes flotar {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-14px) rotate(6deg); }
+}
+
+/* brillo que cruza el botón principal */
+.motion .btn-grande::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, .35) 50%, transparent 65%);
+  translate: -120% 0;
+  animation: brillo-boton 4.5s 2s ease-in-out infinite;
+}
+
+@keyframes brillo-boton { 0%, 70% { translate: -120% 0; } 100% { translate: 120% 0; } }
+
+
+/* ── Decoraciones vivas ───────────────────────────────────────────────────── */
+.motion .sede-menu-deco img { animation: girar-lento 40s linear infinite; }
+@keyframes girar-lento { to { rotate: 360deg; } }
+
+.motion .sede-card-deco img { animation: flotar 7s ease-in-out infinite; }
+.motion .sede-card:nth-child(2) .sede-card-deco img { animation-delay: -3s; }
+.motion .mod-card-img img { animation: flotar 7s ease-in-out infinite; }
+
+/* íconos del menú de sede al pasar o tocar */
+.motion .m-ubicacion:hover .menu-ic .ic,
+.motion .m-ubicacion:focus-visible .menu-ic .ic { animation: rebotar-pin .8s var(--ease-out); }
+@keyframes rebotar-pin { 30% { translate: 0 -8px; } 60% { translate: 0 2px; } }
+
+.motion .m-horarios:hover .ic-aguja { animation: aguja 1.2s var(--ease-out); transform-origin: 12px 12px; }
+@keyframes aguja { to { rotate: 360deg; } }
+
+.motion .m-modalidades:hover .menu-ic .ic { animation: girar-una 1s var(--ease-out); }
+@keyframes girar-una { 40% { rotate: 200deg; scale: 1.15; } to { rotate: 360deg; } }
+.motion .m-matricular:hover .menu-ic .ic { animation: pop .6s var(--ease-spring); }
+
+.motion .mapa-pin { animation: pin-cae 1s .4s var(--ease-spring) both; }
+@keyframes pin-cae { from { translate: 0 -60px; opacity: 0; } }
+
+/* ── Transiciones entre pantallas (View Transitions API) ──────────────────── */
+::view-transition-group(*) { animation-duration: .5s; animation-timing-function: var(--ease-out); }
+
+html[data-dir=adelante]::view-transition-old(pagina) { animation: .3s var(--ease-out) both vt-sale-izq; }
+html[data-dir=adelante]::view-transition-new(pagina) { animation: .55s var(--ease-out) both vt-entra-der; }
+html[data-dir=atras]::view-transition-old(pagina) { animation: .3s var(--ease-out) both vt-sale-der; }
+html[data-dir=atras]::view-transition-new(pagina) { animation: .55s var(--ease-out) both vt-entra-izq; }
+html[data-dir=lado]::view-transition-old(pagina) { animation: .25s ease-out both vt-desvanece; }
+html[data-dir=lado]::view-transition-new(pagina) { animation: .45s var(--ease-out) both vt-aparece; }
+
+@keyframes vt-sale-izq { to { opacity: 0; transform: translateX(-8%); } }
+@keyframes vt-sale-der { to { opacity: 0; transform: translateX(8%); } }
+@keyframes vt-entra-der { from { opacity: 0; transform: translateX(10%); } }
+@keyframes vt-entra-izq { from { opacity: 0; transform: translateX(-10%); } }
+@keyframes vt-desvanece { to { opacity: 0; } }
+@keyframes vt-aparece { from { opacity: 0; transform: scale(.98); } }
+
+/* ── Red de seguridad para movimiento reducido ─────────────────────────────── */
 @media (prefers-reduced-motion: reduce) {
-  .fade { animation: none; }
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

@@ -1,13 +1,55 @@
 main {
-  max-width: 720px;
-  margin: -48px auto 40px;
-  padding: 0 max(3vw, 12px);
+  flex: 1;
+  padding-top: var(--bar-h);
+  outline: none;
+  view-transition-name: pagina;
+}
+
+body[data-vista=inicio] main { padding-top: 0; }
+
+.pagina {
+  overflow-x: clip;
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 28px max(4vw, 16px) 64px;
   position: relative;
+}
+
+.pagina-ancha { max-width: 1100px; }
+.pagina-matricula { max-width: 760px; }
+
+.pagina-head {
+  position: relative;
+  margin-bottom: 26px;
+}
+
+.pagina-head .lead { margin-bottom: 14px; }
+
+/* Subrayado de cinta que se dibuja solo */
+.subrayado {
+  width: min(220px, 62%);
+  height: 18px;
+  margin: 8px 0 14px;
+  overflow: visible;
+}
+
+.subrayado path {
+  fill: none;
+  stroke: url(#gradMarca);
+  stroke-width: 6;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
 }
 
 .card {
   background: var(--card);
-  border-radius: 22px;
-  box-shadow: 0 10px 30px rgba(15, 76, 92, .12);
+  border-radius: var(--radio);
+  box-shadow: var(--sombra);
   padding: clamp(18px, 4vw, 34px);
+}
+
+.grid-2 {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
 }

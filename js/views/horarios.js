@@ -1,0 +1,201 @@
+import { CONTENIDO } from '../data/contenido.js';
+import { DIAS } from '../data/grupos.js';
+import { MODALIDADES } from '../data/modalidades.js';
+import { MATRICULA } from '../config/constants.js';
+import { abierto, edadTexto, filtrarGrupos, getModalidad, getSede, horaTexto, libres, ocupados, rangoTexto } from '../services/grupos.js';
+import { crc, esc, whatsapp } from '../utils/format.js';
+import { reducirMovimiento } from '../ui/movimiento.js';
+import { encabezado } from './components.js';
+import { icono } from './icons.js';
+
+const H = CONTENIDO.horarios;
+
+/** Filtros de la pantalla (se conservan mientras no se recargue la página). */
+const filtro = { modalidad: 'recreativa', edad: null, dia: null };
+
+const rangos = (grupos) =>
+  [...new Map(grupos.filter((g) => g.min != null).map((g) => [`${g.min}-${g.max}`, [g.min, g.max]])).values()]
+    .sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+
+/** Día de hoy en el formato de DIAS ('lun'…'sab'); null el domingo. */
+const HOY = [null, 'lun', 'mar', 'mie', 'jue', 'vie', 'sab'][new Date().getDay()];
+
+/** Precio: fijo, o selector "1 día / 2 días" que cambia el monto con animación. */
+function precio(g) {
+  if (!g.precios) return `<p class="grupo-precio"><b>${crc(g.precio)}</b> <small>al mes</small></p>`;
+  return `
+    <div class="grupo-precio">
+      <b data-monto>${crc(g.precios[0][1])}</b> <small>al mes</small>
+      <span class="seg seg-mini" role="group" aria-label="Días por semana" data-pos="0">
+        ${g.precios.map(([etq, monto], k) =>
+          `<button type="button" data-precio="${monto}" data-k="${k}" aria-pressed="${k === 0}">${esc(etq)}</button>`).join('')}
+        <i class="seg-pastilla" aria-hidden="true"></i>
+      </span>
+    </div>`;
+}
+
+function tarjeta(g, s, n) {
+  if (!abierto(g)) return tarjetaNivel(g, s, n);
+  const quedan = libres(g);
+  const pct = Math.min(100, Math.round((ocupados(g) / g.cupo) * 100));
+  return `
+    <article class="grupo-card ${quedan ? '' : 'lleno'}" style="--i:${n}">
+      <header>
+        <h3>${esc(g.nombre)}</h3>
+        <span class="tag tag-suave">${edadTexto(g)}</span>
+      </header>
+      ${diasLista(g)}
+      ${g.dias.includes(HOY) ? '<span class="hoy">Hoy hay clase</span>' : ''}
+      <p class="grupo-hora">${icono('reloj')} <span>${esc(horaTexto(g))}${g.o && !g.tramos ? ' <small>(uno o ambos días)</small>' : ''}</span></p>
+      ${precio(g)}
+      <span class="meter"><i class="${quedan ? '' : 'full'}" style="--w:${pct}%"></i></span>
+      <p class="grupo-cupos">${quedan ? `Quedan <b>${quedan}</b> de ${g.cupo} cupos` : '<b>Grupo lleno</b>'}</p>
+      ${quedan
+        ? `<a class="btn btn-chico" href="#sede/${s.id}/matricula?modalidad=${g.modalidad}">Matricular ${icono('derecha')}</a>`
+        : `<a class="btn btn-chico ghost" href="${whatsapp(CONTENIDO.contacto.whatsapp, `Hola, quisiera estar en lista de espera para ${g.nombre} (${s.nombre}).`)}" target="_blank" rel="noopener">${icono('whatsapp')} Lista de espera</a>`}
+    </article>`;
+}
+
+/** Niveles avanzados: informativos, el nivel lo asigna la entrenadora. */
+function tarjetaNivel(g, s, n) {
+  return `
+    <article class="grupo-card grupo-nivel" style="--i:${n}">
+      <header>
+        <h3>${esc(g.nombre)}</h3>
+        <span class="tag tag-suave">${edadTexto(g)}</span>
+      </header>
+      ${diasLista(g)}
+      ${g.dias.includes(HOY) ? '<span class="hoy">Hoy hay clase</span>' : ''}
+      <p class="grupo-hora">${icono('reloj')} <span>${esc(horaTexto(g))}</span></p>
+      ${precio(g)}
+      <p class="grupo-cupos">${icono('trofeo')} ${esc(H.nivel)}</p>
+      <a class="btn btn-chico ghost" href="${whatsapp(CONTENIDO.contacto.whatsapp, `Hola, quisiera información del ${g.nombre} competitivo en la sede de ${s.nombre}.`)}" target="_blank" rel="noopener">${icono('whatsapp')} Consultar</a>
+    </article>`;
+}
+
+const diasLista = (g) => `
+      <ul class="dias" aria-label="Días">
+        ${Object.entries(DIAS).map(([id, [ini, , nombre]]) =>
+          `<li class="${g.dias.includes(id) ? 'si' : ''} ${id === HOY ? 'hoy-dia' : ''}" title="${nombre}"><span aria-hidden="true">${ini}</span><span class="sr">${g.dias.includes(id) ? nombre : ''}</span></li>`).join('')}
+      </ul>`;
+
+function lista(s) {
+  const grupos = filtrarGrupos(s.id, filtro);
+  return grupos.length
+    ? grupos.map((g, n) => tarjeta(g, s, n)).join('') + pieLista()
+    : `<p class="vacio">${esc(H.vacio)}</p>`;
+}
+
+const pieLista = () => `
+  <p class="nota-precios">${icono('check')} <span>Matrícula <b>${crc(MATRICULA)}</b> · ${esc(CONTENIDO.precios.iva)}${filtro.modalidad === 'competitiva' ? ` · ${esc(H.niveles)}` : ''}</span></p>`;
+
+function filtros(s) {
+  const deModalidad = filtrarGrupos(s.id, { modalidad: filtro.modalidad });
+  const diasCon = new Set(deModalidad.flatMap((g) => g.dias));
+  return `
+    <div class="filtro-fila" role="group" aria-label="Edad">
+      <span class="filtro-label">Edad</span>
+      <div class="chips">
+        <button class="chip" type="button" data-edad="" aria-pressed="${filtro.edad == null}">Todas</button>
+        ${rangos(deModalidad).map(([a, b]) =>
+          `<button class="chip" type="button" data-edad="${a}" aria-pressed="${filtro.edad === a}">${rangoTexto(a, b)}</button>`).join('')}
+      </div>
+    </div>
+    <div class="filtro-fila" role="group" aria-label="Día">
+      <span class="filtro-label">Día</span>
+      <div class="semana">
+        ${Object.entries(DIAS).map(([id, [ini, abr, nombre]]) =>
+          `<button class="dia" type="button" data-dia="${id}" aria-pressed="${filtro.dia === id}" aria-label="${nombre}" ${diasCon.has(id) ? '' : 'disabled'}>
+            <b>${ini}</b><small>${abr}</small>${diasCon.has(id) ? '<i></i>' : ''}
+          </button>`).join('')}
+      </div>
+    </div>`;
+}
+
+export const vistaHorarios = {
+  id: 'horarios',
+  nivel: 3,
+  titulo: ({ sede }) => `Horarios · Sede ${getSede(sede).nombre}`,
+  padre: ({ sede }) => [`#sede/${sede}`, `Sede ${getSede(sede).nombre}`],
+  entrar({ query }) {
+    if (getModalidad(query.modalidad)) filtro.modalidad = query.modalidad;
+    filtro.edad = null;
+    filtro.dia = null;
+  },
+  html({ sede }) {
+    const s = getSede(sede);
+    const seg = `
+      <div class="seg" role="tablist" aria-label="Modalidad">
+        ${MODALIDADES.map((m) =>
+          `<button type="button" role="tab" data-mod="${m.id}" aria-selected="${filtro.modalidad === m.id}" class="tono-${m.color}">${esc(m.horarios)}</button>`).join('')}
+        <i class="seg-pastilla" aria-hidden="true"></i>
+      </div>`;
+    return `
+      <div class="pagina">
+        ${encabezado({ kicker: `Sede ${s.nombre}`, titulo: H.titulo, texto: H.texto, extra: seg })}
+        <div class="filtros" data-filtros>${filtros(s)}</div>
+        <div class="grupos" data-lista aria-live="polite">${lista(s)}</div>
+      </div>`;
+  },
+  montar(root, { sede }) {
+    const s = getSede(sede);
+    const seg = root.querySelector('.seg');
+    const caja = root.querySelector('[data-lista]');
+    const cajaFiltros = root.querySelector('[data-filtros]');
+    seg.dataset.pos = MODALIDADES.findIndex((m) => m.id === filtro.modalidad);
+
+    const refrescar = (tambienFiltros) => {
+      if (tambienFiltros) cajaFiltros.innerHTML = filtros(s);
+      caja.classList.remove('cambio');
+      void caja.offsetWidth;
+      caja.innerHTML = lista(s);
+      caja.classList.add('cambio');
+    };
+
+    seg.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-mod]');
+      if (!b || b.dataset.mod === filtro.modalidad) return;
+      filtro.modalidad = b.dataset.mod;
+      filtro.edad = null;
+      filtro.dia = null;
+      seg.querySelectorAll('[data-mod]').forEach((x) => x.setAttribute('aria-selected', String(x === b)));
+      seg.dataset.pos = MODALIDADES.findIndex((m) => m.id === filtro.modalidad);
+      refrescar(true);
+    });
+
+    // selector 1 día / 2 días: cambia la mensualidad con un conteo
+    caja.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-precio]');
+      if (!b || b.getAttribute('aria-pressed') === 'true') return;
+      const seg = b.parentElement;
+      seg.querySelectorAll('[data-precio]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      seg.dataset.pos = b.dataset.k;
+      contarMonto(seg.parentElement.querySelector('[data-monto]'), Number(b.dataset.precio));
+    });
+
+    cajaFiltros.addEventListener('click', (e) => {
+      const edad = e.target.closest('[data-edad]');
+      const dia = e.target.closest('[data-dia]');
+      if (edad) filtro.edad = edad.dataset.edad === '' ? null : Number(edad.dataset.edad);
+      else if (dia) filtro.dia = filtro.dia === dia.dataset.dia ? null : dia.dataset.dia;
+      else return;
+      refrescar(true);
+    });
+  },
+};
+
+/** Anima un monto de colones desde el valor actual hasta el nuevo. */
+function contarMonto(el, fin) {
+  const ini = Number(el.textContent.replace(/\D/g, '')) || 0;
+  el.classList.remove('salta');
+  void el.offsetWidth;
+  el.classList.add('salta');
+  if (reducirMovimiento()) { el.textContent = crc(fin); return; }
+  const t0 = performance.now();
+  const paso = (t) => {
+    const p = Math.min(1, (t - t0) / 450);
+    el.textContent = crc(Math.round((ini + (fin - ini) * (1 - (1 - p) ** 3)) / 100) * 100);
+    if (p < 1) requestAnimationFrame(paso);
+  };
+  requestAnimationFrame(paso);
+}

@@ -44,8 +44,10 @@ export function crearCinta(hero, { intro = false, alTerminarIntro, listo } = {})
   const svg = hero.querySelector('.hero-cinta');
   const cuerpo = svg.querySelector('.cinta');
   const brillo = svg.querySelector('.cinta-brillo');
-  const grad = svg.querySelector('linearGradient');
+  const grad = svg.querySelector('#gradCinta');
   const varilla = svg.querySelector('.varilla');
+  const palo = varilla.querySelector('.varilla-palo');
+  const mango = varilla.querySelector('.varilla-mango');
   const velo = hero.querySelector('.hero-velo');
   const veloForma = velo?.querySelector('.velo-forma');
   const veloBorde = velo?.querySelector('.velo-borde');
@@ -85,6 +87,7 @@ export function crearCinta(hero, { intro = false, alTerminarIntro, listo } = {})
   let enMarco = Infinity; // px recorridos sobre el marco desde que se enganchó (para saber si ya está toda puesta)
   let suave = false; // vuelta al marco al pausar: más despacio y sin apuro
   let deIntro = false; // recién salida de la intro: se acomoda rapidito y va encima de todo hasta quedar puesta
+  let comoIntro = false; // al pausar: vuelve al marco con el mismo ritmo con que se acomoda al terminar la intro
 
   // intro
   let ti = 0;
@@ -410,10 +413,13 @@ export function crearCinta(hero, { intro = false, alTerminarIntro, listo } = {})
       // (al volver por la pausa, sin apuro)
       const falta = Math.max(0, largo * 1.02 - enMarco);
       // (al volver por la pausa, sin apuro; al salir de la intro, rapidito para no estorbar)
-      const [tope, frena, resp] = suave ? [170, 220, 1.2] : deIntro ? [950, 600, 4] : [560, 220, 2.2];
+      const [tope, frena, resp] = suave ? [170, 220, 1.2] : deIntro || comoIntro ? [950, 600, 4] : [560, 220, 2.2];
       const meta = falta > 0 ? Math.max(VEL_MARCO, Math.min(tope, Math.sqrt(2 * frena * falta) + VEL_MARCO)) : VEL_MARCO;
       velMarco += (meta - velMarco) * Math.min(1, dt * resp);
-      if (falta <= 0) yaAcomodada();
+      if (falta <= 0) {
+        yaAcomodada();
+        comoIntro = false;
+      }
       enMarco += velMarco * dt;
       const s0 = s;
       s += velMarco * dt;
@@ -537,14 +543,17 @@ export function crearCinta(hero, { intro = false, alTerminarIntro, listo } = {})
       return;
     }
     const a = (grosor * escGrosor) / 2;
+    // donde se amarra a la varilla, la tela termina en punta de flecha (como la cinta de verdad)
+    const paso = Math.hypot(c[1][0] - c[0][0], c[1][1] - c[0][1]) || 1;
+    const flecha = a * 2 * 1.5; // largo de la punta
     const izq = [];
     const der = [];
     const bi = [];
     const bd = [];
     for (let k = 0; k < n; k++) {
       const [nx, ny] = normal(c, k);
-      // las puntas se afinan apenas, como la tela al final de la cinta
-      const ak = a * Math.min(1, 0.55 + (n - 1 - k) * 0.12);
+      // la cola se afina apenas y la cabeza (junto a la varilla) termina en punta
+      const ak = a * Math.min(1, 0.55 + (n - 1 - k) * 0.12, (k * paso) / flecha);
       izq.push([c[k][0] + nx * ak, c[k][1] + ny * ak]);
       der.push([c[k][0] - nx * ak, c[k][1] - ny * ak]);
       const centro = ak * 0.4 * Math.sin(k * 0.03 - reloj * 1.4);
@@ -561,15 +570,25 @@ export function crearCinta(hero, { intro = false, alTerminarIntro, listo } = {})
     grad.setAttribute('x2', cola[0].toFixed(1));
     grad.setAttribute('y2', cola[1].toFixed(1));
 
-    // varilla: sale de la cabeza en la dirección contraria a la cinta
+    // varilla: sale de la cabeza en la dirección contraria a la cinta; al final, el mango celeste
     const [hx, hy] = c[0];
     const [qx, qy] = c[Math.min(5, n - 1)];
     const l = Math.hypot(hx - qx, hy - qy) || 1;
+    const ux = (hx - qx) / l;
+    const uy = (hy - qy) / l;
     const lv = Math.max(30, Math.min(62, Math.min(w, h) * 0.085));
-    varilla.setAttribute('x1', hx.toFixed(1));
-    varilla.setAttribute('y1', hy.toFixed(1));
-    varilla.setAttribute('x2', (hx + ((hx - qx) / l) * lv).toFixed(1));
-    varilla.setAttribute('y2', (hy + ((hy - qy) / l) * lv).toFixed(1));
+    const lm = lv * 0.36;
+    const f = (v) => v.toFixed(1);
+    const fin = [hx + ux * lv, hy + uy * lv];
+    const ini = [fin[0] - ux * lm, fin[1] - uy * lm];
+    palo.setAttribute('x1', f(hx));
+    palo.setAttribute('y1', f(hy));
+    palo.setAttribute('x2', f(ini[0]));
+    palo.setAttribute('y2', f(ini[1]));
+    mango.setAttribute('x1', f(ini[0]));
+    mango.setAttribute('y1', f(ini[1]));
+    mango.setAttribute('x2', f(fin[0]));
+    mango.setAttribute('y2', f(fin[1]));
     varilla.setAttribute('opacity', '1');
   }
 
@@ -662,10 +681,13 @@ export function crearCinta(hero, { intro = false, alTerminarIntro, listo } = {})
       const [x, y] = dentro[Math.floor(Math.random() * dentro.length)];
       return { x: x / w, y: y / h };
     },
-    /** Pausa: deja de seguir al mouse; si lo estaba siguiendo, vuelve despacito al marco y lo sigue recorriendo. */
+    /** Pausa: deja de seguir al mouse; si lo estaba siguiendo, vuelve al marco (al ritmo del final de la intro) y lo sigue recorriendo. */
     pausar(valor) {
       pausada = valor;
-      if (valor && modo === 'raton') irAlMarco(0, true);
+      if (valor && modo === 'raton') {
+        irAlMarco(600);
+        comoIntro = true;
+      }
       arrancar();
     },
     destruir() {

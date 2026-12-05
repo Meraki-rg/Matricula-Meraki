@@ -1,0 +1,390 @@
+/* ── "Elige tu camino" (arriba de Modalidades) ─────────────────────────────────
+   Entrada: cae la pelotita celeste, rebota y en lo alto lanza a su lugar las dos bolitas (verde y
+   morada, dibujadas como la pelota de la marca) y la cápsula del quiz. Del título cuelga de frente
+   una cuerda de gimnasia. Al tocar una bolita se abre la hoja (sheet). */
+.historia {
+  --m-c1: var(--lima);
+  --m-c2: var(--turquesa);
+  --m-c3: var(--lima-claro);
+  --m-disco: var(--lima-suave);
+  --m-tinta: var(--lima-texto);
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  max-width: 980px;
+  margin: 8px auto 48px;
+  text-align: center;
+}
+.historia[data-camino=competitiva] {
+  --m-c1: var(--morado);
+  --m-c2: var(--lima-claro);
+  --m-c3: var(--morado);
+  --m-disco: var(--lila);
+  --m-tinta: var(--morado);
+}
+.historia > h2, .historia > .lead { position: relative; z-index: 1; margin: 0; }
+.historia > .lead { margin-top: 6px; color: var(--mute); }
+
+/* la cuerda colgada de la g: los colores de la academia difuminados, con volumen.
+   Va detrás de las letras: así la g queda adelante, como un gancho */
+.cuerda { position: absolute; inset: 0; z-index: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.cuerda-frente { z-index: 2; } /* la punta que cruza por delante de la g */
+.cuerda path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.cuerda-sombra { display: none; }
+
+.cuerda-base { stroke-width: 9; }
+.cuerda-torcido { stroke: #fff; stroke-width: 9; stroke-linecap: butt; stroke-dasharray: 2.2 6.5; opacity: .18; } /* las hebras torcidas */
+.cuerda-luz { stroke: #fff; stroke-width: 2.4; opacity: .4; transform: translateY(-2px); }
+.cuerda-nudo { stroke: none; }
+.cuerda-nudo-luz { fill: #fff; opacity: .45; }
+.cuerda-flecos { stroke: var(--morado); stroke-width: 2.2; stroke-linecap: round; opacity: .85; }
+
+/* ── bolitas ── */
+.caminos {
+  position: relative;
+  width: 100%;
+  max-width: 500px;
+  aspect-ratio: 480 / 220;
+  margin-top: clamp(70px, 15vw, 92px); /* aire para las puntas de la cuerda que cuelga de la g */
+}
+
+/* bolitas dibujadas como la pelota de la marca: un círculo claro corrido arriba a la derecha
+   sobre el tono oscuro (la media luna de sombra abajo a la izquierda) y el brillo blanco redondo */
+.camino {
+  --b-luz: #D2EC3E;
+  --b-base: #98C214;
+  --b-orilla: rgba(60, 80, 0, .35);
+  position: absolute;
+  z-index: 1;
+  left: var(--x);
+  top: var(--cy);
+  translate: -50% -50%;
+  width: 33%;
+  aspect-ratio: 1;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  font: inherit;
+  text-align: center;
+  cursor: pointer;
+  transition: scale .45s var(--ease-spring), filter .3s, opacity .3s;
+}
+.bola {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  gap: 4px;
+  padding: 13% 4% 7%;
+  border-radius: 50%;
+  /* lisa y muy brillante (chillona), como las pelotas de rítmica: colores vivos, un punto de luz
+     fuerte y difuminado, luz que rebota abajo y la orilla que se oscurece para dar volumen */
+  background:
+    radial-gradient(10% 10% at 71% 14%, #fff 30%, rgba(255, 255, 255, .7) 50%, transparent 100%),
+    radial-gradient(60% 20% at 50% 95%, rgba(255, 255, 255, .45), transparent 70%),
+    radial-gradient(circle at 50% 45%, transparent 58%, var(--b-orilla) 100%),
+    radial-gradient(47% 47% at 57% 41%, var(--b-luz) 97%, transparent 100%),
+    var(--b-base);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .25);
+  overflow: hidden;
+  container-type: inline-size;
+}
+/* el reflejo grande y lisito de arriba (como de una ventana), que hace que se vea de plástico brillante */
+.bola::before {
+  content: "";
+  position: absolute;
+  left: 16%;
+  right: 22%;
+  top: 4%;
+  height: 40%;
+  border-radius: 50%;
+  background: linear-gradient(180deg, rgba(255, 255, 255, .62), rgba(255, 255, 255, .08) 85%, transparent);
+  pointer-events: none;
+}
+.cara { position: relative; z-index: 1; display: grid; gap: 4px; }
+/* líneas de velocidad: mientras gira, unas rayitas del color de la bolita se estiran detrás de ella
+   (del lado izquierdo, porque gira de izquierda a derecha) y se desvanecen */
+.estela {
+  position: absolute;
+  inset: -30%;
+  width: 160%;
+  height: 160%;
+  overflow: visible;
+  pointer-events: none;
+}
+.estela path {
+  fill: none;
+  stroke: #A9A6A7;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-dasharray: 1 1;
+  stroke-dashoffset: 1;
+  opacity: 0;
+}
+.motion .bola.girando ~ .estela path { animation: estela .9s linear; }
+.motion .bola.girando ~ .estela path:nth-child(2) { animation-delay: .04s; }
+.motion .bola.girando ~ .estela path:nth-child(3) { animation-delay: .08s; }
+@keyframes estela {
+  0%, 12% { stroke-dashoffset: 1; opacity: 0; }
+  40% { stroke-dashoffset: 0; opacity: .75; }
+  62% { stroke-dashoffset: 0; opacity: .75; }
+  92%, 100% { stroke-dashoffset: -1; opacity: 0; }
+}
+/* las letras van pegadas a la bolita: cada una gira por su cuenta (ver girar() en historia-modalidad.js) */
+.cara .pal { display: inline-block; white-space: nowrap; }
+.cara i { display: inline-block; font-style: normal; will-change: transform, opacity; }
+/* su sombra en el piso (se queda abajo cuando la bolita brinca) */
+.camino::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  left: 16%;
+  right: 16%;
+  bottom: -10%;
+  height: 9%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(54, 30, 80, .3), transparent);
+  pointer-events: none;
+}
+.camino b { font-family: var(--font-display); font-size: clamp(13px, 3.5vw, 18px); line-height: 1.05; }
+.cara > span { font-size: clamp(11px, 2.7vw, 13px); line-height: 1.25; }
+.camino-recreativa { color: var(--ink); }
+.camino-competitiva { --b-luz: #9255D6; --b-base: #6A26B0; --b-orilla: rgba(40, 0, 80, .45); color: var(--blanco); }
+.camino:hover { scale: 1.05; }
+.camino:active { scale: .96; }
+.camino:focus-visible { outline: 3px solid var(--foco); outline-offset: 8px; }
+
+/* la pelotita celeste que cae y de la que salen los botones */
+.c-pelota {
+  position: absolute;
+  z-index: 3;
+  width: 44px;
+  height: 44px;
+  margin: -22px 0 0 -22px;
+  border-radius: 50%;
+  background: url('../../assets/img/pelota.webp') center / contain no-repeat;
+  filter: drop-shadow(0 3px 4px rgba(26, 112, 109, .3));
+  transform-origin: 50% 100%;
+  opacity: 0;
+  pointer-events: none;
+}
+.historia.entrando :is(.camino, .quiz-abrir) { opacity: 0; }
+.historia:is(.entrando, .saliendo) :is(.camino, .quiz-abrir) { pointer-events: none; transition: none; }
+
+/* brinquitos por turnos que invitan a tocar (se aplastan al caer, como pelotas) */
+.caminos.listos .camino { transform-origin: 50% 100%; }
+.motion .caminos.listos .camino { animation: brinca 3.6s ease-in-out infinite; }
+.motion .caminos.listos .camino::after { animation: brinca-sombra 3.6s ease-in-out infinite; }
+.motion .caminos.listos .camino-competitiva,
+.motion .caminos.listos .camino-competitiva::after { animation-delay: 1.8s; }
+/* con el mouse encima deja de brincar: se queda quieta mientras gira */
+.motion .caminos.listos .camino:hover,
+.motion .caminos.listos .camino:hover::after { animation-play-state: paused; }
+@keyframes brinca {
+  0%, 38%, 100% { transform: none; }
+  7% { transform: scale(1.05, .94); }
+  17% { transform: translateY(-12px) scale(.97, 1.04); }
+  27% { transform: scale(1.04, .95); }
+  33% { transform: none; }
+}
+@keyframes brinca-sombra {
+  0%, 38%, 100% { transform: none; opacity: 1; }
+  17% { transform: translateY(12px) scale(.7); opacity: .55; }
+  33% { transform: none; opacity: 1; }
+}
+
+/* "¿No sabe cuál escoger?": cápsula celeste con volumen suave, aparte de las bolitas */
+.quiz-abrir.btn-turquesa {
+  margin: 10px 0 6px;
+  background: linear-gradient(180deg, #6FCAC7, #50BBB8 60%, #4AB4B1);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, .45),
+    inset 0 -2px 3px rgba(26, 112, 109, .12),
+    0 3px 0 #45AAA7,
+    0 9px 16px -6px rgba(26, 112, 109, .35);
+  transition: translate .15s var(--ease-out), box-shadow .15s var(--ease-out), filter .2s;
+}
+.quiz-abrir.btn-turquesa:hover {
+  background: linear-gradient(180deg, #6FCAC7, #50BBB8 60%, #4AB4B1);
+  filter: brightness(1.03);
+  translate: 0 -1px;
+}
+.quiz-abrir.btn-turquesa:active {
+  scale: 1;
+  translate: 0 2px;
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, .45), inset 0 -2px 3px rgba(26, 112, 109, .12), 0 1px 0 #45AAA7, 0 4px 8px -4px rgba(26, 112, 109, .35);
+}
+.quiz-abrir .ic { transition: rotate .3s var(--ease-out); }
+.quiz-abrir[aria-expanded=true] .ic { rotate: 180deg; }
+.historia .quiz { width: 100%; max-width: 640px; margin: 4px 0 0; text-align: left; }
+.historia .quiz .lead { margin: 0 0 16px; }
+
+/* ── la hoja (sheet) que sube desde abajo con la escena y la ficha ── */
+html:has(.hoja[open]) { overflow: hidden; }
+.hoja {
+  position: fixed;
+  inset: auto 0 0;
+  width: min(100%, 1000px);
+  max-width: none;
+  max-height: min(92dvh, 900px);
+  margin: 0 auto;
+  padding: 0 clamp(16px, 4vw, 36px) 32px;
+  border: 0;
+  border-radius: 28px 28px 0 0;
+  background: var(--bg);
+  color: inherit;
+  text-align: left;
+  overflow: auto;
+  overscroll-behavior: contain;
+  box-shadow: 0 -12px 40px rgba(42, 38, 39, .2);
+}
+.hoja::backdrop { background: rgba(45, 26, 66, .45); }
+.motion .hoja[open]::backdrop { animation: velo-entra .35s ease-out; }
+.motion .hoja.cerrando::backdrop { animation: velo-sale .3s ease-in forwards; }
+@keyframes velo-entra { from { opacity: 0; } }
+@keyframes velo-sale { to { opacity: 0; } }
+
+/* la barrita de arriba: se arrastra hacia abajo para cerrar; la X también cierra */
+.hoja-barra {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: grid;
+  place-items: center;
+  height: 44px;
+  margin: 0 calc(-1 * clamp(16px, 4vw, 36px)) 4px;
+  background: linear-gradient(var(--bg) 70%, transparent);
+  cursor: grab;
+  touch-action: none;
+}
+.hoja-asa { width: 46px; height: 5px; border-radius: 99px; background: #CFCACC; }
+.hoja-cerrar {
+  position: absolute;
+  top: 8px;
+  right: 12px;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--blanco);
+  color: var(--ink);
+  box-shadow: var(--sombra);
+  cursor: pointer;
+}
+.hoja-cerrar .ic { width: 18px; height: 18px; }
+.hoja-cerrar:focus-visible { outline: 3px solid var(--foco); outline-offset: 2px; }
+
+/* ── escena + ficha ── */
+.modo {
+  display: grid;
+  gap: 76px; /* en celular deja aire para los malabares de las mazas */
+  width: 100%;
+  text-align: left;
+}
+.modo-escena { justify-self: center; width: min(100%, 300px); text-align: center; }
+@media (min-width: 820px) {
+  .modo { grid-template-columns: minmax(260px, 340px) minmax(0, 1fr); align-items: start; gap: 40px; }
+  /* la escena se queda a la vista mientras se lee la ficha */
+  .modo-escena { position: sticky; top: 48px; }
+}
+.m-svg { display: block; width: 100%; height: auto; }
+
+.m-s1 { stop-color: var(--m-c1); }
+.m-s2 { stop-color: var(--m-c2); }
+.m-s3 { stop-color: var(--m-c3); }
+
+.m-disco { fill: var(--m-disco); opacity: 0; transform-box: fill-box; transform-origin: center; transition: fill .4s; }
+.m-disco.visto { opacity: 1; }
+
+/* Kiki: entra con un rebote y luego respira muy leve */
+.m-kiki { opacity: 0; transform-box: fill-box; transform-origin: 50% 100%; }
+.m-kiki.visto { opacity: 1; }
+.motion .m-kiki.visto { animation: kiki-respira 3.2s 1s ease-in-out infinite alternate; }
+@keyframes kiki-respira { to { transform: scale(1.012); } }
+
+/* el hula hula: dos mitades (atrás y adelante de Kiki) con rayas que corren para que se vea girar */
+.m-aro { opacity: 0; transform-box: view-box; }
+.m-aro-base { fill: none; stroke: url(#mGrad); stroke-width: 10; stroke-linecap: round; }
+.m-aro-raya { fill: none; stroke: #fff; stroke-opacity: .55; stroke-width: 3; stroke-dasharray: 3 9; stroke-linecap: round; }
+.con-aro .m-aro { opacity: 1; }
+.con-aro :is(.m-cinta, .m-brillo) { opacity: 0; }
+.motion .con-aro .m-aro { animation: aro-baila 1.1s ease-in-out infinite; }
+.motion .con-aro .m-aro-raya { animation: aro-gira .6s linear infinite; }
+@keyframes aro-baila {
+  0%, 100% { transform: translate(0, 0) rotate(0deg); }
+  25% { transform: translate(-6px, 1px) rotate(-4deg); }
+  75% { transform: translate(6px, -1px) rotate(4deg); }
+}
+@keyframes aro-gira { to { stroke-dashoffset: -24; } }
+
+.m-titulo {
+  margin: 4px 0 0;
+  font-family: var(--font-fun);
+  font-size: clamp(26px, 6vw, 34px);
+  line-height: 1.1;
+  color: var(--m-tinta);
+  opacity: 0;
+}
+.m-titulo.visto { opacity: 1; }
+
+/* ── ficha ── */
+.ficha {
+  position: relative;
+  padding: 26px clamp(18px, 4vw, 32px) 24px;
+  border-radius: var(--radio);
+  background: var(--card);
+  box-shadow: var(--sombra);
+}
+.ficha .tag { margin: 0 0 10px; background: var(--tono-suave); color: var(--tono-texto); }
+.ficha h3 { margin: 0 0 6px; font-family: var(--font-display); font-size: clamp(32px, 6vw, 44px); line-height: 1; color: var(--tono-texto); }
+.ficha-resumen { margin: 0 0 18px; max-width: 56ch; color: var(--mute); }
+
+.ficha-tiempo {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 2px 12px;
+  margin-bottom: 18px;
+  padding: 14px 16px;
+  border-radius: var(--radio-sm);
+  background: var(--tono-suave);
+}
+.ficha-tiempo .ic { grid-row: span 2; width: 30px; height: 30px; color: var(--tono-texto); }
+.ficha-tiempo p { margin: 0; }
+.ficha-tiempo b { font-family: var(--font-display); font-size: 26px; color: var(--tono-texto); }
+.ficha-tiempo span { font-weight: 700; }
+.ficha-tiempo small { font-size: 14px; color: var(--mute); }
+
+.ficha-puntos { display: grid; gap: 14px; margin: 0; padding: 0; list-style: none; }
+@media (min-width: 620px) { .ficha-puntos { grid-template-columns: 1fr 1fr; gap: 18px 24px; } }
+.ficha-puntos li { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 12px; align-items: start; }
+.ficha-ic { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--tono-suave); color: var(--tono-texto); }
+.ficha-ic .ic { width: 20px; height: 20px; }
+.ficha-puntos b { display: block; font-size: 15px; font-weight: 800; color: var(--tono-texto); }
+.ficha-puntos p { margin: 2px 0 0; font-size: 15px; line-height: 1.45; }
+
+.ficha-nota { margin: 18px 0 0; padding: 12px 14px; border-radius: var(--radio-sm); background: var(--gris-claro); font-size: 14px; }
+.ficha-ctas { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+
+/* mazas haciendo malabares en la esquina de la ficha */
+.mazas { position: absolute; top: -30px; right: 22px; width: 78px; height: 96px; pointer-events: none; }
+.maza { position: absolute; bottom: 0; width: 30px; height: 88px; transform-origin: 50% 40%; }
+.maza-1 { left: 0; rotate: -22deg; }
+.maza-2 { right: 0; rotate: 18deg; }
+.maza-cuerpo { fill: var(--lima-claro); }
+.maza-raya { fill: none; stroke: #8FA318; stroke-width: 3; stroke-linecap: round; }
+.maza-cuello { fill: #B4B1B2; }
+.maza-hueco { fill: var(--blanco); }
+.motion .maza-1 { animation: malabar 2.8s infinite; }
+.motion .maza-2 { animation: malabar 2.8s 1.4s infinite; }
+@keyframes malabar {
+  0%, 10% { transform: none; animation-timing-function: cubic-bezier(.2, .7, .4, 1); }
+  48% { transform: translateY(var(--salto, -70px)) rotate(250deg); animation-timing-function: cubic-bezier(.6, 0, .8, .4); }
+  84% { transform: translateY(0) rotate(360deg) scale(1, .94); animation-timing-function: ease-out; }
+  92%, 100% { transform: translateY(0) rotate(360deg); }
+}
+@media (max-width: 819px) { .mazas { --salto: -46px; } }

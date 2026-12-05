@@ -1,5 +1,6 @@
 // Las dos modalidades de la academia (textos del Canva "GR RECREATIVA" y "GR COMPETITIVA").
-// Los "puntos" van en el mismo orden en ambas: así se arma la tabla "En resumen".
+// Los "puntos" van en el mismo orden en ambas (perfil, tiempo, objetivos, actividades, inversión).
+// "historia": título de la escena de "Elige tu camino" y el tiempo en grande de su ficha (js/ui/historia-modalidad.js).
 export const MODALIDADES = [
   {
     id: 'recreativa',
@@ -17,6 +18,10 @@ export const MODALIDADES = [
       { icono: 'check', titulo: 'Inversión', texto: 'Cuota mensual más accesible. Uniforme de la academia y vestuario de gala para el festival de fin de año.' },
     ],
     nota: '',
+    historia: {
+      titulo: 'Aprender jugando',
+      tiempo: { cifra: '1 hora', detalle: 'por semana' },
+    },
   },
   {
     id: 'competitiva',
@@ -34,5 +39,9 @@ export const MODALIDADES = [
       { icono: 'check', titulo: 'Inversión', texto: 'Mensualidad según horas, más inscripciones, viáticos de entrenadoras y traslados. Uniforme, leotardo de competencia y vestuario de gala.' },
     ],
     nota: 'Todas las atletas inician en el Nivel 1. El avance entre niveles lo evalúa la entrenadora según el desempeño y los requisitos técnicos.',
+    historia: {
+      titulo: 'Superarse, rutina a rutina',
+      tiempo: { cifra: '3 a 9 horas', detalle: 'por semana' },
+    },
   },
 ];

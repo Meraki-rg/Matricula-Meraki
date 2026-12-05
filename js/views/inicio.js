@@ -49,7 +49,7 @@ function hero(intro) {
         <stop offset=".5" stop-color="#50BBB8"/>
         <stop class="cinta-cola" offset="1"/>
       </linearGradient>
-      <line class="varilla"/>
+      <g class="varilla"><line class="varilla-palo"/><line class="varilla-mango"/></g>
       <path class="cinta" fill="url(#gradCinta)"/>
       <path class="cinta-brillo"/>
     </svg>

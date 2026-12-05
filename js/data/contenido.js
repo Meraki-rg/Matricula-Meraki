@@ -63,7 +63,11 @@ export const CONTENIDO = {
   modalidades: {
     titulo: 'Modalidades',
     texto: '«Creemos en el talento de cada atleta, y ofrecemos el camino ideal para desarrollarlo.»',
-    resumen: 'En resumen',
+    // "Elige tu camino": los dos botones redondos de arriba (lo de cada modalidad está en modalidades.js)
+    historia: {
+      titulo: 'Elige tu camino',
+      texto: 'Toque una modalidad para conocerla.',
+    },
     quiz: {
       titulo: '¿No sabe cuál escoger?',
       texto: 'Responda 3 preguntas rápidas y le sugerimos una.',

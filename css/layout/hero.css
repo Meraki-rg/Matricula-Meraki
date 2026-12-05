@@ -67,7 +67,10 @@
 .cinta { filter: drop-shadow(0 8px 10px rgba(94, 52, 139, .14)); }
 .cinta-cola { stop-color: #5E348B; transition: stop-color 1.2s; }
 .cinta-brillo { fill: #fff; opacity: .38; }
-.varilla { stroke: #A9A6A7; stroke-width: 4; stroke-linecap: round; transition: opacity .4s; }
+.varilla { transition: opacity .4s; }
+.varilla line { stroke-linecap: round; }
+.varilla-palo { stroke: #A9A6A7; stroke-width: 3.5; }
+.varilla-mango { stroke: var(--turquesa); stroke-width: 8; } /* el mango, por donde se agarra */
 
 /* contenido */
 .hero-in {

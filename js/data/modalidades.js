@@ -1,5 +1,7 @@
 // Las dos modalidades de la academia (textos del Canva "GR RECREATIVA" y "GR COMPETITIVA").
-// Los "puntos" van en el mismo orden en ambas (perfil, tiempo, objetivos, actividades, inversión).
+// "tarjetas": las cards de la hoja, en el orden del Canva (objetivos → compromiso → inversión →
+// actividades → perfil ideal), cada una con sus viñetas. En una viñeta, "etiqueta" va subrayada al
+// inicio (como "Tiempo:" en Inversión).
 // "historia": título de la escena de "Elige tu camino" y el tiempo en grande de su ficha (js/ui/historia-modalidad.js).
 export const MODALIDADES = [
   {
@@ -10,13 +12,31 @@ export const MODALIDADES = [
     aparato: 'pelota',
     lema: 'Para disfrutar y aprender',
     resumen: 'Gimnasia rítmica en un ambiente relajado y sin exigencia competitiva: coordinación, flexibilidad y postura mientras se divierten.',
-    puntos: [
-      { icono: 'usuarios', titulo: 'Perfil ideal', texto: 'Niñas y jóvenes que buscan una actividad extracurricular divertida y saludable. Ideal para principiantes y familias con tiempo limitado.' },
-      { icono: 'reloj', titulo: 'Tiempo', texto: '1 hora por semana.' },
-      { icono: 'meta', titulo: 'Objetivos', texto: 'Disfrutar del deporte, mejorar coordinación, flexibilidad y postura, y ganar seguridad, confianza y trabajo en equipo.' },
-      { icono: 'aplauso', titulo: 'Actividades', texto: 'Festival de fin de año (obligatorio). Fiestas, talleres y charlas (opcionales).' },
-      { icono: 'check', titulo: 'Inversión', texto: 'Cuota mensual más accesible. Uniforme de la academia y vestuario de gala para el festival de fin de año.' },
-    ],
+    tarjetas: {
+      objetivos: [
+        { texto: 'Disfrutar del deporte en un ambiente relajado y sin exigencia competitiva.' },
+        { texto: 'Realizar actividad física mientras se mejora la coordinación, flexibilidad y postura.' },
+        { texto: 'Fomentar el trabajo en equipo, la seguridad y la confianza.' },
+      ],
+      compromiso: [
+        { texto: 'Asistencia a clases una vez por semana.' },
+        { texto: 'Participación en eventos internos.' },
+      ],
+      inversion: [
+        { etiqueta: 'Tiempo', texto: '1 hora semanal.' },
+        { etiqueta: 'Económica', texto: 'Cuota mensual más accesible ya que el tiempo y cantidad de clases es menor.' },
+        { etiqueta: 'Indumentaria', texto: 'Uniforme de la academia y vestuario de gala para festival de fin de año.' },
+      ],
+      actividades: [
+        { texto: 'Festival de fin de año (obligatorio).' },
+        { texto: 'Fiestas, talleres, charlas u otras (opcional).' },
+      ],
+      perfil: [
+        { texto: 'Niñas y jóvenes que buscan una actividad extracurricular divertida y saludable.' },
+        { texto: 'Ideal para principiantes que desean explorar el mundo de la gimnasia rítmica.' },
+        { texto: 'Familias con tiempo limitado para participar en competencias y otras actividades extra.' },
+      ],
+    },
     nota: '',
     historia: {
       titulo: 'Aprender jugando',
@@ -31,13 +51,32 @@ export const MODALIDADES = [
     aparato: 'cinta',
     lema: 'Para entrenar y competir',
     resumen: 'Entrenamiento para competir a nivel interno, regional, nacional e internacional, según las habilidades de cada atleta.',
-    puntos: [
-      { icono: 'usuarios', titulo: 'Perfil ideal', texto: 'Atletas comprometidas y disciplinadas, con habilidades básicas, que quieren subir su nivel técnico y competir. Familias con tiempo para acompañar el proceso.' },
-      { icono: 'reloj', titulo: 'Tiempo', texto: 'De 3 a 9 horas por semana, de 1 a 4 entrenamientos según el nivel, más dedicación extra en casa.' },
-      { icono: 'meta', titulo: 'Objetivos', texto: 'Perfeccionar técnica y rutinas de competencia, y desarrollar disciplina, constancia y resiliencia.' },
-      { icono: 'trofeo', titulo: 'Actividades', texto: 'Festival de fin de año y competencia interna y regional (obligatorios). Nacionales e internacionales según clasificación.' },
-      { icono: 'check', titulo: 'Inversión', texto: 'Mensualidad según horas, más inscripciones, viáticos de entrenadoras y traslados. Uniforme, leotardo de competencia y vestuario de gala.' },
-    ],
+    tarjetas: {
+      objetivos: [
+        { texto: 'Perfeccionar la técnica y las rutinas de competencia.' },
+        { texto: 'Desarrollar disciplina, constancia y resiliencia.' },
+      ],
+      compromiso: [
+        { texto: 'De 1 a 4 entrenamientos por semana, según el nivel.' },
+        { texto: 'Dedicación extra en casa.' },
+        { texto: 'Participación en el festival y las competencias.' },
+      ],
+      inversion: [
+        { etiqueta: 'Tiempo', texto: 'De 3 a 9 horas semanales.' },
+        { etiqueta: 'Económica', texto: 'Mensualidad según horas, más inscripciones, viáticos de entrenadoras y traslados.' },
+        { etiqueta: 'Indumentaria', texto: 'Uniforme, leotardo de competencia y vestuario de gala.' },
+      ],
+      actividades: [
+        { texto: 'Festival de fin de año (obligatorio).' },
+        { texto: 'Competencia interna y regional (obligatorias).' },
+        { texto: 'Nacionales e internacionales, según clasificación.' },
+      ],
+      perfil: [
+        { texto: 'Atletas comprometidas y disciplinadas, con habilidades básicas.' },
+        { texto: 'Que quieren subir su nivel técnico y competir.' },
+        { texto: 'Familias con tiempo para acompañar el proceso.' },
+      ],
+    },
     nota: 'Todas las atletas inician en el Nivel 1. El avance entre niveles lo evalúa la entrenadora según el desempeño y los requisitos técnicos.',
     historia: {
       titulo: 'Superarse, rutina a rutina',

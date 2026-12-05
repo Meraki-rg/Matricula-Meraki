@@ -47,6 +47,42 @@
   max-width: 500px;
   aspect-ratio: 480 / 220;
   margin-top: clamp(70px, 15vw, 92px); /* aire para las puntas de la cuerda que cuelga de la g */
+  margin-bottom: 26px; /* aire para los nombres debajo de las bolitas */
+}
+
+/* el nombre debajo de cada bolita, como una manta donde cae: letras blancas con borde oscuro. Cuando la
+   bolita cae (al llegar y en cada brinquito) las letras se hunden, más en el centro, y se acomodan */
+.manta {
+  position: absolute;
+  z-index: 0;
+  left: var(--x);
+  top: calc(var(--cy) + 36%); /* justo debajo de la bolita (su radio es 36% del alto) */
+  translate: -50% 0;
+  display: flex;
+  white-space: nowrap;
+  font-family: var(--font-display);
+  font-size: clamp(16px, 4.4vw, 22px);
+  line-height: 1;
+  color: #fff;
+  -webkit-text-stroke: 4px #2A2627;
+  paint-order: stroke fill;
+  text-shadow: 0 2px 0 #2A2627;
+  cursor: pointer;
+}
+.manta i { display: inline-block; font-style: normal; }
+/* sincronizado con "brinca" de la bolita: se hunde un poquito cuando toma impulso y más cuando cae */
+.motion .caminos.listos .manta i { animation: manta 3.6s ease-in-out infinite; }
+.motion .caminos.listos .manta-competitiva i { animation-delay: 1.8s; }
+.motion .caminos.listos:has(.camino-recreativa:hover) .manta-recreativa i,
+.motion .caminos.listos:has(.camino-competitiva:hover) .manta-competitiva i { animation-play-state: paused; }
+@keyframes manta {
+  0%, 40%, 100% { translate: 0 0; }
+  7% { translate: 0 calc(var(--d) * 5px); }
+  12% { translate: 0 calc(var(--d) * -2px); }
+  17% { translate: 0 0; }
+  27% { translate: 0 calc(var(--d) * 9px); }
+  31% { translate: 0 calc(var(--d) * -3px); }
+  35% { translate: 0 calc(var(--d) * 1.2px); }
 }
 
 /* bolitas dibujadas como la pelota de la marca: un círculo claro corrido arriba a la derecha
@@ -123,7 +159,7 @@
   stroke-dashoffset: 1;
   opacity: 0;
 }
-.motion .bola.girando ~ .estela path { animation: estela .9s linear; }
+.motion .bola.girando ~ .estela path { animation: estela var(--giro, .9s) linear; }
 .motion .bola.girando ~ .estela path:nth-child(2) { animation-delay: .04s; }
 .motion .bola.girando ~ .estela path:nth-child(3) { animation-delay: .08s; }
 @keyframes estela {
@@ -148,8 +184,6 @@
   background: radial-gradient(closest-side, rgba(54, 30, 80, .3), transparent);
   pointer-events: none;
 }
-.camino b { font-family: var(--font-display); font-size: clamp(13px, 3.5vw, 18px); line-height: 1.05; }
-.cara > span { font-size: clamp(11px, 2.7vw, 13px); line-height: 1.25; }
 .camino-recreativa { color: var(--ink); }
 .camino-competitiva { --b-luz: #9255D6; --b-base: #6A26B0; --b-orilla: rgba(40, 0, 80, .45); color: var(--blanco); }
 .camino:hover { scale: 1.05; }
@@ -236,7 +270,7 @@ html:has(.hoja[open]) { overflow: hidden; }
   background: var(--bg);
   color: inherit;
   text-align: left;
-  overflow: auto;
+  overflow: hidden auto; /* lo que se sale de lado (el hula hula, la cinta) no hace scroll de lado */
   overscroll-behavior: contain;
   box-shadow: 0 -12px 40px rgba(42, 38, 39, .2);
 }
@@ -281,16 +315,11 @@ html:has(.hoja[open]) { overflow: hidden; }
 /* ── escena + ficha ── */
 .modo {
   display: grid;
-  gap: 76px; /* en celular deja aire para los malabares de las mazas */
+  gap: 12px;
   width: 100%;
   text-align: left;
 }
 .modo-escena { justify-self: center; width: min(100%, 300px); text-align: center; }
-@media (min-width: 820px) {
-  .modo { grid-template-columns: minmax(260px, 340px) minmax(0, 1fr); align-items: start; gap: 40px; }
-  /* la escena se queda a la vista mientras se lee la ficha */
-  .modo-escena { position: sticky; top: 48px; }
-}
 .m-svg { display: block; width: 100%; height: auto; }
 
 .m-s1 { stop-color: var(--m-c1); }
@@ -307,6 +336,8 @@ html:has(.hoja[open]) { overflow: hidden; }
 @keyframes kiki-respira { to { transform: scale(1.012); } }
 
 /* el hula hula: dos mitades (atrás y adelante de Kiki) con rayas que corren para que se vea girar */
+/* el brillo de la cinta: el mismo blanco suave del inicio (sin él se veía un borde negro) */
+.m-brillo { fill: #fff; opacity: .38; }
 .m-aro { opacity: 0; transform-box: view-box; }
 .m-aro-base { fill: none; stroke: url(#mGrad); stroke-width: 10; stroke-linecap: round; }
 .m-aro-raya { fill: none; stroke: #fff; stroke-opacity: .55; stroke-width: 3; stroke-dasharray: 3 9; stroke-linecap: round; }
@@ -321,6 +352,35 @@ html:has(.hoja[open]) { overflow: hidden; }
 }
 @keyframes aro-gira { to { stroke-dashoffset: -24; } }
 
+/* Competitiva: podio de tres escalones (colores de la academia), Kiki arriba con su medalla */
+.m-podio { opacity: 0; transform-box: view-box; }
+.con-podio .m-podio { opacity: 1; }
+.m-escalon { transform-box: fill-box; transform-origin: 50% 100%; }
+.m-escalon path { fill: var(--c, var(--morado)); }
+.m-escalon-tapa { fill: #fff; opacity: .35; }
+.m-escalon text { font-family: var(--font-display); font-size: 17px; fill: #fff; }
+.m-primero { --c: var(--morado); }
+.m-segundo { --c: var(--turquesa); }
+.m-tercero { --c: var(--lima); }
+.m-primero text { font-size: 21px; }
+.en-podio .m-kiki { translate: 0 calc(var(--sube, 18) * -1px); }
+.m-medalla { opacity: 0; transform-box: view-box; }
+.con-medalla .m-medalla { opacity: 1; }
+.m-medalla-cinta { fill: none; stroke-width: 5; stroke-linecap: round; }
+.m-medalla-izq { stroke: var(--turquesa); }
+.m-medalla-der { stroke: var(--lima); }
+.m-medalla-oro { fill: #F2C14E; stroke: #D69C1E; stroke-width: 1.5; }
+.m-medalla-borde { fill: none; stroke: #FFE08A; stroke-width: 1; }
+.m-medalla-estrella { fill: #FFF3C4; }
+.m-medalla-luz { fill: #fff; opacity: .8; }
+/* ya puesta, la medalla se sigue meciendo apenitas */
+.motion .con-medalla .m-medalla { animation: medalla-mece 2.8s 2.7s ease-in-out infinite; }
+@keyframes medalla-mece {
+  0%, 100% { rotate: 0deg; }
+  25% { rotate: 3deg; }
+  75% { rotate: -3deg; }
+}
+
 .m-titulo {
   margin: 4px 0 0;
   font-family: var(--font-fun);
@@ -331,60 +391,265 @@ html:has(.hoja[open]) { overflow: hidden; }
 }
 .m-titulo.visto { opacity: 1; }
 
-/* ── ficha ── */
+/* ── ficha: el diseño del Canva de la academia ──────────────────────────────
+   Un papel con "Gimnasia rítmica" + la modalidad, y cards coquetas unidas por flechitas dibujadas a
+   mano que se trazan al bajar. Cada card tiene su aparato (ver js/ui/ficha-modalidad.js). */
 .ficha {
+  --tinta-flecha: #2A2627;
   position: relative;
-  padding: 26px clamp(18px, 4vw, 32px) 24px;
-  border-radius: var(--radio);
-  background: var(--card);
-  box-shadow: var(--sombra);
-}
-.ficha .tag { margin: 0 0 10px; background: var(--tono-suave); color: var(--tono-texto); }
-.ficha h3 { margin: 0 0 6px; font-family: var(--font-display); font-size: clamp(32px, 6vw, 44px); line-height: 1; color: var(--tono-texto); }
-.ficha-resumen { margin: 0 0 18px; max-width: 56ch; color: var(--mute); }
-
-.ficha-tiempo {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  align-items: center;
-  gap: 2px 12px;
-  margin-bottom: 18px;
-  padding: 14px 16px;
-  border-radius: var(--radio-sm);
-  background: var(--tono-suave);
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: stretch;
+  width: 100%;
+  max-width: 760px;
+  margin: 0 auto;
+  padding-bottom: 12px;
 }
-.ficha-tiempo .ic { grid-row: span 2; width: 30px; height: 30px; color: var(--tono-texto); }
-.ficha-tiempo p { margin: 0; }
-.ficha-tiempo b { font-family: var(--font-display); font-size: 26px; color: var(--tono-texto); }
-.ficha-tiempo span { font-weight: 700; }
-.ficha-tiempo small { font-size: 14px; color: var(--mute); }
 
-.ficha-puntos { display: grid; gap: 14px; margin: 0; padding: 0; list-style: none; }
-@media (min-width: 620px) { .ficha-puntos { grid-template-columns: 1fr 1fr; gap: 18px 24px; } }
-.ficha-puntos li { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 12px; align-items: start; }
-.ficha-ic { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--tono-suave); color: var(--tono-texto); }
-.ficha-ic .ic { width: 20px; height: 20px; }
-.ficha-puntos b { display: block; font-size: 15px; font-weight: 800; color: var(--tono-texto); }
-.ficha-puntos p { margin: 2px 0 0; font-size: 15px; line-height: 1.45; }
+/* aparecer al bajar (suben y se acomodan); al subir se van por donde llegaron */
+.f-aparece { transition: opacity .55s var(--ease-out), translate .7s var(--ease-spring), rotate .7s var(--ease-spring), scale .7s var(--ease-spring); }
+.motion .f-aparece:not(.visto) { opacity: 0; translate: 0 34px; rotate: 0deg; scale: .96; transition-duration: .4s; transition-timing-function: ease-in; }
 
-.ficha-nota { margin: 18px 0 0; padding: 12px 14px; border-radius: var(--radio-sm); background: var(--gris-claro); font-size: 14px; }
-.ficha-ctas { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+/* encabezado: papel rasgado con la cinta haciendo su rutina arriba */
+/* el título: una card igual a las demás (del color de la modalidad), justo debajo de Kiki */
+.f-cab { --pill: var(--tono); position: relative; margin: 30px 14px 0; }
+.f-papel {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding: 26px clamp(18px, 5vw, 40px) 28px;
+  border: 1.5px solid transparent;
+  border-radius: 24px;
+  background:
+    radial-gradient(120% 70% at 100% 0%, color-mix(in srgb, var(--pill) 16%, transparent), transparent 60%) padding-box,
+    linear-gradient(var(--blanco), var(--blanco)) padding-box,
+    linear-gradient(140deg, color-mix(in srgb, var(--pill) 85%, #fff), rgba(255, 255, 255, .7) 45%, color-mix(in srgb, var(--pill) 55%, #fff)) border-box;
+  box-shadow:
+    0 1px 2px rgba(42, 38, 39, .05),
+    0 22px 44px -18px color-mix(in srgb, var(--pill) 70%, rgba(42, 38, 39, .5));
+  text-align: center;
+}
+.f-cab-gr {
+  margin: 0;
+  font-family: var(--font-fun);
+  font-size: clamp(34px, 9vw, 54px);
+  line-height: .95;
+  text-transform: uppercase;
+  color: #2E3440;
+}
+.f-cab-modo {
+  margin: 0;
+  padding: 4px 18px 2px;
+  border-radius: 14px;
+  background: var(--tono);
+  color: var(--tono-tinta);
+  font-family: var(--font-fun);
+  font-size: clamp(30px, 8vw, 46px);
+  font-weight: 400;
+  line-height: 1.05;
+  text-transform: uppercase;
+}
+/* la cinta: cubre la card del título y un poco arriba (60px, como ARRIBA en ficha-modalidad.js), va encima
+   y al terminar su rutina se desvanece */
+.f-cinta {
+  position: absolute;
+  z-index: 2;
+  left: -26px;
+  top: -60px;
+  transition: opacity .7s ease-out;
+  max-width: none;
+  overflow: visible;
+  pointer-events: none;
+  filter: drop-shadow(0 6px 8px rgba(94, 52, 139, .15));
+}
+.f-cinta.ida { opacity: 0; }
+.f-cinta-atras { z-index: 0; } /* la capa de atrás queda debajo de la card (z-index 1) */
+/* la capa de adelante va dentro de la card: encima de su fondo pero debajo de las letras */
+.f-papel > .f-cinta-adelante, .f-papel > .f-cinta-encima { z-index: 0; left: -27.5px; top: -61.5px; }
+/* y la de encima, sobre las letras (para pasearse entre ellas) */
+.f-papel > .f-cinta-encima { z-index: 2; }
+.f-cab-gr, .f-cab-modo { position: relative; z-index: 1; }
+.f-cinta-mascara { fill: none; stroke: #fff; stroke-width: 30; stroke-linecap: round; stroke-linejoin: round; }
+.f-cinta-brillo { fill: #fff; opacity: .38; }
+.f-varilla line { stroke-linecap: round; }
+.f-varilla-palo { stroke: #A9A6A7; stroke-width: 3; }
+.f-varilla-mango { stroke: var(--turquesa); stroke-width: 7; }
 
-/* mazas haciendo malabares en la esquina de la ficha */
-.mazas { position: absolute; top: -30px; right: 22px; width: 78px; height: 96px; pointer-events: none; }
-.maza { position: absolute; bottom: 0; width: 30px; height: 88px; transform-origin: 50% 40%; }
-.maza-1 { left: 0; rotate: -22deg; }
-.maza-2 { right: 0; rotate: 18deg; }
+/* flechitas dibujadas a mano: se trazan al aparecer y luego sale la punta */
+.f-flecha { display: block; width: 104px; height: auto; overflow: visible; margin: 4px 0; }
+.f-flecha path { fill: none; stroke: var(--tinta-flecha); stroke-width: 4.4; stroke-linecap: round; stroke-linejoin: round; }
+/* ya dibujada, la flecha se mece apenitas, como invitando a seguir bajando */
+.motion .f-flecha.visto { animation: f-flecha-vive 1.8s 1s ease-in-out infinite alternate; }
+@keyframes f-flecha-vive { to { translate: 0 5px; scale: 1.04; } }
+.f-flecha-trazo { stroke-dasharray: 1 1; transition: stroke-dashoffset .9s var(--ease-out); }
+.f-flecha-punta { transition: opacity .3s .7s ease-out; }
+.motion .f-flecha:not(.visto) .f-flecha-trazo { stroke-dashoffset: 1; transition-duration: .45s; transition-timing-function: ease-in; }
+.motion .f-flecha:not(.visto) .f-flecha-punta { opacity: 0; transition-delay: 0s; transition-duration: .15s; }
+.f-a-der { justify-self: end; margin-right: 14%; }
+.f-a-izq { justify-self: start; margin-left: 4%; }
+.f-a-centro { justify-self: center; }
+
+/* las cards: blancas y limpias, con un borde finito en degradé de su color, un brillito del color en la
+   esquina, su número grande y la etiqueta de color (como en el Canva); apenitas chuecas */
+.f-card {
+  position: relative;
+  z-index: 1;
+  padding: 18px clamp(18px, 4vw, 26px) 22px;
+  border: 1.5px solid transparent;
+  border-radius: 24px;
+  background:
+    radial-gradient(120% 70% at 100% 0%, color-mix(in srgb, var(--pill) 16%, transparent), transparent 60%) padding-box,
+    linear-gradient(var(--blanco), var(--blanco)) padding-box,
+    linear-gradient(140deg, color-mix(in srgb, var(--pill) 85%, #fff), rgba(255, 255, 255, .7) 45%, color-mix(in srgb, var(--pill) 55%, #fff)) border-box;
+  box-shadow:
+    0 1px 2px rgba(42, 38, 39, .05),
+    0 22px 44px -18px color-mix(in srgb, var(--pill) 70%, rgba(42, 38, 39, .5));
+  rotate: var(--tilt, 0deg);
+  container-type: inline-size;
+}
+/* ya a la vista, la sombra de color "respira": se intensifica y vuelve a bajar */
+.motion .f-card.visto, .motion .f-cab.visto .f-papel { animation: f-respira 3.6s ease-in-out infinite; }
+.motion .f-compromiso.visto, .motion .f-actividades.visto { animation-delay: -1.2s; }
+.motion .f-inversion.visto, .motion .f-perfil.visto { animation-delay: -2.4s; }
+@keyframes f-respira {
+  50% {
+    box-shadow:
+      0 1px 2px rgba(42, 38, 39, .05),
+      0 30px 60px -16px color-mix(in srgb, var(--pill) 100%, rgba(42, 38, 39, .5));
+  }
+}
+.f-card-cab { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+.f-pill {
+  margin: 0;
+  padding: 5px 14px 3px;
+  border-radius: 99px;
+  background: color-mix(in srgb, var(--pill) 30%, #fff);
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--pill) 75%, #fff);
+  font-family: var(--font-fun);
+  font-size: clamp(21px, 5.2vw, 25px);
+  font-weight: 400;
+  line-height: 1.05;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+.f-num {
+  flex: none;
+  font-family: var(--font-display); /* Eyeful (demo) no trae todos los números */
+  font-size: 30px;
+  letter-spacing: -.02em;
+  line-height: .8;
+  color: color-mix(in srgb, var(--pill) 75%, #fff);
+}
+.f-lista { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; font-size: 15px; line-height: 1.5; }
+.f-lista li { position: relative; padding-left: 20px; }
+.f-lista li::before {
+  content: "";
+  position: absolute;
+  left: 2px;
+  top: .55em;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--pill);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--pill) 25%, transparent);
+}
+.f-lista u { text-decoration-color: var(--pill); text-decoration-thickness: 2px; text-underline-offset: 3px; font-weight: 700; }
+.f-objetivos { --pill: #BC9BC7; --tilt: -.4deg; }
+.f-compromiso { --pill: #50BBB8; --tilt: .5deg; }
+.f-inversion { --pill: #A9C23A; --tilt: -.5deg; }
+.f-actividades { --pill: #9E7CB8; --tilt: -.4deg; }
+.f-perfil { --pill: #6ECBC6; --tilt: .4deg; }
+
+/* pares de cards (como en el Canva, una al lado de la otra; en celular, una debajo de la otra) */
+.f-par { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); justify-items: stretch; }
+.f-entre { justify-self: center; rotate: 90deg; margin: 6px 0; width: 84px; }
+@media (min-width: 640px) {
+  .f-par { grid-template-columns: minmax(0, 1fr) 70px minmax(0, 1fr); align-items: start; }
+  .f-entre { rotate: none; margin: 34px 0 0; width: 70px; }
+  .f-par > .f-inversion { margin-top: 44px; }
+  .f-par .f-perfil { margin-top: 84px; }
+}
+
+/* Objetivos: la cancha donde rebota la pelota (deja piso abajo) */
+.f-objetivos { padding-bottom: 66px; }
+.f-objetivos .f-lista { position: relative; z-index: 1; }
+.f-cancha { position: absolute; inset: 0; z-index: 0; overflow: hidden; border-radius: inherit; pointer-events: none; }
+.f-cancha::after { content: ""; position: absolute; left: 6%; right: 6%; bottom: 7px; height: 2px; border-radius: 2px; background: #EDEAEB; }
+.f-pelota {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background:
+    radial-gradient(14% 14% at 64% 22%, #fff 80%, transparent 100%),
+    radial-gradient(46% 46% at 56% 40%, #5BC0BE 98%, transparent 100%),
+    #2E9F9C;
+  transform: translate(-60px, -60px);
+  will-change: transform;
+}
+.f-pelota.quieta { left: calc(50% - 17px); top: auto; bottom: 8px; transform: none; }
+
+/* Compromiso ↔ Inversión: las mazas descansan en las esquinas y vuelan de una card a la otra */
+.f-compromiso, .f-inversion { padding-bottom: 50px; }
+.f-malabar { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
+.f-maza { position: absolute; left: -10px; top: -30px; width: 20px; height: 60px; will-change: transform; }
 .maza-cuerpo { fill: var(--lima-claro); }
 .maza-raya { fill: none; stroke: #8FA318; stroke-width: 3; stroke-linecap: round; }
 .maza-cuello { fill: #B4B1B2; }
 .maza-hueco { fill: var(--blanco); }
-.motion .maza-1 { animation: malabar 2.8s infinite; }
-.motion .maza-2 { animation: malabar 2.8s 1.4s infinite; }
-@keyframes malabar {
-  0%, 10% { transform: none; animation-timing-function: cubic-bezier(.2, .7, .4, 1); }
-  48% { transform: translateY(var(--salto, -70px)) rotate(250deg); animation-timing-function: cubic-bezier(.6, 0, .8, .4); }
-  84% { transform: translateY(0) rotate(360deg) scale(1, .94); animation-timing-function: ease-out; }
-  92%, 100% { transform: translateY(0) rotate(360deg); }
+
+/* Actividades: un hula hula envuelve la esquina de arriba a la izquierda de la card, inclinado: la mitad
+   de adentro pasa por encima de la card y la de afuera por detrás. Solo gira (las rayitas corren). */
+.f-con-aro { position: relative; isolation: isolate; margin-left: 40px; }
+.f-actividades .f-card-cab { padding-left: 38px; } /* que el hula no tape la etiqueta */
+@media (min-width: 640px) { .f-con-aro { margin-left: 0; } }
+.f-con-aro .f-card { z-index: 1; }
+.f-aro { position: absolute; top: -74px; left: -12px; width: 72px; height: 196px; overflow: visible; pointer-events: none; opacity: 0; rotate: 45deg; transform-origin: 50% 50%; }
+.f-aro-atras { z-index: 0; }
+.f-aro-adelante { z-index: 2; }
+.con-aro .f-aro { opacity: 1; }
+.f-aro path { fill: none; vector-effect: non-scaling-stroke; stroke-linecap: round; }
+.f-aro-base { stroke: url(#fGradAro); stroke-width: 9; }
+.f-aro-raya { stroke: #fff; stroke-opacity: .55; stroke-width: 3; stroke-dasharray: 3 10; }
+.motion .con-aro .f-aro-raya { animation: aro-gira .6s linear infinite; }
+
+/* Perfil ideal: las zapatillas de punta de la academia caminan en puntitas por el piso de la card */
+.f-perfil { padding-bottom: 78px; }
+.f-piso { position: absolute; left: 16px; right: 16px; bottom: 10px; height: 64px; pointer-events: none; }
+.f-pasitos { position: absolute; left: 0; bottom: 0; width: 64px; height: 64px; }
+.zapatilla { position: absolute; bottom: 0; height: 58px; width: auto; transform-origin: 50% 100%; }
+.zapatilla-izq { left: 6px; }
+.zapatilla-der { left: 30px; }
+.motion .f-pasitos { --s: 30px; animation: f-paseo 20s ease-in-out infinite; }
+.motion .zapatilla { animation: f-pasito 1.2s linear infinite; }
+.motion .zapatilla-der { animation-delay: -.6s; }
+@keyframes f-paseo {
+  0% { translate: 0 0; scale: 1 1; }
+  46% { translate: calc(100cqw - 104px) 0; scale: 1 1; }
+  50% { translate: calc(100cqw - 104px) 0; scale: -1 1; }
+  96% { translate: 0 0; scale: -1 1; }
+  100% { translate: 0 0; scale: 1 1; }
 }
-@media (max-width: 819px) { .mazas { --salto: -46px; } }
+/* cada pie: apoyado en la punta se queda en su lugar mientras avanza el otro; al dar el paso sube
+   apenitas y se inclina, delicado */
+@keyframes f-pasito {
+  0% { translate: calc(var(--s) * .3) 0; rotate: 0deg; }
+  56% { translate: calc(var(--s) * -.3) 0; rotate: 0deg; }
+  68% { translate: calc(var(--s) * -.14) -9px; rotate: 9deg; }
+  86% { translate: calc(var(--s) * .18) -6px; rotate: 5deg; }
+  100% { translate: calc(var(--s) * .3) 0; rotate: 0deg; }
+}
+
+.f-nota { margin: 28px 0 0; padding: 14px 16px; border-radius: var(--radio-sm); background: var(--lila-suave); font-size: 14px; rotate: -.4deg; }
+
+/* cierre: el mensaje del Canva y el botón a solo los horarios de esta modalidad */
+.f-cierre { display: grid; justify-items: center; gap: 10px; margin-top: 40px; text-align: center; }
+.f-cierre-txt { margin: 0; font-family: var(--font-fun); font-size: clamp(26px, 6.4vw, 34px); line-height: 1.05; text-transform: uppercase; color: #2E3440; }
+.f-cierre-sub { margin: 0; max-width: 40ch; font-size: 14px; color: var(--mute); }
+.f-btn-horarios { min-height: 54px; padding: 0 26px; font-size: 17px; }
+
+

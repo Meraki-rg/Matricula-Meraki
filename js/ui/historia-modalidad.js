@@ -1,10 +1,10 @@
 import { CONTENIDO } from '../data/contenido.js';
 import { MODALIDADES } from '../data/modalidades.js';
 import { img } from '../views/components.js';
-import { icono } from '../views/icons.js';
 import { esc } from '../utils/format.js';
 import { reducirMovimiento } from './movimiento.js';
 import { crearCuerda } from './cuerda.js';
+import { crearFicha, fichaHTML } from './ficha-modalidad.js';
 import { banda, bezier, EASE_OUT, EASE_SPRING, easeInOut, muestrear, recortar } from './satin.js';
 
 /*
@@ -18,7 +18,8 @@ import { banda, bezier, EASE_OUT, EASE_SPRING, easeInOut, muestrear, recortar } 
  *    mece, se puede empujar con el dedo o el mouse y brinca cuando pasa la pelotita.
  *    En compu, al pasar el mouse por una bolita, gira sobre su eje como la Tierra.
  * 3. Al tocar una bolita se abre una hoja desde abajo (sheet) con la escena de Kiki y la ficha de
- *    la modalidad. En Recreativa la cinta se vuelve el hula hula que Kiki baila.
+ *    la modalidad. En Recreativa la cinta se vuelve el hula hula que Kiki baila. En Competitiva sube
+ *    un podio, Kiki brinca al primer lugar, le cae la medalla (que se mece) y sale confeti.
  *
  * La cinta usa la misma técnica que la del inicio (satin.js): es el rastro de su cabeza.
  */
@@ -35,6 +36,7 @@ const DOS_PI = 2 * Math.PI;
 const BOLITAS = { izq: 130, der: 350, cy: 108, alto: 220 };
 // Entrada (milisegundos): cae, rebota hacia arriba y en lo alto la pelotita lanza los botones uno por uno
 const GIRO = 900; // ms que tarda una vuelta de la bolita (igual que en historia.css)
+const GIRO_TOQUE = 1150; // en celular, al tocarla: la vuelta va un poco más lenta y la hoja abre al terminar
 const ENTRADA = { espera: 250, cae: 600, sube: 560, vuelo: 1150, vueloQuiz: 950, entre: 800, aterriza: 480 };
 // Color de cada camino (las clases tono-* de variables.css)
 export const TONO = { recreativa: 'lima', competitiva: 'morado' };
@@ -43,8 +45,12 @@ export const TONO = { recreativa: 'lima', competitiva: 'morado' };
 const DISCO = { cx: 150, cy: 150, r: 128 };
 const KIKI = {
   recreativa: { src: 'kiki-aro', x: 102.5, y: 32, w: 95, h: 236, cintura: 0.6 },
-  competitiva: { src: 'kiki-saludo', x: 87.5, y: 32, w: 125, h: 236 },
+  // un poquito más pequeña que la original, para que arriba del podio (con la mano en alto) no se salga del círculo
+  competitiva: { src: 'kiki-saludo', x: 150 - (125 * 0.88) / 2, y: 268 - 236 * 0.88, w: 125 * 0.88, h: 236 * 0.88 },
 };
+function KIKI_PIES() {
+  return KIKI.competitiva.y + KIKI.competitiva.h;
+}
 const ARO = { rx: 64, ry: 15 };
 ARO.cy = KIKI.recreativa.y + KIKI.recreativa.h * KIKI.recreativa.cintura;
 
@@ -56,7 +62,23 @@ export const TIEMPOS = {
   kiki: 1.6, // aparece Kiki
   encoge: [2.0, 2.8], // Recreativa: la cinta se encoge hasta la cintura...
   // ...y en 2.8 s queda convertida en el hula hula
+  podio: 1.0, // Competitiva: primero se arma el podio de uno en uno (3.º, 2.º y 1.º)...
+  sube: 2.3, // ...y de último aparece Kiki, cayendo parada en el primer lugar...
+  medalla: 2.95, // ...le cae la medalla al cuello y se mece...
+  confeti: 3.25, // ...y sale el confeti
 };
+// Competitiva: el podio (1.º al centro, 2.º a la izquierda, 3.º a la derecha) y cuánto sube Kiki para quedar encima
+const PODIO = { piso: 292, primero: { x: 114, w: 72, y: 250 }, segundo: { x: 66, w: 48, y: 264 }, tercero: { x: 186, w: 48, y: 272 } };
+const SUBE = KIKI_PIES() - PODIO.primero.y; // Kiki queda parada sobre el primer lugar
+// la medalla: dónde va el cuello de Kiki ya subida (de ahí cuelga y se mece) y el centro de la medalla
+const MEDALLA = (() => {
+  const k = 0.88; // como Kiki
+  const p = PODIO.primero.y; // pies de Kiki ya subida
+  const x = (v) => 150 + (v - 150) * k;
+  const y = (v) => p + (v - 250) * k;
+  return { cuello: [x(147), y(102)], hombros: [x(136.5), x(158)], cx: x(147), cy: y(133), r: 9.5 * k };
+})();
+const CONFETI = 34; // papelitos
 // ────────────────────────────────────────────────────────────────────────────
 
 const LARGO = 2 * Math.PI * DISCO.r; // la cinta de la escena mide justo la vuelta al círculo
@@ -64,14 +86,38 @@ const N = 96;
 const GROSOR = 10;
 const ritmoVuelta = bezier(0.33, 0.33, 0.4, 1); // arranca parejo y frena suave al cerrar
 
-/** Texto letra por letra (cada palabra junta), para poder pegarlo sobre la bolita y que gire con ella. */
-const letras = (t) => t.split(' ').map((p) => `<span class="pal">${[...p].map((c) => `<i>${esc(c)}</i>`).join('')}</span>`).join(' ');
+/**
+ * El nombre debajo de cada bolita, como una manta donde cae: cada letra sabe cuánto se hunde (--d),
+ * más en el centro, donde pega la bolita, y casi nada en las puntas.
+ */
+const manta = (m, x) => {
+  const ls = [...m.nombre];
+  const medio = (ls.length - 1) / 2;
+  const ancho = Math.max(1.5, ls.length * 0.32);
+  const letrasManta = ls.map((c, i) => `<i style="--d:${Math.exp(-(((i - medio) / ancho) ** 2)).toFixed(2)}">${esc(c)}</i>`).join('');
+  return `<span class="manta manta-${m.id}" data-camino="${m.id}" aria-hidden="true" style="--x:${x}%">${letrasManta}</span>`;
+};
+
+/** La manta se hunde donde cae la bolita y se vuelve a acomodar, como tela (fuerza: 1 = caída fuerte). */
+function hundir(el, fuerza = 1) {
+  if (!el || reducirMovimiento()) return [];
+  return [...el.children].map((l) => {
+    const d = parseFloat(l.style.getPropertyValue('--d')) * 13 * fuerza;
+    return l.animate([
+      { translate: '0 0' },
+      { translate: `0 ${d}px`, offset: 0.18, easing: 'ease-out' },
+      { translate: `0 ${-d * 0.35}px`, offset: 0.45 },
+      { translate: `0 ${d * 0.14}px`, offset: 0.7 },
+      { translate: '0 0' },
+    ], { duration: 820, easing: 'ease-in-out' });
+  });
+}
 
 /** HTML de la sección. debajo: lo que va justo debajo de las bolitas (el botón del quiz). */
 export function historiaHTML(debajo = '') {
   const boton = (m, x) => `
     <button class="camino camino-${m.id}" type="button" data-camino="${m.id}" aria-haspopup="dialog" aria-label="${esc(m.nombre)}: ${esc(m.lema)}" style="--x:${x}%">
-      <span class="bola"><span class="cara" aria-hidden="true"><b>${letras(m.nombre)}</b><span>${letras(m.lema)}</span></span></span>
+      <span class="bola"></span>
       <svg class="estela" viewBox="-80 -80 160 160" aria-hidden="true" focusable="false">
         <path pathLength="1" d="M-46 -26 Q-60 -29 -76 -34"/>
         <path pathLength="1" d="M-55 -2 L-79 -2"/>
@@ -84,6 +130,8 @@ export function historiaHTML(debajo = '') {
       <div class="caminos" data-caminos style="--cy:${((BOLITAS.cy / BOLITAS.alto) * 100).toFixed(2)}%">
         ${boton(porId('recreativa'), (BOLITAS.izq / 4.8).toFixed(2))}
         ${boton(porId('competitiva'), (BOLITAS.der / 4.8).toFixed(2))}
+        ${manta(porId('recreativa'), (BOLITAS.izq / 4.8).toFixed(2))}
+        ${manta(porId('competitiva'), (BOLITAS.der / 4.8).toFixed(2))}
       </div>
       <span class="c-pelota" aria-hidden="true"></span>
       <p class="lead">${esc(TXT.texto)}</p>
@@ -107,9 +155,12 @@ export function historiaHTML(debajo = '') {
               <circle class="m-disco" cx="${DISCO.cx}" cy="${DISCO.cy}" r="${DISCO.r}"/>
               <g class="m-aro m-aro-atras" style="transform-origin:${DISCO.cx}px ${ARO.cy}px">${mitadAro(false)}</g>
               <image class="m-kiki" href="" preserveAspectRatio="xMidYMax meet"/>
+              ${medallaSVG()}
               <g class="m-aro m-aro-adelante" style="transform-origin:${DISCO.cx}px ${ARO.cy}px">${mitadAro(true)}</g>
               <path class="m-cinta" fill="url(#mGrad)"/>
               <path class="m-brillo"/>
+              ${podioSVG()}
+              <g class="m-confeti"></g>
             </svg>
             <p class="m-titulo" data-titulo></p>
           </div>
@@ -118,6 +169,39 @@ export function historiaHTML(debajo = '') {
       </dialog>
       <p class="sr" aria-live="polite" data-narra></p>
     </section>`;
+}
+
+/** El podio de Competitiva: tres escalones con su número; crece desde el piso. */
+function podioSVG() {
+  const { piso } = PODIO;
+  const escalon = (clase, { x, w, y }, n) => `
+    <g class="m-escalon ${clase}">
+      <path d="M${x} ${piso}V${y + 6}Q${x} ${y} ${x + 6} ${y}H${x + w - 6}Q${x + w} ${y} ${x + w} ${y + 6}V${piso}Z"/>
+      <rect class="m-escalon-tapa" x="${x}" y="${y}" width="${w}" height="5" rx="2.5"/>
+      <text x="${x + w / 2}" y="${(y + piso) / 2 + 7}" text-anchor="middle">${n}</text>
+    </g>`;
+  return `<g class="m-podio" style="transform-origin:${DISCO.cx}px ${piso}px">
+    ${escalon('m-segundo', PODIO.segundo, 2)}${escalon('m-tercero', PODIO.tercero, 3)}${escalon('m-primero', PODIO.primero, 1)}
+  </g>`;
+}
+
+/** La medalla: cinta en V desde los hombros y la medalla dorada con su estrella. Se mece desde el cuello. */
+function medallaSVG() {
+  const { cuello, hombros, cx, cy, r } = MEDALLA;
+  const y0 = cuello[1];
+  const estrella = Array.from({ length: 10 }, (_, i) => {
+    const a = -Math.PI / 2 + (i * Math.PI) / 5;
+    const rr = i % 2 ? r * 0.26 : r * 0.58;
+    return `${(cx + rr * Math.cos(a)).toFixed(1)} ${(cy + rr * Math.sin(a)).toFixed(1)}`;
+  }).join(' ');
+  return `<g class="m-medalla" style="transform-origin:${cuello[0]}px ${y0}px">
+    <path class="m-medalla-cinta m-medalla-izq" d="M${hombros[0]} ${y0}L${cx - 1.5} ${cy - r + 1}"/>
+    <path class="m-medalla-cinta m-medalla-der" d="M${hombros[1]} ${y0}L${cx + 1.5} ${cy - r + 1}"/>
+    <circle class="m-medalla-oro" cx="${cx}" cy="${cy}" r="${r}"/>
+    <circle class="m-medalla-borde" cx="${cx}" cy="${cy}" r="${r * 0.74}"/>
+    <polygon class="m-medalla-estrella" points="${estrella}"/>
+    <circle class="m-medalla-luz" cx="${cx - r * 0.4}" cy="${cy - r * 0.42}" r="${r * 0.2}"/>
+  </g>`;
 }
 
 /** Media elipse del aro: la de atrás va por arriba de la cintura, la de adelante por abajo. */
@@ -130,47 +214,10 @@ function mitadAro(adelante) {
   return `<path class="m-aro-base" d="${d}"/><path class="m-aro-raya" d="${d}" pathLength="100"/>`;
 }
 
-/** Una maza dibujada (cuerpo, rayas, cuello y bolita), para decorar la ficha. */
-const maza = (clase) => `
-  <svg class="maza ${clase}" viewBox="0 0 40 118" aria-hidden="true" focusable="false">
-    <path class="maza-cuerpo" d="M20 3C31 3 35 14 34 30 33 44 27 54 23 61H17C13 54 7 44 6 30 5 14 9 3 20 3Z"/>
-    <path class="maza-raya" d="M9 38Q20 43 31 38M10 45Q20 50 30 45"/>
-    <rect class="maza-cuello" x="17.5" y="59" width="5" height="46" rx="2.5"/>
-    <circle class="maza-cuello" cx="20" cy="108" r="7"/><circle class="maza-hueco" cx="20" cy="108" r="2.6"/>
-  </svg>`;
-
-/** Ficha de la modalidad: lo importante, fácil de leer. */
-function fichaHTML(m, sede) {
-  const otro = MODALIDADES.find((x) => x.id !== m.id);
-  const destino = (ruta) => (sede ? `#sede/${sede.id}/${ruta}?modalidad=${m.id}` : '#sedes');
-  const tiempo = m.puntos.find((p) => p.icono === 'reloj');
-  const resto = m.puntos.filter((p) => p !== tiempo);
-  return `
-    <div class="mazas">${maza('maza-1')}${maza('maza-2')}</div>
-    <p class="tag">${esc(m.lema)}</p>
-    <h3 id="t-hoja">${esc(m.nombre)}</h3>
-    <p class="ficha-resumen">${esc(m.resumen)}</p>
-    <div class="ficha-tiempo">
-      ${icono('reloj')}
-      <p><b>${esc(m.historia.tiempo.cifra)}</b> <span>${esc(m.historia.tiempo.detalle)}</span></p>
-      ${tiempo.texto.length > 30 ? `<small>${esc(tiempo.texto)}</small>` : ''}
-    </div>
-    <ul class="ficha-puntos">
-      ${resto.map((p, i) => `
-        <li style="--i:${i}"><span class="ficha-ic">${icono(p.icono)}</span><div><b>${esc(p.titulo)}</b><p>${esc(p.texto)}</p></div></li>`).join('')}
-    </ul>
-    ${m.nota ? `<p class="ficha-nota">${esc(m.nota)}</p>` : ''}
-    <div class="ficha-ctas">
-      <a class="btn ${m.id === 'recreativa' ? 'btn-verde' : ''}" href="${destino('matricula')}">${sede ? 'Matricular' : 'Escoger sede'} ${icono('derecha')}</a>
-      ${sede ? `<a class="btn ghost" href="${destino('horarios')}">${icono('reloj')} Ver horarios</a>` : ''}
-      <button class="btn ghost btn-chico" type="button" data-camino="${otro.id}">Ver ${esc(otro.nombre.toLowerCase())}</button>
-    </div>`;
-}
-
 /**
  * Arma la sección. Devuelve elegir(id) (para que el quiz pueda abrir una modalidad) y destruir().
  */
-export function crearHistoria(sec, { sede = null } = {}) {
+export function crearHistoria(sec, { sede = null, abrir = null } = {}) {
   const caminos = sec.querySelector('[data-caminos]');
   const hoja = sec.querySelector('[data-hoja]');
   const escena = sec.querySelector('.modo-escena');
@@ -182,12 +229,17 @@ export function crearHistoria(sec, { sede = null } = {}) {
   const disco = svg.querySelector('.m-disco');
   const kiki = svg.querySelector('.m-kiki');
   const aros = svg.querySelectorAll('.m-aro');
+  const podio = svg.querySelector('.m-podio');
+  const medalla = svg.querySelector('.m-medalla');
+  const confeti = svg.querySelector('.m-confeti');
+  escena.style.setProperty('--sube', SUBE);
 
   let raf = 0;
   let antes = 0;
   let reloj = 0;
   let animaciones = [];
   let timers = [];
+  let vidaFicha = null; // las animaciones de la ficha (flechas, pelota, mazas, aro, zapatitos)
 
   // ── la cuerda colgada del título ──
   const cuerda = crearCuerda(sec, sec.querySelector('#t-historia'));
@@ -278,13 +330,96 @@ export function crearHistoria(sec, { sede = null } = {}) {
     for (const a of aros) anima(a, [{ opacity: 0 }, { opacity: 1 }], { duration: 220, easing: EASE_OUT, fill: 'none' });
   }
 
+  // ── Competitiva: podio, brinco al primer lugar, medalla y confeti ──
+  function verPodio(ya) {
+    escena.classList.add('con-podio');
+    if (ya) return;
+    // se arma de uno en uno, cada puesto sale desde abajo: primero el 3.º, luego el 2.º y al final el 1.º
+    ['.m-tercero', '.m-segundo', '.m-primero'].forEach((sel, i) => {
+      anima(podio.querySelector(sel), [
+        { transform: 'scaleY(0)', opacity: 0 },
+        { transform: 'scaleY(1.12)', opacity: 1, offset: 0.65 },
+        { transform: 'scaleY(.96)', offset: 0.85 },
+        { transform: 'none', opacity: 1 },
+      ], { duration: 480, delay: i * 380, easing: EASE_OUT, fill: 'backwards' });
+    });
+  }
+
+  function kikiEnPodio(ya) {
+    // con el podio ya armado, Kiki aparece de último: cae desde arriba y queda parada en el primer lugar
+    escena.classList.add('en-podio');
+    kiki.classList.add('visto');
+    if (ya) return;
+    anima(kiki, [{ opacity: 0 }, { opacity: 1, offset: 0.3 }, { opacity: 1 }], { duration: 650, fill: 'none' });
+    anima(kiki, [
+      { transform: 'translateY(-46px)', offset: 0 },
+      { transform: 'translateY(0) scale(1.05, .93)', offset: 0.55, easing: 'ease-out' },
+      { transform: 'translateY(-6px) scale(.98, 1.03)', offset: 0.78 },
+      { transform: 'none' },
+    ], { duration: 650, easing: 'cubic-bezier(.5, 0, .9, .6)', fill: 'none' });
+  }
+
+  function ponerMedalla(ya) {
+    escena.classList.add('con-medalla');
+    if (ya) return;
+    // cae desde arriba y se queda meciéndose como un péndulo, cada vez menos
+    anima(medalla, [{ translate: '0 -150px', opacity: 0 }, { translate: '0 -150px', opacity: 1, offset: 0.05 }, { translate: '0 0', opacity: 1 }], { duration: 480, easing: 'cubic-bezier(.5, 0, .9, .6)', fill: 'none' });
+    const vaiven = [0, 22, -16, 11, -7, 4, -2, 0].map((g) => ({ rotate: `${g}deg` }));
+    anima(medalla, vaiven, { duration: 2200, delay: 470, easing: 'ease-in-out', fill: 'none' });
+  }
+
+  function tirarConfeti(ya) {
+    if (ya) return;
+    const colores = ['var(--lima)', 'var(--turquesa)', 'var(--morado)', 'var(--lima-claro)', '#F2C14E', '#EF7FB0'];
+    for (let i = 0; i < CONFETI; i++) {
+      const p = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+      const w = 3 + Math.random() * 3;
+      const h = 5 + Math.random() * 5;
+      p.setAttribute('x', (-w / 2).toFixed(1));
+      p.setAttribute('y', (-h / 2).toFixed(1));
+      p.setAttribute('width', w.toFixed(1));
+      p.setAttribute('height', h.toFixed(1));
+      p.setAttribute('rx', '1');
+      p.style.fill = colores[i % colores.length];
+      confeti.append(p);
+      // salen disparados desde arriba de Kiki, se abren y caen girando y meciéndose
+      const x0 = DISCO.cx + (Math.random() - 0.5) * 30;
+      const y0 = 70;
+      const ang = -Math.PI / 2 + (Math.random() - 0.5) * 2.4;
+      const fuerza = 60 + Math.random() * 70;
+      const xa = x0 + Math.cos(ang) * fuerza;
+      const ya2 = y0 + Math.sin(ang) * fuerza * 0.8;
+      const xb = xa + (Math.random() - 0.5) * 60;
+      const giro = (Math.random() - 0.5) * 1080;
+      const a = p.animate([
+        { transform: `translate(${x0}px, ${y0}px) rotate(0deg) scale(.3)`, opacity: 1 },
+        { transform: `translate(${xa}px, ${ya2}px) rotate(${giro * 0.3}deg) scale(1)`, opacity: 1, offset: 0.22, easing: 'ease-in' },
+        { transform: `translate(${(xa + xb) / 2 + 12}px, ${ya2 + 90}px) rotate(${giro * 0.65}deg) scaleX(.4)`, opacity: 1, offset: 0.6 },
+        { transform: `translate(${xb}px, 300px) rotate(${giro}deg) scaleX(1)`, opacity: 0 },
+      ], { duration: 2400 + Math.random() * 900, delay: Math.random() * 180, easing: 'cubic-bezier(.2,.7,.4,1)', fill: 'both' });
+      a.onfinish = () => p.remove();
+      animaciones.push(a);
+    }
+  }
+
   function momentosDe(id) {
-    const lista = [
-      { t: TIEMPOS.disco, f: verDisco },
-      { t: TIEMPOS.kiki, f: verKiki },
-      { t: TIEMPOS.kiki + 0.3, f: verTitulo },
-    ];
-    if (id === 'recreativa') lista.push({ t: TIEMPOS.encoge[1], f: volverseAro });
+    const lista = [{ t: TIEMPOS.disco, f: verDisco }];
+    if (id === 'recreativa') {
+      lista.push(
+        { t: TIEMPOS.kiki, f: verKiki },
+        { t: TIEMPOS.kiki + 0.3, f: verTitulo },
+        { t: TIEMPOS.encoge[1], f: volverseAro },
+      );
+    }
+    if (id === 'competitiva') {
+      lista.push(
+        { t: TIEMPOS.podio, f: verPodio },
+        { t: TIEMPOS.sube, f: kikiEnPodio },
+        { t: TIEMPOS.sube + 0.3, f: verTitulo },
+        { t: TIEMPOS.medalla, f: ponerMedalla },
+        { t: TIEMPOS.confeti, f: tirarConfeti },
+      );
+    }
     return lista.sort((a, b) => a.t - b.t);
   }
 
@@ -292,6 +427,8 @@ export function crearHistoria(sec, { sede = null } = {}) {
     t += dt;
     while (momentos.length && momentos[0].t <= t) momentos.shift().f(false);
     const fin = camino === 'recreativa' ? TIEMPOS.encoge[1] : TIEMPOS.entra + TIEMPOS.vuelta;
+    // Competitiva: la cinta ya quedó, pero faltan el podio, la medalla y el confeti
+    if (t > fin + dt && momentos.length) return;
     if (t <= fin + dt) {
       const [x, y] = cabeza(Math.min(t, TIEMPOS.entra + TIEMPOS.vuelta));
       moverCabeza(x, y);
@@ -310,7 +447,10 @@ export function crearHistoria(sec, { sede = null } = {}) {
     disco.classList.remove('visto');
     kiki.classList.remove('visto');
     titulo.classList.remove('visto');
-    escena.classList.remove('con-aro');
+    vidaFicha?.destruir();
+    vidaFicha = null;
+    escena.classList.remove('con-aro', 'con-podio', 'en-podio', 'con-medalla');
+    confeti.replaceChildren();
     encogido = 0;
   }
 
@@ -347,6 +487,7 @@ export function crearHistoria(sec, { sede = null } = {}) {
   }
 
   function alCerrar() {
+    anotarAbierta(null);
     cerrando = false;
     hoja.classList.remove('cerrando');
     hoja.style.translate = '';
@@ -395,10 +536,22 @@ export function crearHistoria(sec, { sede = null } = {}) {
   hoja.addEventListener('close', alCerrar);
   hoja.addEventListener('click', alClicHoja);
 
+  /** Deja en la dirección qué modalidad está abierta (sin crear otro paso en el historial). */
+  function anotarAbierta(id) {
+    const [ruta, qs = ''] = location.hash.split('?');
+    if (!ruta.includes('modalidades')) return;
+    const q = new URLSearchParams(qs);
+    if (id) q.set('ver', id);
+    else q.delete('ver');
+    const txt = q.toString();
+    history.replaceState(history.state, '', `${ruta}${txt ? `?${txt}` : ''}`);
+  }
+
   // ── escoger un camino ──
   function elegir(id) {
     const m = porId(id);
     if (!m) return;
+    anotarAbierta(id);
     if (!caminos.classList.contains('listos')) terminarEntrada();
     limpiar();
     camino = id;
@@ -419,13 +572,7 @@ export function crearHistoria(sec, { sede = null } = {}) {
     abrirHoja();
     if (yaAbierta) hoja.scrollTo({ top: 0, behavior: reducirMovimiento() ? 'auto' : 'smooth' });
     const quieto = reducirMovimiento();
-
-    if (!quieto) {
-      anima(ficha, [{ opacity: 0, transform: 'translateY(16px)' }, { opacity: 1, transform: 'none' }], { duration: 600, delay: 160, easing: EASE_OUT, fill: 'backwards' });
-      ficha.querySelectorAll('.ficha-puntos li').forEach((li, i) => {
-        anima(li, [{ opacity: 0, transform: 'translateX(-10px)' }, { opacity: 1, transform: 'none' }], { duration: 450, delay: 420 + i * 90, easing: EASE_OUT, fill: 'backwards' });
-      });
-    }
+    vidaFicha = crearFicha(ficha, hoja);
 
     if (quieto) {
       // sin movimiento: directo al cuadro final
@@ -466,9 +613,20 @@ export function crearHistoria(sec, { sede = null } = {}) {
   }
 
   // ── eventos ──
+  let porAbrir = 0;
   const alClic = (e) => {
     const b = e.target.closest('[data-camino]');
     if (!b || !sec.contains(b)) return;
+    const bola = b.closest('.camino')?.querySelector('.bola');
+    if (bola && !hoja.open && !reducirMovimiento()) {
+      // al tocarla (o darle clic) la bolita da su vuelta y, ya terminada, se abre la hoja. Si ya venía
+      // girando (el mouse pasó por encima), espera a que termine esa vuelta.
+      if (porAbrir) return;
+      const enCurso = [...giros][0];
+      const falta = enCurso ? Math.max(0, enCurso.fin - performance.now()) : (girar(bola, GIRO_TOQUE), GIRO_TOQUE);
+      porAbrir = setTimeout(() => { porAbrir = 0; elegir(b.dataset.camino); }, falta + 180);
+      return;
+    }
     elegir(b.dataset.camino);
   };
   sec.addEventListener('click', alClic);
@@ -477,7 +635,7 @@ export function crearHistoria(sec, { sede = null } = {}) {
   // derecha). Las letras van pegadas a la superficie: cada una se corre por su paralelo, se angosta
   // al acercarse a la orilla, pasa por detrás y vuelve a salir por el otro lado.
   const giros = new Set();
-  function girar(bola) {
+  function girar(bola, dura = GIRO) {
     // una sola bolita gira a la vez
     if (giros.size || reducirMovimiento()) return false;
     const ls = [...bola.querySelectorAll('.cara i')];
@@ -493,12 +651,13 @@ export function crearHistoria(sec, { sede = null } = {}) {
       const l0 = Math.asin(Math.max(-0.99, Math.min(0.99, x / aro)));
       return { el, x, aro, l0, c0: Math.cos(l0) };
     });
+    bola.parentElement.style.setProperty('--giro', `${dura}ms`);
     bola.classList.add('girando');
     const ini = performance.now();
-    const giro = { raf: 0 };
+    const giro = { raf: 0, fin: ini + dura };
     giros.add(giro);
     const cuadro = (ahora) => {
-      const t = Math.min(1, (ahora - ini) / GIRO);
+      const t = Math.min(1, (ahora - ini) / dura);
       const th = easeInOut(t) * 2 * Math.PI;
       for (const d of datos) {
         const lam = d.l0 + th;
@@ -668,12 +827,21 @@ export function crearHistoria(sec, { sede = null } = {}) {
       cuadros[0].filter = 'saturate(.2) brightness(1.2)';
       cuadros[12].filter = 'none';
       animaEntrada(b, cuadros, { duration: total, delay: retraso, fill: 'backwards' });
-      // el texto aparece cuando ya va llegando (en las bolitas, el texto vive dentro de .bola)
-      [...(b.querySelector('.cara') ?? b).children].forEach((hijo, j) => {
-        animaEntrada(hijo, [{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], {
-          duration: 380, delay: retraso + vuelo * 0.75 + j * 90, easing: EASE_OUT, fill: 'backwards',
+      if (esQuiz) {
+        // el texto del botón aparece cuando ya va llegando
+        [...b.children].forEach((hijo, j) => {
+          animaEntrada(hijo, [{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], {
+            duration: 380, delay: retraso + vuelo * 0.75 + j * 90, easing: EASE_OUT, fill: 'backwards',
+          });
         });
-      });
+      } else {
+        // el nombre (la manta) aparece justo antes de que la bolita le caiga encima, y se hunde al caer
+        const m = caminos.querySelector(`.manta-${b.dataset.camino}`);
+        if (m) {
+          animaEntrada(m, [{ opacity: 0 }, { opacity: 1 }], { duration: 300, delay: retraso + vuelo * 0.55, easing: EASE_OUT, fill: 'backwards' });
+          timersEntrada.push(setTimeout(() => animEntrada.push(...hundir(m, 1.2)), retraso + vuelo));
+        }
+      }
       // la cuerda brinca un poquito cuando cae cada bolita
       if (!esQuiz) timersEntrada.push(setTimeout(() => cuerda.sacudir(0.5), retraso + vuelo));
     });
@@ -686,6 +854,8 @@ export function crearHistoria(sec, { sede = null } = {}) {
   } else {
     entrar();
   }
+  // volvió con "Volver" a una modalidad que tenía abierta: se reabre de una
+  if (porId(abrir)) elegir(abrir);
 
   return {
     elegir,
@@ -698,6 +868,7 @@ export function crearHistoria(sec, { sede = null } = {}) {
       for (const id of timersEntrada) clearTimeout(id);
       cuerda.destruir();
       sec.removeEventListener('click', alClic);
+      clearTimeout(porAbrir);
       caminos.removeEventListener('pointerover', alEntrar);
       for (const g of giros) cancelAnimationFrame(g.raf);
       document.removeEventListener('pointermove', alMoverMouse);

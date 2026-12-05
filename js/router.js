@@ -38,6 +38,34 @@ const ctaBar = document.getElementById('ctaBar');
 let actual = null;
 let desmontar = null;
 
+/*
+ * Historial dentro de la app: cada pantalla guarda en history.state su número de paso, y aquí se
+ * recuerda el nombre de cada paso. Así el botón de volver lleva a la pantalla donde estaba la persona
+ * (con history.back(), que también reabre la hoja de una modalidad si estaba abierta), y solo cuando
+ * entró directo usa la pantalla "padre".
+ */
+let paso = 0;
+const CLAVE_PASOS = 'meraki-pasos';
+const pasos = (() => {
+  try { return JSON.parse(sessionStorage.getItem(CLAVE_PASOS)) ?? []; } catch { return []; }
+})();
+function anotarPaso(ruta, primera) {
+  const st = history.state;
+  if (typeof st?.paso === 'number') paso = st.paso; // volvió o avanzó por el historial
+  else {
+    paso = primera ? 0 : paso + 1;
+    history.replaceState({ ...(st ?? {}), paso }, '');
+  }
+  pasos[paso] = ruta.vista.titulo(ruta.params).split(' · ')[0];
+  pasos.length = paso + 1;
+  try { sessionStorage.setItem(CLAVE_PASOS, JSON.stringify(pasos)); } catch { /* sin almacenamiento */ }
+}
+volver.addEventListener('click', (e) => {
+  if (!volver.dataset.atras) return;
+  e.preventDefault();
+  history.back();
+});
+
 function resolver(hash = location.hash) {
   const [ruta, qs = ''] = hash.replace(/^#\/?/, '').split('?');
   const [a, b, c] = ruta.split('/').filter(Boolean);
@@ -65,8 +93,16 @@ function actualizarBarra(ruta) {
   const { vista, params } = ruta;
   document.body.dataset.vista = vista.id;
   const padre = vista.padre?.(params);
-  volver.hidden = !padre;
-  if (padre) {
+  const antes = paso > 0 && vista.id !== 'inicio' ? pasos[paso - 1] : null;
+  volver.hidden = !padre && !antes;
+  if (antes) {
+    // a la pantalla anterior, donde estaba
+    volver.dataset.atras = '1';
+    volver.href = '#';
+    volver.innerHTML = `${icono('izquierda')}<span>Volver</span>`;
+    volver.setAttribute('aria-label', `Volver a ${antes}`);
+  } else if (padre) {
+    delete volver.dataset.atras;
     volver.href = padre[0];
     volver.innerHTML = `${icono('izquierda')}<span>${padre[1]}</span>`;
     volver.setAttribute('aria-label', `Volver a ${padre[1]}`);
@@ -99,6 +135,7 @@ async function navegar() {
   const dir = nivel(sig) > nivel(actual) ? 'adelante' : nivel(sig) < nivel(actual) ? 'atras' : 'lado';
   const misma = actual?.clave === sig.clave;
   actual = sig;
+  anotarPaso(sig, primera);
 
   const cambiar = () => {
     pintar(sig, { nueva: true });

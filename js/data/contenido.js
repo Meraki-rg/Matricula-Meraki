@@ -31,6 +31,7 @@ export const CONTENIDO = {
     kicker: 'Paso 1',
     titulo: 'Escoja su sede',
     texto: 'Tenemos dos sedes. Toque la suya para ver ubicación, modalidades, horarios y matrícula.',
+    textoHorarios: 'Toque su sede para ver los horarios de esta modalidad.',
   },
 
   menuSede: {
@@ -55,6 +56,8 @@ export const CONTENIDO = {
   horarios: {
     titulo: 'Horarios',
     texto: 'Escoja la modalidad y, si quiere, filtre por edad o por día.',
+    textoSolo: 'Filtre por edad o por día, si quiere.',
+    todas: 'Ver todas las modalidades',
     vacio: 'No hay grupos con esos filtros. Pruebe con otra edad u otro día.',
     nivel: 'Nivel asignado por la entrenadora',
     niveles: 'Todas inician en el Nivel 1',
@@ -67,6 +70,18 @@ export const CONTENIDO = {
     historia: {
       titulo: 'Elige tu camino',
       texto: 'Toque una modalidad para conocerla.',
+      // la hoja de cada modalidad (como el Canva de la academia)
+      gimnasia: 'Gimnasia rítmica',
+      tarjetas: {
+        objetivos: 'Objetivos',
+        compromiso: 'Compromiso y responsabilidad',
+        inversion: 'Inversión',
+        actividades: 'Actividades que participan',
+        perfil: 'Perfil ideal',
+      },
+      cierre: 'Para ver los horarios de esta modalidad',
+      verHorarios: 'Ver horarios',
+      cierreSinSede: 'Primero escoja su sede y le mostramos solo estos horarios.',
     },
     quiz: {
       titulo: '¿No sabe cuál escoger?',

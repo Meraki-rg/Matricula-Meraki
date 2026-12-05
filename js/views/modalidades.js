@@ -44,9 +44,9 @@ export const vistaModalidades = {
         ${historiaHTML(quiz())}
       </div>`;
   },
-  montar(root, { sede } = {}) {
+  montar(root, { sede, query = {} } = {}) {
     // "Elige tu camino": botones redondos, escena con Kiki y ficha de cada modalidad
-    const historia = crearHistoria(root.querySelector('[data-historia]'), { sede: sede ? getSede(sede) : null });
+    const historia = crearHistoria(root.querySelector('[data-historia]'), { sede: sede ? getSede(sede) : null, abrir: query.ver });
 
     const q = root.querySelector('.quiz');
     const abrir = root.querySelector('[data-quiz-abrir]');

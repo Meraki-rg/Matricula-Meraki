@@ -11,7 +11,7 @@ import { icono } from './icons.js';
 const H = CONTENIDO.horarios;
 
 /** Filtros de la pantalla (se conservan mientras no se recargue la página). */
-const filtro = { modalidad: 'recreativa', edad: null, dia: null };
+const filtro = { modalidad: 'recreativa', edad: null, dia: null, solo: false };
 
 const rangos = (grupos) =>
   [...new Map(grupos.filter((g) => g.min != null).map((g) => [`${g.min}-${g.max}`, [g.min, g.max]])).values()]
@@ -119,11 +119,28 @@ export const vistaHorarios = {
   padre: ({ sede }) => [`#sede/${sede}`, `Sede ${getSede(sede).nombre}`],
   entrar({ query }) {
     if (getModalidad(query.modalidad)) filtro.modalidad = query.modalidad;
+    // ?solo=1 (desde la hoja de una modalidad): solo los horarios de esa modalidad, sin cambiar a la otra
+    filtro.solo = Boolean(query.solo) && Boolean(getModalidad(query.modalidad));
     filtro.edad = null;
     filtro.dia = null;
   },
   html({ sede }) {
     const s = getSede(sede);
+    if (filtro.solo) {
+      const m = getModalidad(filtro.modalidad);
+      const solo = `
+      <div class="seg seg-solo" data-pos="0">
+        <span class="tono-${m.color}" aria-current="true">${esc(m.horarios)}</span>
+        <i class="seg-pastilla" aria-hidden="true"></i>
+      </div>
+      <a class="link-todas" href="#sede/${s.id}/horarios?modalidad=${m.id}">${esc(H.todas)}</a>`;
+      return `
+      <div class="pagina">
+        ${encabezado({ kicker: `Sede ${s.nombre}`, titulo: `${H.titulo} · ${m.horarios}`, texto: H.textoSolo, extra: solo })}
+        <div class="filtros" data-filtros>${filtros(s)}</div>
+        <div class="grupos" data-lista aria-live="polite">${lista(s)}</div>
+      </div>`;
+    }
     const seg = `
       <div class="seg" role="tablist" aria-label="Modalidad">
         ${MODALIDADES.map((m) =>
@@ -142,7 +159,7 @@ export const vistaHorarios = {
     const seg = root.querySelector('.seg');
     const caja = root.querySelector('[data-lista]');
     const cajaFiltros = root.querySelector('[data-filtros]');
-    seg.dataset.pos = MODALIDADES.findIndex((m) => m.id === filtro.modalidad);
+    if (!filtro.solo) seg.dataset.pos = MODALIDADES.findIndex((m) => m.id === filtro.modalidad);
 
     const refrescar = (tambienFiltros) => {
       if (tambienFiltros) cajaFiltros.innerHTML = filtros(s);
@@ -153,6 +170,7 @@ export const vistaHorarios = {
     };
 
     seg.addEventListener('click', (e) => {
+      if (filtro.solo) return;
       const b = e.target.closest('[data-mod]');
       if (!b || b.dataset.mod === filtro.modalidad) return;
       filtro.modalidad = b.dataset.mod;

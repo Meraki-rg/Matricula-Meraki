@@ -9,22 +9,24 @@ import { conMouse, reducirMovimiento } from './movimiento.js';
  *
  * Tres modos:
  *  - intro: un solo trazo continuo con inicio, desarrollo y final. La cinta entra desde fuera de
- *    la pantalla girando en remolino hacia el centro (el centro gira más rápido, como el agua),
- *    se calma, y vuelve a abrirse en espiral: al abrirse descubre la página que tapaba el velo
- *    morado y termina acomodándose como marco de la información.
+ *    la pantalla girando en remolino hacia el centro (el centro gira más rápido, como el agua)
+ *    y, sin detenerse, vuelve a abrirse en espiral: al abrirse descubre la página que tapaba el
+ *    velo morado y de una vez sigue de largo por el marco de la información, acomodándose rapidito.
  *  - marco: la cinta rodea la tarjeta de información y la recorre despacio (en celular, siempre).
  *  - raton: en computadora la cinta es la estela del mouse; si el mouse se queda quieto, vuelve
  *    a enmarcar.
- * Con movimiento reducido o en pausa, la cinta queda quieta como marco.
+ * Con movimiento reducido la cinta queda quieta como marco. La pausa solo hace que deje de seguir
+ * al mouse: la cinta vuelve despacito a su marco y lo sigue recorriendo.
  */
 
 const N = 110; // puntos de la cinta
 const VEL_MARCO = 55; // px/s recorriendo el marco (con calma)
 // remolino de la intro
-const T_ENTRA = 4; // s: de fuera de la pantalla al centro (con calma, para que se luzca)
-const T_ABRE = 2; // s: del centro hasta el marco
+const T_ENTRA = 3.1; // s: de fuera de la pantalla al centro
+const T_ABRE = 1.5; // s: del centro hasta el marco
 const K_ENTRA = 0.2; // qué tan cerradas son las vueltas al entrar (espiral logarítmica)
 const K_ABRE = 0.28; // y al abrirse
+const M_CENTRO = 0.4; // al llegar al centro va a 40 % de su velocidad media: afloja pero nunca se detiene
 
 /** Recorre puntos con curvas cuadráticas por los puntos medios. */
 function curva(p, inicio) {
@@ -38,7 +40,7 @@ function curva(p, inicio) {
   return `${d} L${u[0].toFixed(1)} ${u[1].toFixed(1)}`;
 }
 
-export function crearCinta(hero, { intro = false, alTerminarIntro } = {}) {
+export function crearCinta(hero, { intro = false, alTerminarIntro, listo } = {}) {
   const svg = hero.querySelector('.hero-cinta');
   const cuerpo = svg.querySelector('.cinta');
   const brillo = svg.querySelector('.cinta-brillo');
@@ -47,6 +49,7 @@ export function crearCinta(hero, { intro = false, alTerminarIntro } = {}) {
   const velo = hero.querySelector('.hero-velo');
   const veloForma = velo?.querySelector('.velo-forma');
   const veloBorde = velo?.querySelector('.velo-borde');
+  const veloHalo = velo?.querySelector('.velo-halo'); // brillo del borde (un trazo ancho y tenue: más liviano que un filtro)
   const veloTul = velo?.querySelector('.velo-tul');
   const veloGrad = velo?.querySelector('#gradVelo');
   const caja = hero.querySelector('.hero-texto');
@@ -64,7 +67,7 @@ export function crearCinta(hero, { intro = false, alTerminarIntro } = {}) {
   let antes = 0;
   let enPantalla = true;
   let pausada = false;
-  let dormida = false; // en pausa y ya quieta en el marco: no hace falta animar
+  let esperando = intro && !!listo; // la intro arranca cuando la página ya cargó lo pesado (fuentes, logo)
   let modo = intro ? 'intro' : 'marco';
   const cab = { x: 0, y: 0, vx: 0, vy: 0 };
   let rastro = []; // recorrido de la cabeza, de la cola a la cabeza
@@ -80,6 +83,8 @@ export function crearCinta(hero, { intro = false, alTerminarIntro } = {}) {
   let enLinea = true;
   let impulso = 0;
   let enMarco = Infinity; // px recorridos sobre el marco desde que se enganchó (para saber si ya está toda puesta)
+  let suave = false; // vuelta al marco al pausar: más despacio y sin apuro
+  let deIntro = false; // recién salida de la intro: se acomoda rapidito y va encima de todo hasta quedar puesta
 
   // intro
   let ti = 0;
@@ -111,6 +116,10 @@ export function crearCinta(hero, { intro = false, alTerminarIntro } = {}) {
     M.r = Math.min(30 + pad, M.w / 2, M.h / 2);
     P = 2 * (M.w - 2 * M.r) + 2 * (M.h - 2 * M.r) + 2 * Math.PI * M.r;
     if (modo === 'marco' || modo === 'intro') largoMeta = P * 0.8;
+    angulos = null;
+    // el fondo gira alrededor de la tarjeta
+    hero.style.setProperty('--cx', `${(M.x + M.w / 2).toFixed(0)}px`);
+    hero.style.setProperty('--cy', `${(M.y + M.h / 2).toFixed(0)}px`);
 
     if (modo === 'intro' && ti === 0) {
       R1 = Math.max(w, h) / 2 + 120;
@@ -176,10 +185,11 @@ export function crearCinta(hero, { intro = false, alTerminarIntro } = {}) {
   }
 
   /** Desde donde esté, la cabeza vuela al marco y se engancha (el rastro sigue igual: sin cortes). */
-  function irAlMarco(vueltaRapida) {
+  function irAlMarco(vueltaRapida, despacio = false) {
     modo = 'marco';
     s = cercano();
     enLinea = false;
+    suave = despacio;
     impulso = vueltaRapida;
     largoMeta = P * 0.8;
     caidaMeta = 0;
@@ -215,25 +225,52 @@ export function crearCinta(hero, { intro = false, alTerminarIntro } = {}) {
   const largoEntrada = () => (R1 - R0) * cE;
   const largoSalida = () => (R2 - R0) * cA;
 
-  /** Distancia recorrida por la cabeza en el tiempo t: entra parejo, se calma en el centro y se abre acelerando. */
+  /**
+   * Distancia recorrida por la cabeza en el tiempo t: un solo movimiento. Entra rápido, afloja
+   * hacia el centro sin detenerse y se abre acelerando desde esa misma velocidad (sin tirón).
+   */
   function recorrido(t) {
-    if (t <= T_ENTRA) return { fase: 1, d: largoEntrada() * (1 - (1 - t / T_ENTRA) ** 1.6) };
+    if (t <= T_ENTRA) {
+      const x = t / T_ENTRA;
+      return { fase: 1, d: largoEntrada() * ((1 - M_CENTRO) * (1 - (1 - x) ** 2) + M_CENTRO * x) };
+    }
     const p = Math.min(1, (t - T_ENTRA) / T_ABRE);
-    return { fase: 2, d: largoSalida() * p ** 1.6, fin: p >= 1 };
+    // misma velocidad en el centro al entrar y al salir
+    const k = Math.min(1.8, Math.max(0.2, (largoEntrada() * M_CENTRO * T_ABRE) / (T_ENTRA * largoSalida())));
+    return { fase: 2, d: largoSalida() * (k * p + (1 - k) * p * p), fin: p >= 1 };
   }
 
-  /** Distancia sobre el marco del punto que está en la dirección th vista desde el centro. */
+  /**
+   * Distancia sobre el marco del punto que está en la dirección th vista desde el centro.
+   * Se calcula una sola vez por tamaño (tabla por grado): antes se buscaba en cada paso y en
+   * tablet trababa la animación.
+   */
+  let angulos = null;
   function marcoEnAngulo(th) {
-    let mejor = 0;
-    let dMin = Infinity;
-    for (let i = 0; i < 360; i++) {
-      const sv = (i / 360) * P;
-      const [mx, my] = marco(sv);
-      let d = Math.atan2(my - h / 2, mx - w / 2) - th;
-      d = Math.atan2(Math.sin(d), Math.cos(d));
-      if (Math.abs(d) < dMin) { dMin = Math.abs(d); mejor = sv; }
+    if (!angulos) {
+      // cada punto del marco cae en el grado que le toca; los grados vacíos toman el vecino más cercano
+      angulos = new Float64Array(360).fill(NaN);
+      const dMin = new Float64Array(360).fill(Infinity);
+      for (let i = 0; i < 1440; i++) {
+        const sv = (i / 1440) * P;
+        const [mx, my] = marco(sv);
+        const grados = ((Math.atan2(my - h / 2, mx - w / 2) * 180) / Math.PI + 360) % 360;
+        const g = Math.round(grados) % 360;
+        const d = Math.abs(grados - Math.round(grados));
+        if (d < dMin[g]) { dMin[g] = d; angulos[g] = sv; }
+      }
+      for (let g = 0; g < 360; g++) {
+        if (!Number.isNaN(angulos[g])) continue;
+        for (let k = 1; k < 180; k++) {
+          const v = angulos[(g + k) % 360];
+          const u = angulos[(g - k + 360) % 360];
+          if (!Number.isNaN(v) && dMin[(g + k) % 360] !== Infinity) { angulos[g] = v; break; }
+          if (!Number.isNaN(u) && dMin[(g - k + 360) % 360] !== Infinity) { angulos[g] = u; break; }
+        }
+      }
     }
-    return mejor;
+    const g = Math.round(((((th * 180) / Math.PI) % 360) + 360) % 360) % 360;
+    return angulos[g];
   }
 
   /** Posición de la cabeza en la intro; al final de la espiral se va fundiendo con el marco. */
@@ -289,6 +326,7 @@ export function crearCinta(hero, { intro = false, alTerminarIntro } = {}) {
       veloForma.setAttribute('d', '');
       veloTul.setAttribute('d', '');
       veloBorde.setAttribute('d', '');
+      veloHalo?.setAttribute('d', '');
       return;
     }
     // silueta de slime: ondas suaves que se mueven alrededor de la orilla
@@ -309,9 +347,11 @@ export function crearCinta(hero, { intro = false, alTerminarIntro } = {}) {
       veloTul.setAttribute('d', tul);
       veloTul.style.opacity = (0.45 * k).toFixed(3);
       veloBorde.setAttribute('d', `${velo} ${tul}`);
+      veloHalo?.setAttribute('d', `${velo} ${tul}`);
     } else {
       veloTul.setAttribute('d', '');
       veloBorde.setAttribute('d', velo);
+      veloHalo?.setAttribute('d', velo);
     }
   }
 
@@ -324,7 +364,7 @@ export function crearCinta(hero, { intro = false, alTerminarIntro } = {}) {
     // pasos intermedios cada pocos px para que las vueltas del centro salgan redondas
     const [ax, ay] = puntoIntro(t0);
     const [bx, by] = puntoIntro(ti);
-    const pasos = Math.max(1, Math.ceil(Math.hypot(bx - ax, by - ay) / 3));
+    const pasos = Math.min(16, Math.max(1, Math.ceil(Math.hypot(bx - ax, by - ay) / 3)));
     for (let i = 1; i <= pasos; i++) {
       const [x, y] = puntoIntro(t0 + ((ti - t0) * i) / pasos);
       rastro.push({ x, y });
@@ -339,34 +379,41 @@ export function crearCinta(hero, { intro = false, alTerminarIntro } = {}) {
     const { fin } = recorrido(ti);
     recogerVelo(ti);
     if (fin) {
-      // ya está sobre el marco: sigue de largo por él, sin vuelos ni latigazos
+      // ya está sobre el marco: sigue de largo por él con el mismo impulso, sin frenar, y se
+      // acomoda rapidito; mientras la cola cruza va encima de la tarjeta
       modo = 'marco';
       s = puntoIntro(ti)[3] ?? cercano();
       enLinea = true;
       enMarco = 0;
-      velMarco = Math.min(700, Math.hypot(cab.vx, cab.vy));
+      suave = false;
+      deIntro = true;
+      hero.classList.add('cinta-encima');
+      velMarco = Math.min(950, Math.hypot(cab.vx, cab.vy));
       largoMeta = P * 0.8;
       alTerminarIntro?.();
     }
     return muestrear();
   }
 
+  /** La cinta ya quedó puesta después de la intro: vuelve a su capa, detrás de la tarjeta. */
+  function yaAcomodada() {
+    if (!deIntro) return;
+    deIntro = false;
+    hero.classList.remove('cinta-encima');
+  }
+
   // ── marco ──
   function pasoMarco(dt) {
     if (enLinea) {
       // pegada al marco: la cabeza va exactamente sobre el recorrido (con puntos intermedios en las curvas)
-      if (pausada) {
-        // en pausa: termina de acomodarse (toda la cinta sobre el marco) y frena suavecito justo ahí
-        const falta = Math.max(0, largo * 1.02 - enMarco);
-        const meta = Math.min(320, Math.sqrt(2 * 260 * falta));
-        velMarco += (meta - velMarco) * Math.min(1, dt * 4);
-        if (falta <= 0 && velMarco < 1.5) dormida = true;
-      } else {
-        // mientras parte de la cinta siga fuera del marco va a paso medio; ya toda puesta, se calma
-        const falta = Math.max(0, largo * 1.02 - enMarco);
-        const meta = falta > 0 ? Math.max(VEL_MARCO, Math.min(560, Math.sqrt(2 * 220 * falta) + VEL_MARCO)) : VEL_MARCO;
-        velMarco += (meta - velMarco) * Math.min(1, dt * 2.2);
-      }
+      // mientras parte de la cinta siga fuera del marco va a paso medio; ya toda puesta, se calma
+      // (al volver por la pausa, sin apuro)
+      const falta = Math.max(0, largo * 1.02 - enMarco);
+      // (al volver por la pausa, sin apuro; al salir de la intro, rapidito para no estorbar)
+      const [tope, frena, resp] = suave ? [170, 220, 1.2] : deIntro ? [950, 600, 4] : [560, 220, 2.2];
+      const meta = falta > 0 ? Math.max(VEL_MARCO, Math.min(tope, Math.sqrt(2 * frena * falta) + VEL_MARCO)) : VEL_MARCO;
+      velMarco += (meta - velMarco) * Math.min(1, dt * resp);
+      if (falta <= 0) yaAcomodada();
       enMarco += velMarco * dt;
       const s0 = s;
       s += velMarco * dt;
@@ -379,20 +426,22 @@ export function crearCinta(hero, { intro = false, alTerminarIntro } = {}) {
       cab.y = my;
     } else {
       // vuela hacia un punto del marco y al llegar se engancha
+      // al pausar, un resorte más blando: vuelve flotando, sin latigazo
       const [mx, my] = marco(s);
+      const [k, c] = suave ? [22, 8.5] : [120, 18];
       const pasos = 4;
       for (let i = 0; i < pasos; i++) {
         const h2 = dt / pasos;
-        cab.vx += ((mx - cab.x) * 120 - cab.vx * 18) * h2;
-        cab.vy += ((my - cab.y) * 120 - cab.vy * 18) * h2;
+        cab.vx += ((mx - cab.x) * k - cab.vx * c) * h2;
+        cab.vy += ((my - cab.y) * k - cab.vy * c) * h2;
         cab.x += cab.vx * h2;
         cab.y += cab.vy * h2;
         rastro.push({ x: cab.x, y: cab.y });
       }
-      if (Math.hypot(mx - cab.x, my - cab.y) < 30) {
+      if (Math.hypot(mx - cab.x, my - cab.y) < (suave ? 6 : 30)) {
         enLinea = true;
         enMarco = 0;
-        velMarco = Math.max(velMarco, impulso);
+        velMarco = suave ? Math.max(VEL_MARCO, Math.min(140, Math.hypot(cab.vx, cab.vy))) : Math.max(velMarco, impulso);
       }
     }
     registrar();
@@ -524,7 +573,7 @@ export function crearCinta(hero, { intro = false, alTerminarIntro } = {}) {
     varilla.setAttribute('opacity', '1');
   }
 
-  const activa = () => enPantalla && !dormida && !document.hidden && !reducirMovimiento();
+  const activa = () => enPantalla && !esperando && !document.hidden && !reducirMovimiento();
 
   function cuadro(ahora) {
     raf = 0;
@@ -564,6 +613,8 @@ export function crearCinta(hero, { intro = false, alTerminarIntro } = {}) {
     ratonHasta = performance.now() + 1300;
     if (modo !== 'raton') {
       modo = 'raton';
+      suave = false;
+      yaAcomodada();
       largoMeta = Math.min(w, h) * 1.4;
       caidaMeta = 0.6;
     }
@@ -595,7 +646,12 @@ export function crearCinta(hero, { intro = false, alTerminarIntro } = {}) {
   if (reducirMovimiento()) quieta();
   else {
     dibujar(muestrear());
-    arrancar();
+    if (esperando) {
+      listo.then(() => {
+        esperando = false;
+        arrancar();
+      });
+    } else arrancar();
   }
 
   return {
@@ -606,11 +662,10 @@ export function crearCinta(hero, { intro = false, alTerminarIntro } = {}) {
       const [x, y] = dentro[Math.floor(Math.random() * dentro.length)];
       return { x: x / w, y: y / h };
     },
-    /** Pausa la cinta: si está siguiendo al mouse, vuelve volando a su marco, se acomoda y se queda quieta. */
+    /** Pausa: deja de seguir al mouse; si lo estaba siguiendo, vuelve despacito al marco y lo sigue recorriendo. */
     pausar(valor) {
       pausada = valor;
-      dormida = false;
-      if (valor && modo === 'raton') irAlMarco(0);
+      if (valor && modo === 'raton') irAlMarco(0, true);
       arrancar();
     },
     destruir() {

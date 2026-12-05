@@ -79,9 +79,6 @@
 @keyframes latido { 30% { scale: 1.03; } 60% { scale: .99; } }
 
 /* ── Hero ─────────────────────────────────────────────────────────────────── */
-.motion .hero-fondo { animation: fondo-respira 16s ease-in-out infinite alternate; }
-@keyframes fondo-respira { to { transform: translate(3%, -2%) scale(1.06) rotate(2deg); } }
-
 .motion .hero-logo { animation: logo-entra 1s .1s var(--ease-spring) both; }
 @keyframes logo-entra { from { opacity: 0; scale: .7; rotate: -6deg; } }
 

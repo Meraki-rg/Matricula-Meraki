@@ -79,13 +79,15 @@ function hero(intro) {
       <!-- el velo: la cinta lo va recogiendo, con un margen de tul y un borde limpio color perla -->
       <path class="velo-tul" d="M-10 -10H10000V10000H-10Z" fill="url(#gradVelo)"/>
       <path class="velo-forma" d="M-10 -10H10000V10000H-10Z" fill="url(#gradVelo)"/>
+      <path class="velo-halo" d=""/>
       <path class="velo-borde" d=""/>
     </svg>` : ''}
 
+    ${conMouse() ? `
     <button class="hero-pausa" type="button" aria-pressed="false" data-pausa>
       ${icono('pausa', 'ic-pausa')}${icono('play', 'ic-play')}
-      <span class="sr">Pausar la cinta</span>
-    </button>
+      <span class="sr">Que la cinta deje de seguir el mouse</span>
+    </button>` : ''}
   </section>`;
 }
 
@@ -215,8 +217,16 @@ export const vistaInicio = {
     let tPelota = 0;
     limpiar.push(() => { clearTimeout(tPelota); pelota.destruir(); });
 
+    // la intro espera a que carguen las fuentes y el logo (máximo 0,8 s): así no arranca a tirones
+    const logo = heroEl.querySelector('.hero-logo');
+    const listo = Promise.race([
+      Promise.all([document.fonts?.ready, logo.decode?.().catch(() => {})]),
+      new Promise((r) => { setTimeout(r, 800); }),
+    ]);
+
     const cinta = crearCinta(heroEl, {
       intro,
+      listo,
       alTerminarIntro() {
         enIntro = false;
         estallido(heroEl);
@@ -225,26 +235,28 @@ export const vistaInicio = {
           heroEl.classList.remove('intro', 'fin-intro');
           bloquear(false);
           if (pausadoAntes()) pausar(true); // la pausa guardada se aplica después de la bienvenida
-          tPelota = setTimeout(() => pelota.iniciar(), 450);
-        }, 650);
+          tPelota = setTimeout(() => pelota.iniciar(), 350);
+        }, 520);
       },
     });
     limpiar.push(() => cinta.destruir());
     limpiar.push(escarcha(heroEl, cinta));
 
-    // pausa: detiene solo la cinta (vuelve a su marco y se queda quieta); se recuerda entre visitas
+    // pausa (solo con mouse): la cinta deja de seguir al mouse, vuelve despacito a su marco y lo
+    // sigue recorriendo; se recuerda entre visitas
     const btnPausa = heroEl.querySelector('[data-pausa]');
     const pausar = (valor) => {
+      if (!btnPausa) return;
       heroEl.classList.toggle('pausado', valor);
       btnPausa.setAttribute('aria-pressed', String(valor));
-      btnPausa.querySelector('.sr').textContent = valor ? 'Reanudar la cinta' : 'Pausar la cinta';
+      btnPausa.querySelector('.sr').textContent = valor ? 'Que la cinta vuelva a seguir el mouse' : 'Que la cinta deje de seguir el mouse';
       cinta.pausar(valor);
       try { localStorage.setItem(CLAVE_PAUSA, valor ? '1' : ''); } catch { /* sin storage */ }
     };
     if (pausadoAntes() && !intro) pausar(true); // con intro, la pausa espera a que termine la bienvenida
     if (!intro) tPelota = setTimeout(() => pelota.iniciar(), 1300); // después de que entran los botones
-    btnPausa.addEventListener('click', () => pausar(btnPausa.getAttribute('aria-pressed') !== 'true'));
-    if (reducirMovimiento()) btnPausa.hidden = true;
+    btnPausa?.addEventListener('click', () => pausar(btnPausa.getAttribute('aria-pressed') !== 'true'));
+    if (btnPausa && reducirMovimiento()) btnPausa.hidden = true;
 
     // la barra superior aparece cuando el hero sale de la pantalla
     document.body.classList.add('hero-visible');

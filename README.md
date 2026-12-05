@@ -61,7 +61,7 @@ O con la extensión **Live Server** de VS Code (clic derecho en `index.html` →
 ## Accesibilidad y movimiento
 
 - Botones de al menos 44 px, foco visible y contraste revisado (texto blanco solo sobre morado).
-- La animación de la portada tiene botón de pausa y se detiene sola fuera de pantalla. La bienvenida sale cada vez que se carga la página (no al volver al inicio desde otra pantalla).
+- La animación de la portada se detiene sola fuera de pantalla. En computadora tiene un botón de pausa para que la cinta deje de seguir el mouse (sigue recorriendo su marco). La bienvenida sale cada vez que se carga la página (no al volver al inicio desde otra pantalla).
 - Con "reducir movimiento" activado en el teléfono o la computadora, todo queda quieto.
 
 ## Notas

@@ -10,19 +10,49 @@
   touch-action: pan-y;
 }
 
+.hero { background: var(--gris-claro); }
+
+/*
+ * Manchas difuminadas con los colores de la marca que giran despacio alrededor de la tarjeta
+ * (--cx/--cy los pone la cinta: el centro de la tarjeta). Es un cuadrado grande centrado ahí
+ * para que al girar nunca se le vean las esquinas.
+ */
 .hero-fondo {
   position: absolute;
-  inset: -15%;
+  left: var(--cx, 50%);
+  top: var(--cy, 55%);
+  width: 190vmax;
+  height: 190vmax;
+  translate: -50% -50%;
   z-index: -3;
-  /* manchas difuminadas con los colores de la marca: sutiles, para quien se fija */
+  pointer-events: none;
+  /* tres manchas principales repartidas en círculo (celeste, lima y lila), cada una con su color
+     bien definido, y tres más chiquitas de eco entre ellas */
   background:
-    radial-gradient(circle at 85% 12%, rgba(120, 200, 196, .62), transparent 38%),
-    radial-gradient(circle at 8% 78%, rgba(176, 132, 192, .55), transparent 42%),
-    radial-gradient(circle at 72% 96%, rgba(195, 216, 111, .5), transparent 34%),
-    radial-gradient(circle at 14% 18%, rgba(195, 216, 111, .28), transparent 30%),
-    radial-gradient(circle at 92% 58%, rgba(176, 132, 192, .22), transparent 28%),
-    var(--gris-claro);
+    radial-gradient(circle 44vmax at 66% 40%, rgba(80, 187, 184, .78), rgba(80, 187, 184, .3) 45%, transparent),
+    radial-gradient(circle 44vmax at 50% 68%, rgba(195, 216, 111, .72), rgba(195, 216, 111, .28) 45%, transparent),
+    radial-gradient(circle 44vmax at 34% 40%, rgba(160, 110, 190, .66), rgba(160, 110, 190, .26) 45%, transparent),
+    radial-gradient(circle 24vmax at 36% 60%, rgba(80, 187, 184, .45), transparent),
+    radial-gradient(circle 22vmax at 50% 31%, rgba(195, 216, 111, .38), transparent),
+    radial-gradient(circle 22vmax at 65% 60%, rgba(160, 110, 190, .36), transparent);
 }
+
+/* un velo de color que gira al revés, más rápido: el toque "RGB" con los colores de la marca */
+.hero-fondo::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  opacity: .2;
+  background: conic-gradient(from 0deg, #C3D86F, #50BBB8, #B084C0, #5E348B, #B084C0, #50BBB8, #C3D86F);
+  -webkit-mask: radial-gradient(circle 60vmax, #000 30%, transparent);
+  mask: radial-gradient(circle 60vmax, #000 30%, transparent);
+}
+
+/* gira y además respira (se acerca y se aleja), para que el movimiento se note */
+.motion .hero-fondo { animation: girar 24s linear infinite, respirar 7s ease-in-out infinite alternate; }
+.motion .hero-fondo::after { animation: girar 16s linear infinite reverse; }
+@keyframes girar { to { rotate: 1turn; } }
+@keyframes respirar { from { scale: .92; } to { scale: 1.08; } }
 
 .hero-cinta {
   position: absolute;
@@ -65,14 +95,14 @@
   gap: 12px;
   padding: 22px 18px 20px;
   border-radius: 30px;
-  background: rgba(255, 255, 255, .9);
+  background: rgba(255, 255, 255, .94);
   border: 1px solid rgba(188, 155, 199, .38);
   box-shadow:
     inset 0 1px 0 #fff,
     0 26px 60px -20px rgba(94, 52, 139, .3),
     0 10px 22px -12px rgba(94, 52, 139, .2);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
+  /* sin backdrop-filter: con la cinta y el fondo moviéndose detrás, el desenfoque se recalcula en
+     cada cuadro y en tablet traba la animación */
 }
 
 .hero-hola {
@@ -149,6 +179,8 @@
 
 /* sin movimiento la cinta queda quieta: la pista no aplica */
 html:not(.motion) .hero-pista { display: none; }
+/* en pausa la cinta no sigue al mouse: la pista tampoco aplica */
+.hero.pausado .hero-pista { visibility: hidden; }
 
 /* ── Noche estrellada: puntitos, estrellas y luceros que destellan a destiempo ── */
 .hero-estrellas { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
@@ -222,7 +254,8 @@ html:not(.motion) .astro { opacity: .85; }
   transition: opacity .6s ease-out;
 }
 
-.hero.intro .hero-cinta { z-index: 6; }
+.hero.intro .hero-cinta,
+.hero.cinta-encima .hero-cinta { z-index: 6; } /* hasta que la cinta termina de acomodarse en su marco */
 
 /* margen de tul: el ruedo translúcido del velo */
 .velo-tul { opacity: .45; }
@@ -230,10 +263,18 @@ html:not(.motion) .astro { opacity: .85; }
 /* borde del velo: un hilo color perla, limpio y con un brillo suave */
 .velo-borde {
   fill: none;
-  stroke: rgba(255, 255, 255, .75);
+  stroke: rgba(255, 255, 255, .8);
   stroke-width: 1.4;
-  filter: drop-shadow(0 0 5px rgba(255, 255, 255, .55));
 }
+/* el brillo del borde es un trazo ancho y tenue (un filtro aquí se recalcula en cada cuadro) */
+.velo-halo {
+  fill: none;
+  stroke: rgba(255, 255, 255, .22);
+  stroke-width: 7;
+}
+
+/* durante la intro la cinta va sin sombra: se redibuja en cada cuadro y la sombra la hace pesada */
+.hero.intro .cinta { filter: none; }
 .hero.intro .hero-estrellas { z-index: 5; }
 
 .hero.intro .cinta-cola { stop-color: #E6D8EC; }

@@ -4,7 +4,7 @@ import { getSede } from '../services/grupos.js';
 import { crearHistoria, historiaHTML, TONO } from '../ui/historia-modalidad.js';
 import { reducirMovimiento } from '../ui/movimiento.js';
 import { esc } from '../utils/format.js';
-import { encabezado } from './components.js';
+import { encabezado, guia } from './components.js';
 import { icono } from './icons.js';
 
 const T = CONTENIDO.modalidades;
@@ -40,8 +40,14 @@ export const vistaModalidades = {
     const s = sede ? getSede(sede) : null;
     return `
       <div class="pagina">
+        ${s ? '' : guia('modalidades')}
         ${encabezado({ kicker: s ? `Sede ${s.nombre}` : 'Meraki', titulo: T.titulo, texto: T.texto })}
         ${historiaHTML(quiz())}
+        ${s ? '' : `
+        <section class="siguiente" data-reveal>
+          <p>${esc(T.historia.siguiente)}</p>
+          <a class="btn" href="#sedes">${esc(T.historia.siguienteBoton)} ${icono('derecha')}</a>
+        </section>`}
       </div>`;
   },
   montar(root, { sede, query = {} } = {}) {

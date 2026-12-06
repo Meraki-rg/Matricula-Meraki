@@ -1,4 +1,6 @@
 import { CONTENIDO } from '../data/contenido.js';
+import { MODALIDADES } from '../data/modalidades.js';
+import { bolaHTML, GROSOR_MINI } from './rayas.js';
 import { img } from '../views/components.js';
 import { icono } from '../views/icons.js';
 import { esc } from '../utils/format.js';
@@ -80,6 +82,7 @@ export function fichaHTML(m, sede) {
   const t = m.tarjetas;
   const horarios = sede ? `#sede/${sede.id}/horarios?modalidad=${m.id}&solo=1` : `#sedes?horarios=${m.id}`;
   const matricula = sede ? `#sede/${sede.id}/matricula?modalidad=${m.id}` : '#sedes';
+  const otra = MODALIDADES.find((x) => x.id !== m.id); // para "Ver Competitiva" / "Ver Recreativa"
   return `
     <header class="f-cab f-aparece tono-${TONO_MODO[m.id]}">
       <svg class="f-cinta f-cinta-atras" aria-hidden="true" focusable="false">
@@ -153,8 +156,11 @@ export function fichaHTML(m, sede) {
     ${m.nota ? `<p class="f-nota f-aparece">${esc(m.nota)}</p>` : ''}
 
     <div class="f-cierre f-aparece">
-      <p class="f-cierre-txt">${esc(TXT.cierre)}</p>
-      <a class="btn f-btn-horarios" href="${horarios}">${icono('reloj')} ${esc(TXT.verHorarios)} · ${esc(m.horarios)}</a>
+      <p class="f-cierre-txt">${esc(sede ? TXT.cierre : TXT.cierreSinSede)}</p>
+      <div class="f-cierre-btns">
+        <a class="btn f-btn-horarios" href="${horarios}">${sede ? `${icono('reloj')} ${esc(TXT.verHorarios)} · ${esc(m.horarios)}` : `${icono('pin')} ${esc(TXT.verSedes)} ${icono('derecha')}`}</a>
+        ${otra ? `<button class="btn f-btn-otra f-otra-${otra.id}" type="button" data-otra="${otra.id}"><span class="f-bolita" aria-hidden="true">${bolaHTML(GROSOR_MINI)}</span> ${esc(TXT.verOtra)} ${esc(otra.nombre)}</button>` : ''}
+      </div>
       ${sede ? `<a class="btn ghost btn-chico" href="${matricula}">Matricular ${icono('derecha')}</a>` : ''}
     </div>`;
 }

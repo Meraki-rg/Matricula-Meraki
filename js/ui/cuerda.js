@@ -4,7 +4,8 @@ import { curva } from './satin.js';
 /*
  * Cuerda de gimnasia colgada de la "g" de "Elige tu camino", como de un gancho: se apoya sobre la
  * panza redonda de la g y cuelga derechita. La mitad izquierda va por detrás de las letras y la
- * derecha baja por delante, como una cuerda sobre un gancho. Cada punta termina en un nudo.
+ * derecha baja por delante, como una cuerda sobre un gancho. Las puntas son como la cuerda de los aparatos
+ * de la marca: la de atrás termina enroscada en un ojito y la de adelante en una bolita.
  * Los colores de la academia se difuminan a lo largo de la cuerda y se mueven despacito.
  *
  * Es una cuerda "de verdad" (puntos unidos que caen con gravedad): se mece con un viento suave, se
@@ -49,8 +50,8 @@ export function crearCuerda(cont, titulo) {
     <path class="cuerda-base" stroke="url(#${id})"/>
     <path class="cuerda-torcido"/>
     <path class="cuerda-luz"/>
-    <path class="cuerda-flecos"/>
-    <circle class="cuerda-nudo" r="8" fill="url(#${id})"/>
+    <path class="cuerda-flecos" stroke="url(#${id})"/>
+    <circle class="cuerda-nudo" r="7" fill="url(#${id})"/>
     <circle class="cuerda-nudo-luz" r="2.6"/>`;
     return el;
   };
@@ -211,25 +212,29 @@ export function crearCuerda(cont, titulo) {
     // adelante: la mitad derecha (desde lo alto de la vuelta) pasa por delante de la g; la izquierda, por detrás
     for (const el of trazosFrente) el.setAttribute('d', d);
     corte.setAttribute('x', pts[gancho.i].x.toFixed(1));
-    // nudos con flequitos que salen en la dirección de la punta
-    const puntas = [[nudoAtras, luzAtras, flecosAtras, pts[0], pts[3]], [nudoFrente, luzFrente, flecosFrente, pts.at(-1), pts.at(-4)]];
-    for (const [nudo, luz, flecos, p, q] of puntas) {
-      nudo.setAttribute('cx', p.x.toFixed(1));
-      nudo.setAttribute('cy', p.y.toFixed(1));
-      luz.setAttribute('cx', (p.x - 2.6).toFixed(1));
-      luz.setAttribute('cy', (p.y - 2.6).toFixed(1));
+    // las puntas, como la cuerda de los aparatos: atrás se enrosca en un ojito, adelante termina en una bolita
+    const dir = (p, q) => {
       const l = Math.hypot(p.x - q.x, p.y - q.y) || 1;
-      const ux = (p.x - q.x) / l;
-      const uy = (p.y - q.y) / l;
-      let df = '';
-      for (const a of [-0.45, -0.15, 0.15, 0.45]) {
-        const c = Math.cos(a);
-        const sn = Math.sin(a);
-        const dx = ux * c - uy * sn;
-        const dy = ux * sn + uy * c;
-        df += `M${(p.x + dx * 5).toFixed(1)} ${(p.y + dy * 5).toFixed(1)}l${(dx * 9).toFixed(1)} ${(dy * 9).toFixed(1)}`;
-      }
-      flecos.setAttribute('d', df);
+      return [(p.x - q.x) / l, (p.y - q.y) / l];
+    };
+    {
+      const p = pts[0];
+      const [ux, uy] = dir(p, pts[3]);
+      const [nx, ny] = [-uy, ux];
+      const a = (u, n) => `${(p.x + ux * u + nx * n).toFixed(1)} ${(p.y + uy * u + ny * n).toFixed(1)}`;
+      // sale de la punta, da la vuelta y regresa cruzando la cuerda: el ojito
+      flecosAtras.setAttribute('d', `M${a(-2, 0)}C${a(26, 2)} ${a(36, 22)} ${a(22, 26)}S${a(6, 8)} ${a(-10, -6)}`);
+      nudoAtras.setAttribute('r', '0');
+      luzAtras.setAttribute('r', '0');
+    }
+    {
+      const p = pts.at(-1);
+      const [ux, uy] = dir(p, pts.at(-4));
+      nudoFrente.setAttribute('cx', (p.x + ux * 2).toFixed(1));
+      nudoFrente.setAttribute('cy', (p.y + uy * 2).toFixed(1));
+      luzFrente.setAttribute('cx', (p.x + ux * 2 - 2).toFixed(1));
+      luzFrente.setAttribute('cy', (p.y + uy * 2 - 2).toFixed(1));
+      flecosFrente.setAttribute('d', '');
     }
     // los colores suben y bajan despacito
     if (!reducirMovimiento()) {

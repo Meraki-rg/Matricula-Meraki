@@ -5,6 +5,7 @@ import { esc } from '../utils/format.js';
 import { reducirMovimiento } from './movimiento.js';
 import { crearCuerda } from './cuerda.js';
 import { crearFicha, fichaHTML } from './ficha-modalidad.js';
+import { bolaHTML, girarRayas, GROSOR_MINI, RAYAS_QUIETAS, rayasD } from './rayas.js';
 import { banda, bezier, EASE_OUT, EASE_SPRING, easeInOut, muestrear, recortar } from './satin.js';
 
 /*
@@ -36,7 +37,8 @@ const DOS_PI = 2 * Math.PI;
 const BOLITAS = { izq: 130, der: 350, cy: 108, alto: 220 };
 // Entrada (milisegundos): cae, rebota hacia arriba y en lo alto la pelotita lanza los botones uno por uno
 const GIRO = 900; // ms que tarda una vuelta de la bolita (igual que en historia.css)
-const GIRO_TOQUE = 1150; // en celular, al tocarla: la vuelta va un poco más lenta y la hoja abre al terminar
+const GIRO_TOQUE = 1150;
+const GIRO_OTRA = 750; // la bolita chiquita del botón "Ver Competitiva" / "Ver Recreativa" // en celular, al tocarla: la vuelta va un poco más lenta y la hoja abre al terminar
 const ENTRADA = { espera: 250, cae: 600, sube: 560, vuelo: 1150, vueloQuiz: 950, entre: 800, aterriza: 480 };
 // Color de cada camino (las clases tono-* de variables.css)
 export const TONO = { recreativa: 'lima', competitiva: 'morado' };
@@ -98,57 +100,6 @@ const manta = (m, x) => {
   return `<span class="manta manta-${m.id}" data-camino="${m.id}" aria-hidden="true" style="--x:${x}%">${letrasManta}</span>`;
 };
 
-/**
- * Las rayitas horizontales de la bolita: trocitos de franja pintados por la esfera (también por detrás),
- * cada uno en su latitud. Quieta se ven los de adelante; al girar, dan la vuelta con ella (ver girar()),
- * así se nota que gira. rayasD(giro) dibuja lo que se ve de frente, girado ese ángulo.
- */
-const RAD = Math.PI / 180;
-// franjas: latitud (grados), medio grosor (grados), dónde arranca la primera y los trocitos [largo, hueco] (grados)
-const RAYAS = [
-  { lat: 46, g: 1.4, ini: 20, tramos: [[80, 40], [70, 50], [60, 60]] },
-  { lat: 22, g: 1.8, ini: -40, tramos: [[110, 35], [90, 45], [40, 40]] },
-  { lat: -2, g: 2, ini: 60, tramos: [[95, 30], [75, 45], [80, 35]] },
-  { lat: -26, g: 1.8, ini: -10, tramos: [[60, 40], [120, 40], [70, 30]] },
-  { lat: -50, g: 1.4, ini: 40, tramos: [[100, 50], [90, 120]] },
-];
-// se ve un poquito desde arriba (el eje inclinado), así las rayitas se curvan como en una pelota
-const INCLINA = 20 * RAD;
-const enEsfera = (lat, lon) => {
-  const X = Math.cos(lat) * Math.sin(lon), Y = Math.sin(lat), Z = Math.cos(lat) * Math.cos(lon);
-  return { x: 50 * X, y: -50 * (Y * Math.cos(INCLINA) - Z * Math.sin(INCLINA)), z: Z * Math.cos(INCLINA) + Y * Math.sin(INCLINA) };
-};
-function rayasD(giro = 0) {
-  const ds = [];
-  const paso = 4 * RAD;
-  for (const r of RAYAS) {
-    let lon = r.ini * RAD + giro;
-    for (const [largo, hueco] of r.tramos) {
-      // el trocito, partido donde se esconde detrás de la bolita (solo se dibuja lo que mira hacia adelante)
-      const n = Math.ceil((largo * RAD) / paso);
-      let arriba = [], abajo = [];
-      const cerrar = () => {
-        if (arriba.length > 1) ds.push('M' + [...arriba, ...abajo.reverse()].map((q) => `${q.x.toFixed(1)} ${q.y.toFixed(1)}`).join('L') + 'Z');
-        arriba = []; abajo = [];
-      };
-      for (let k = 0; k <= n; k++) {
-        const l = lon + (largo * RAD * k) / n;
-        if (enEsfera(r.lat * RAD, l).z > -0.02) {
-          // las puntas se afilan, como flechitas: el grosor crece desde cero en los primeros grados
-          const g = r.g * Math.min(1, (Math.min(k, n - k) / n) * largo / PUNTA) ** 0.8;
-          arriba.push(enEsfera((r.lat + g) * RAD, l));
-          abajo.push(enEsfera((r.lat - g) * RAD, l));
-        } else cerrar();
-      }
-      cerrar();
-      lon += (largo + hueco) * RAD;
-    }
-  }
-  return ds.join('');
-}
-const PUNTA = 22; // grados que tarda la punta en llegar a todo su grosor
-const RAYAS_QUIETAS = rayasD();
-
 /** La manta se hunde donde cae la bolita y se vuelve a acomodar, como tela (fuerza: 1 = caída fuerte). */
 function hundir(el, fuerza = 1) {
   if (!el || reducirMovimiento()) return [];
@@ -168,11 +119,13 @@ function hundir(el, fuerza = 1) {
 export function historiaHTML(debajo = '') {
   const boton = (m, x) => `
     <button class="camino camino-${m.id}" type="button" data-camino="${m.id}" aria-haspopup="dialog" aria-label="${esc(m.nombre)}: ${esc(m.lema)}" style="--x:${x}%">
-      <span class="bola"><svg class="rayas" viewBox="-50 -50 100 100" aria-hidden="true" focusable="false"><path d="${RAYAS_QUIETAS}"/></svg></span>
+      ${bolaHTML()}
       <svg class="estela" viewBox="-80 -80 160 160" aria-hidden="true" focusable="false">
         <path pathLength="1" d="M-46 -26 Q-60 -29 -76 -34"/>
         <path pathLength="1" d="M-55 -2 L-79 -2"/>
         <path pathLength="1" d="M-50 20 Q-62 22 -74 26"/>
+        <path class="chica" pathLength="1" d="M-53 -13 Q-60 -14.5 -67 -16.5"/>
+        <path class="chica" pathLength="1" d="M-54 9 Q-60 10 -66 11.5"/>
       </svg>
     </button>`;
   return `
@@ -508,14 +461,14 @@ export function crearHistoria(sec, { sede = null, abrir = null } = {}) {
   // ── la hoja (sheet) que sube desde abajo ──
   let cerrando = false;
 
-  function abrirHoja() {
+  function abrirHoja(deUna = false) {
     if (hoja.open) return;
     cerrando = false;
     hoja.classList.remove('cerrando');
     hoja.style.translate = '';
     hoja.showModal();
     hoja.scrollTop = 0;
-    if (!reducirMovimiento()) {
+    if (!reducirMovimiento() && !deUna) {
       hoja.animate([{ transform: 'translateY(100%)' }, { transform: 'none' }], { duration: 520, easing: EASE_OUT });
     }
   }
@@ -582,6 +535,17 @@ export function crearHistoria(sec, { sede = null, abrir = null } = {}) {
   };
   const alClicHoja = (e) => {
     if (e.target === hoja || e.target.closest('[data-cerrar]')) cerrarHoja(); // el fondo oscuro o la X
+    // "Ver Competitiva" / "Ver Recreativa": la bolita del botón da su vuelta y la hoja cambia a la otra
+    const otra = e.target.closest('[data-otra]');
+    if (otra && !otra.classList.contains('girando')) {
+      const id = otra.dataset.otra;
+      if (reducirMovimiento()) { elegir(id); return; }
+      otra.classList.add('girando');
+      girarRayas(otra.querySelector('.bola'), GIRO_OTRA, GROSOR_MINI).then(() => {
+        otra.classList.remove('girando');
+        if (hoja.open) elegir(id);
+      });
+    }
   };
   hoja.addEventListener('cancel', alCancelar);
   hoja.addEventListener('close', alCerrar);
@@ -599,7 +563,7 @@ export function crearHistoria(sec, { sede = null, abrir = null } = {}) {
   }
 
   // ── escoger un camino ──
-  function elegir(id) {
+  function elegir(id, { deUna = false } = {}) {
     const m = porId(id);
     if (!m) return;
     anotarAbierta(id);
@@ -620,7 +584,7 @@ export function crearHistoria(sec, { sede = null, abrir = null } = {}) {
     ficha.innerHTML = fichaHTML(m, sede);
 
     const yaAbierta = hoja.open;
-    abrirHoja();
+    abrirHoja(deUna);
     if (yaAbierta) hoja.scrollTo({ top: 0, behavior: reducirMovimiento() ? 'auto' : 'smooth' });
     const quieto = reducirMovimiento();
     vidaFicha = crearFicha(ficha, hoja);
@@ -666,7 +630,8 @@ export function crearHistoria(sec, { sede = null, abrir = null } = {}) {
   // ── eventos ──
   let porAbrir = 0;
   const alClic = (e) => {
-    const b = e.target.closest('[data-camino]');
+    // solo las bolitas y sus nombres (la sección también lleva data-camino cuando hay una hoja abierta)
+    const b = e.target.closest('.camino, .manta');
     if (!b || !sec.contains(b)) return;
     const bola = b.closest('.camino')?.querySelector('.bola');
     if (bola && !hoja.open && !reducirMovimiento()) {
@@ -902,13 +867,16 @@ export function crearHistoria(sec, { sede = null, abrir = null } = {}) {
     timersEntrada.push(setTimeout(listos, fin + 50));
   }
 
-  if (reducirMovimiento()) {
+  if (porId(abrir)) {
+    // volvió con "Volver" a una modalidad que tenía abierta: lo primero que ve es la hoja, ya abierta
+    // (las bolitas quedan quietas detrás, sin la entrada)
+    listos();
+    elegir(abrir, { deUna: true });
+  } else if (reducirMovimiento()) {
     listos();
   } else {
     entrar();
   }
-  // volvió con "Volver" a una modalidad que tenía abierta: se reabre de una
-  if (porId(abrir)) elegir(abrir);
 
   return {
     elegir,

@@ -21,14 +21,22 @@ export const CONTENIDO = {
   inicio: {
     saludo: 'hola!', // Eyeful DEMO: sin tildes ni ¡¿
     titulo: '¡Los esperamos para empezar esta aventura gimnástica!',
-    texto: 'Muchas gracias por su interés en nuestra academia. Aquí encuentra la información de cada sede y modalidad para escoger la que mejor se adapte a sus necesidades.',
-    ctaPrincipal: 'Escoger sede',
-    ctaSecundario: 'Conocer modalidades',
+    texto: 'Muchas gracias por su interés en nuestra academia. Para guiarle por el camino correcto, cuéntenos:',
+    pregunta: '¿Ya forma parte de la familia Meraki?',
+    ctaPrincipal: 'Ya soy parte del equipo', // → escoger sede → menú de la sede
+    ctaSecundario: 'Es mi primera vez', // → conocer las modalidades → escoger sede → menú de la sede
     pistaMouse: 'Mueva el mouse: la cinta le sigue',
   },
 
+  // El recorrido que se muestra arriba de cada pantalla, según lo que se contestó en el inicio
+  guia: {
+    nombre: 'Su recorrido',
+    nuevo: [['modalidades', 'Modalidades', '#modalidades'], ['sedes', 'Sede', '#sedes'], ['sede', 'Matrícula']],
+    equipo: [['sedes', 'Sede', '#sedes'], ['sede', 'Matrícula']],
+  },
+
   sedes: {
-    kicker: 'Paso 1',
+    kicker: 'Meraki',
     titulo: 'Escoja su sede',
     texto: 'Tenemos dos sedes. Toque la suya para ver ubicación, modalidades, horarios y matrícula.',
     textoHorarios: 'Toque su sede para ver los horarios de esta modalidad.',
@@ -70,6 +78,9 @@ export const CONTENIDO = {
     historia: {
       titulo: 'Elige tu camino',
       texto: 'Toque una modalidad para conocerla.',
+      // al final de la página: el siguiente paso del recorrido
+      siguiente: '¿Ya tiene una idea de cuál camino le gusta? El siguiente paso es escoger su sede.',
+      siguienteBoton: 'Escoger sede',
       // la hoja de cada modalidad (como el Canva de la academia)
       gimnasia: 'Gimnasia rítmica',
       tarjetas: {
@@ -79,9 +90,11 @@ export const CONTENIDO = {
         actividades: 'Actividades que participan',
         perfil: 'Perfil ideal',
       },
-      cierre: 'Para ver los horarios de esta modalidad',
-      verHorarios: 'Ver horarios',
-      cierreSinSede: 'Primero escoja su sede y le mostramos solo estos horarios.',
+      cierre: 'Descubra los horarios que tenemos para esta modalidad', // con sede
+      verHorarios: 'Ver horarios', // con sede: va directo a los horarios de esta modalidad en esa sede
+      verOtra: 'Ver', // a la par de "Ver sedes": "Ver Competitiva" o "Ver Recreativa"
+      verSedes: 'Ver sedes', // sin sede: lleva a escoger la sede (y de ahí a sus horarios de esta modalidad)
+      cierreSinSede: 'Elija la sede de su preferencia y descubra los horarios que tenemos para usted', // sin sede, antes de "Ver sedes"
     },
     quiz: {
       titulo: '¿No sabe cuál escoger?',

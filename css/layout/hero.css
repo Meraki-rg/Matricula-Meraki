@@ -130,6 +130,16 @@
   font-size: 16px;
 }
 
+/* la pregunta del inicio: ¿ya es parte de Meraki o es la primera vez? */
+.hero-pregunta {
+  margin: 10px 0 0;
+  font-family: var(--font-display);
+  font-size: clamp(19px, 5vw, 23px);
+  line-height: 1.15;
+  color: var(--morado);
+  text-wrap: balance;
+}
+
 .hero-ctas {
   display: grid;
   width: 100%;
@@ -287,7 +297,7 @@ html:not(.motion) .astro { opacity: .85; }
 
 /* con intro, el contenido ya está en su lugar debajo del velo: sin animaciones de entrada */
 .hero.con-intro .palabra,
-.hero.con-intro :is(.hero-logo, .hero-hola, .hero-lead, .hero-ctas, .hero-pista) { animation: none; }
+.hero.con-intro :is(.hero-logo, .hero-hola, .hero-lead, .hero-pregunta, .hero-ctas, .hero-pista) { animation: none; }
 
 /* durante la bienvenida no se puede hacer nada más: sin scroll y el velo recibe los toques */
 html.en-intro, html.en-intro body { overflow: hidden; overscroll-behavior: none; }

@@ -1,7 +1,7 @@
 import { CONTENIDO } from '../data/contenido.js';
 import { getSede, abierto, gruposDeSede, libres } from '../services/grupos.js';
 import { esc } from '../utils/format.js';
-import { encabezado, flecha, imagen } from './components.js';
+import { encabezado, flecha, guia, imagen } from './components.js';
 import { icono } from './icons.js';
 
 const M = CONTENIDO.menuSede;
@@ -27,6 +27,7 @@ export const vistaSedeMenu = {
     return `
       <div class="pagina sede-menu tono-${s.color}">
         <span class="sede-menu-deco" aria-hidden="true">${imagen(s.aparato, { lazy: false })}</span>
+        ${guia('sede')}
         ${encabezado({ kicker: M.kicker, titulo: s.nombre, texto: M.texto, extra: cambiar })}
         <nav class="menu-grid" aria-label="Opciones de la sede ${esc(s.nombre)}">
           ${opcion(s, 'ubicacion', 'pin', 'menta', 0)}

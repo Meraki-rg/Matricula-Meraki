@@ -9,6 +9,7 @@ import { vistaModalidades } from './views/modalidades.js';
 import { vistaSedeMenu } from './views/sede-menu.js';
 import { vistaSedes } from './views/sedes.js';
 import { vistaUbicacion } from './views/ubicacion.js';
+import { guardarCamino } from './views/components.js';
 import { icono } from './views/icons.js';
 
 /*
@@ -130,6 +131,15 @@ function enfocarTitulo() {
 
 /** Navegación por cambio de hash, con transición entre pantallas. */
 async function navegar() {
+  // lo que contestó en el inicio (?camino=nuevo|equipo): se guarda y se quita de la dirección
+  const ruta0 = resolver();
+  if (['nuevo', 'equipo'].includes(ruta0.params.query.camino)) {
+    guardarCamino(ruta0.params.query.camino);
+    const [h, qs = ''] = location.hash.split('?');
+    const q = new URLSearchParams(qs);
+    q.delete('camino');
+    history.replaceState(history.state, '', `${h}${q.size ? `?${q}` : ''}`);
+  }
   const sig = resolver();
   const primera = !actual;
   const dir = nivel(sig) > nivel(actual) ? 'adelante' : nivel(sig) < nivel(actual) ? 'atras' : 'lado';
@@ -142,7 +152,8 @@ async function navegar() {
     if (!misma) scrollTo({ top: 0, behavior: 'instant' });
   };
 
-  if (primera || misma || !document.startViewTransition || reducirMovimiento()) {
+  // al volver a una modalidad abierta (?ver=) no hay transición: la hoja aparece de una
+  if (primera || misma || sig.params.query.ver || !document.startViewTransition || reducirMovimiento()) {
     cambiar();
   } else {
     document.documentElement.dataset.dir = dir;

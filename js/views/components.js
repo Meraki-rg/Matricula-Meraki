@@ -33,6 +33,33 @@ export const encabezado = ({ kicker = '', titulo, texto = '', extra = '' }) => `
     ${extra}
   </header>`;
 
+/*
+ * El recorrido: en el inicio se contesta si ya es parte de Meraki (equipo) o si es la primera vez (nuevo),
+ * y arriba de cada pantalla se ve en qué paso va. Se guarda mientras dure la visita.
+ */
+const CLAVE_CAMINO = 'meraki-camino';
+export function guardarCamino(c) {
+  try { sessionStorage.setItem(CLAVE_CAMINO, c); } catch { /* sin almacenamiento */ }
+}
+const caminoActual = () => { try { return sessionStorage.getItem(CLAVE_CAMINO); } catch { return null; } };
+
+/** Los pasos del recorrido con el actual marcado (donde: modalidades, sedes o sede). Vacío si no aplica. */
+export function guia(donde) {
+  const G = CONTENIDO.guia;
+  const pasos = G[caminoActual()];
+  const i = pasos?.findIndex(([id]) => id === donde) ?? -1;
+  if (i < 0) return '';
+  return `
+    <nav class="guia" aria-label="${esc(G.nombre)}: paso ${i + 1} de ${pasos.length}">
+      <ol>
+        ${pasos.map(([, label, href], k) => {
+          if (k < i) return `<li class="hecho"><a href="${href}"><b>${icono('check')}</b><span>${esc(label)}</span></a></li>`;
+          return `<li class="${k === i ? 'aqui' : ''}" ${k === i ? 'aria-current="step"' : ''}><b>${k + 1}</b><span>${esc(label)}</span></li>`;
+        }).join('')}
+      </ol>
+    </nav>`;
+}
+
 /** Flecha de enlace dentro de tarjetas. */
 export const flecha = () => `<span class="flecha">${icono('derecha')}</span>`;
 

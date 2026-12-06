@@ -98,6 +98,57 @@ const manta = (m, x) => {
   return `<span class="manta manta-${m.id}" data-camino="${m.id}" aria-hidden="true" style="--x:${x}%">${letrasManta}</span>`;
 };
 
+/**
+ * Las rayitas horizontales de la bolita: trocitos de franja pintados por la esfera (también por detrás),
+ * cada uno en su latitud. Quieta se ven los de adelante; al girar, dan la vuelta con ella (ver girar()),
+ * así se nota que gira. rayasD(giro) dibuja lo que se ve de frente, girado ese ángulo.
+ */
+const RAD = Math.PI / 180;
+// franjas: latitud (grados), medio grosor (grados), dónde arranca la primera y los trocitos [largo, hueco] (grados)
+const RAYAS = [
+  { lat: 46, g: 1.4, ini: 20, tramos: [[80, 40], [70, 50], [60, 60]] },
+  { lat: 22, g: 1.8, ini: -40, tramos: [[110, 35], [90, 45], [40, 40]] },
+  { lat: -2, g: 2, ini: 60, tramos: [[95, 30], [75, 45], [80, 35]] },
+  { lat: -26, g: 1.8, ini: -10, tramos: [[60, 40], [120, 40], [70, 30]] },
+  { lat: -50, g: 1.4, ini: 40, tramos: [[100, 50], [90, 120]] },
+];
+// se ve un poquito desde arriba (el eje inclinado), así las rayitas se curvan como en una pelota
+const INCLINA = 20 * RAD;
+const enEsfera = (lat, lon) => {
+  const X = Math.cos(lat) * Math.sin(lon), Y = Math.sin(lat), Z = Math.cos(lat) * Math.cos(lon);
+  return { x: 50 * X, y: -50 * (Y * Math.cos(INCLINA) - Z * Math.sin(INCLINA)), z: Z * Math.cos(INCLINA) + Y * Math.sin(INCLINA) };
+};
+function rayasD(giro = 0) {
+  const ds = [];
+  const paso = 4 * RAD;
+  for (const r of RAYAS) {
+    let lon = r.ini * RAD + giro;
+    for (const [largo, hueco] of r.tramos) {
+      // el trocito, partido donde se esconde detrás de la bolita (solo se dibuja lo que mira hacia adelante)
+      const n = Math.ceil((largo * RAD) / paso);
+      let arriba = [], abajo = [];
+      const cerrar = () => {
+        if (arriba.length > 1) ds.push('M' + [...arriba, ...abajo.reverse()].map((q) => `${q.x.toFixed(1)} ${q.y.toFixed(1)}`).join('L') + 'Z');
+        arriba = []; abajo = [];
+      };
+      for (let k = 0; k <= n; k++) {
+        const l = lon + (largo * RAD * k) / n;
+        if (enEsfera(r.lat * RAD, l).z > -0.02) {
+          // las puntas se afilan, como flechitas: el grosor crece desde cero en los primeros grados
+          const g = r.g * Math.min(1, (Math.min(k, n - k) / n) * largo / PUNTA) ** 0.8;
+          arriba.push(enEsfera((r.lat + g) * RAD, l));
+          abajo.push(enEsfera((r.lat - g) * RAD, l));
+        } else cerrar();
+      }
+      cerrar();
+      lon += (largo + hueco) * RAD;
+    }
+  }
+  return ds.join('');
+}
+const PUNTA = 22; // grados que tarda la punta en llegar a todo su grosor
+const RAYAS_QUIETAS = rayasD();
+
 /** La manta se hunde donde cae la bolita y se vuelve a acomodar, como tela (fuerza: 1 = caída fuerte). */
 function hundir(el, fuerza = 1) {
   if (!el || reducirMovimiento()) return [];
@@ -105,7 +156,7 @@ function hundir(el, fuerza = 1) {
     const d = parseFloat(l.style.getPropertyValue('--d')) * 13 * fuerza;
     return l.animate([
       { translate: '0 0' },
-      { translate: `0 ${d}px`, offset: 0.18, easing: 'ease-out' },
+      { translate: `0 ${d}px`, offset: 0.12, easing: 'ease-out' },
       { translate: `0 ${-d * 0.35}px`, offset: 0.45 },
       { translate: `0 ${d * 0.14}px`, offset: 0.7 },
       { translate: '0 0' },
@@ -117,7 +168,7 @@ function hundir(el, fuerza = 1) {
 export function historiaHTML(debajo = '') {
   const boton = (m, x) => `
     <button class="camino camino-${m.id}" type="button" data-camino="${m.id}" aria-haspopup="dialog" aria-label="${esc(m.nombre)}: ${esc(m.lema)}" style="--x:${x}%">
-      <span class="bola"></span>
+      <span class="bola"><svg class="rayas" viewBox="-50 -50 100 100" aria-hidden="true" focusable="false"><path d="${RAYAS_QUIETAS}"/></svg></span>
       <svg class="estela" viewBox="-80 -80 160 160" aria-hidden="true" focusable="false">
         <path pathLength="1" d="M-46 -26 Q-60 -29 -76 -34"/>
         <path pathLength="1" d="M-55 -2 L-79 -2"/>
@@ -651,6 +702,7 @@ export function crearHistoria(sec, { sede = null, abrir = null } = {}) {
       const l0 = Math.asin(Math.max(-0.99, Math.min(0.99, x / aro)));
       return { el, x, aro, l0, c0: Math.cos(l0) };
     });
+    const rayas = bola.querySelector('.rayas path'); // las rayitas dan la vuelta con la bolita
     bola.parentElement.style.setProperty('--giro', `${dura}ms`);
     bola.classList.add('girando');
     const ini = performance.now();
@@ -666,6 +718,7 @@ export function crearHistoria(sec, { sede = null, abrir = null } = {}) {
         // de espaldas no se ve; en la orilla se va apagando
         d.el.style.opacity = t < 1 ? Math.max(0, Math.min(1, (c + 0.05) / 0.25)).toFixed(2) : '';
       }
+      rayas?.setAttribute('d', t < 1 ? rayasD(th) : RAYAS_QUIETAS);
       if (t < 1) giro.raf = requestAnimationFrame(cuadro);
       else {
         bola.classList.remove('girando');
@@ -819,7 +872,7 @@ export function crearHistoria(sec, { sede = null, abrir = null } = {}) {
       const fuerza = esQuiz ? 0.5 : 1;
       const a = (ms) => (vuelo + ms) / total;
       cuadros.push(
-        { offset: a(90), transform: aplasta(1 + 0.12 * fuerza, 1 - 0.15 * fuerza), opacity: 1, easing: 'ease-out' },
+        { offset: a(90), transform: aplasta(1 + 0.12 * fuerza, 1 - 0.15 * fuerza, esQuiz ? 0 : 12), opacity: 1, easing: 'ease-out' }, // cae encima del nombre y lo hunde
         { offset: a(250), transform: aplasta(0.97, 1.04, -16 * fuerza), opacity: 1, easing: 'ease-in' },
         { offset: a(390), transform: aplasta(1 + 0.05 * fuerza, 1 - 0.06 * fuerza), opacity: 1, easing: 'ease-out' },
         { offset: 1, transform: 'none', opacity: 1 },

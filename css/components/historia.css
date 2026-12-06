@@ -54,35 +54,35 @@
    bolita cae (al llegar y en cada brinquito) las letras se hunden, más en el centro, y se acomodan */
 .manta {
   position: absolute;
-  z-index: 0;
+  z-index: 2; /* por delante de la bolita: cuando cae, se ve como metida en la tela */
   left: var(--x);
-  top: calc(var(--cy) + 36%); /* justo debajo de la bolita (su radio es 36% del alto) */
+  top: calc(var(--cy) + 36% - 3px); /* es el piso: la bolita descansa encima de las letras (su radio es 36% del alto) */
   translate: -50% 0;
   display: flex;
   white-space: nowrap;
   font-family: var(--font-display);
   font-size: clamp(16px, 4.4vw, 22px);
   line-height: 1;
-  color: #fff;
-  -webkit-text-stroke: 4px #2A2627;
-  paint-order: stroke fill;
-  text-shadow: 0 2px 0 #2A2627;
+  color: var(--m-letra, #fff); /* cada nombre del color de su bolita */
   cursor: pointer;
 }
 .manta i { display: inline-block; font-style: normal; }
+.manta-recreativa { --m-letra: #8DB30E; }
+.manta-competitiva { --m-letra: #7A33C4; }
 /* sincronizado con "brinca" de la bolita: se hunde un poquito cuando toma impulso y más cuando cae */
 .motion .caminos.listos .manta i { animation: manta 3.6s ease-in-out infinite; }
 .motion .caminos.listos .manta-competitiva i { animation-delay: 1.8s; }
 .motion .caminos.listos:has(.camino-recreativa:hover) .manta-recreativa i,
 .motion .caminos.listos:has(.camino-competitiva:hover) .manta-competitiva i { animation-play-state: paused; }
+/* los mismos tiempos que "brinca": impulso (7%), arriba (19%), cae encima (27%) y se acomoda */
 @keyframes manta {
-  0%, 40%, 100% { translate: 0 0; }
+  0%, 42%, 100% { translate: 0 0; }
   7% { translate: 0 calc(var(--d) * 5px); }
-  12% { translate: 0 calc(var(--d) * -2px); }
-  17% { translate: 0 0; }
-  27% { translate: 0 calc(var(--d) * 9px); }
-  31% { translate: 0 calc(var(--d) * -3px); }
-  35% { translate: 0 calc(var(--d) * 1.2px); }
+  13% { translate: 0 calc(var(--d) * -3px); }
+  17%, 23% { translate: 0 0; }
+  27% { translate: 0 calc(var(--d) * 12px); }
+  32% { translate: 0 calc(var(--d) * -4px); }
+  37% { translate: 0 calc(var(--d) * 1.5px); }
 }
 
 /* bolitas dibujadas como la pelota de la marca: un círculo claro corrido arriba a la derecha
@@ -118,9 +118,6 @@
   /* lisa y muy brillante (chillona), como las pelotas de rítmica: colores vivos, un punto de luz
      fuerte y difuminado, luz que rebota abajo y la orilla que se oscurece para dar volumen */
   background:
-    radial-gradient(10% 10% at 71% 14%, #fff 30%, rgba(255, 255, 255, .7) 50%, transparent 100%),
-    radial-gradient(60% 20% at 50% 95%, rgba(255, 255, 255, .45), transparent 70%),
-    radial-gradient(circle at 50% 45%, transparent 58%, var(--b-orilla) 100%),
     radial-gradient(47% 47% at 57% 41%, var(--b-luz) 97%, transparent 100%),
     var(--b-base);
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .25);
@@ -139,6 +136,29 @@
   background: linear-gradient(180deg, rgba(255, 255, 255, .62), rgba(255, 255, 255, .08) 85%, transparent);
   pointer-events: none;
 }
+/* encima de las rayitas: el punto de luz, la luz que rebota abajo, la orilla oscura y la media luna
+   de sombra, para que siga viéndose redonda */
+.bola::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: 50%;
+  background:
+    radial-gradient(10% 10% at 71% 14%, #fff 30%, rgba(255, 255, 255, .7) 50%, transparent 100%),
+    radial-gradient(60% 20% at 50% 95%, rgba(255, 255, 255, .35), transparent 70%),
+    radial-gradient(circle at 50% 45%, transparent 55%, var(--b-orilla) 100%),
+    radial-gradient(circle at 60% 36%, transparent 48%, var(--b-sombra, rgba(70, 90, 0, .28)) 75%);
+  pointer-events: none;
+}
+.bola::before { z-index: 2; }
+
+/* rayitas horizontales pintadas en la bolita (ver rayasD): dan la vuelta con ella */
+.rayas { position: absolute; inset: 0; z-index: 0; width: 100%; height: 100%; max-width: none; }
+.rayas path { fill: var(--b-raya, rgba(255, 255, 255, .7)); }
+  50% { filter: opacity(1); }
+}
+
 .cara { position: relative; z-index: 1; display: grid; gap: 4px; }
 /* líneas de velocidad: mientras gira, unas rayitas del color de la bolita se estiran detrás de ella
    (del lado izquierdo, porque gira de izquierda a derecha) y se desvanecen */
@@ -176,16 +196,16 @@
   content: "";
   position: absolute;
   z-index: -1;
-  left: 16%;
-  right: 16%;
-  bottom: -10%;
-  height: 9%;
+  left: 12%;
+  right: 12%;
+  bottom: -26%; /* debajo del nombre, que hace de piso */
+  height: 10%;
   border-radius: 50%;
   background: radial-gradient(closest-side, rgba(54, 30, 80, .3), transparent);
   pointer-events: none;
 }
 .camino-recreativa { color: var(--ink); }
-.camino-competitiva { --b-luz: #9255D6; --b-base: #6A26B0; --b-orilla: rgba(40, 0, 80, .45); color: var(--blanco); }
+.camino-competitiva { --b-luz: #9255D6; --b-base: #6A26B0; --b-orilla: rgba(40, 0, 80, .45); --b-sombra: rgba(40, 0, 80, .3); color: var(--blanco); }
 .camino:hover { scale: 1.05; }
 .camino:active { scale: .96; }
 .camino:focus-visible { outline: 3px solid var(--foco); outline-offset: 8px; }
@@ -204,7 +224,7 @@
   opacity: 0;
   pointer-events: none;
 }
-.historia.entrando :is(.camino, .quiz-abrir) { opacity: 0; }
+.historia.entrando :is(.camino, .manta, .quiz-abrir) { opacity: 0; }
 .historia:is(.entrando, .saliendo) :is(.camino, .quiz-abrir) { pointer-events: none; transition: none; }
 
 /* brinquitos por turnos que invitan a tocar (se aplastan al caer, como pelotas) */
@@ -216,17 +236,21 @@
 /* con el mouse encima deja de brincar: se queda quieta mientras gira */
 .motion .caminos.listos .camino:hover,
 .motion .caminos.listos .camino:hover::after { animation-play-state: paused; }
+/* brinca y cae encima del nombre: lo hunde con su peso (baja junto con las letras) y rebota */
 @keyframes brinca {
-  0%, 38%, 100% { transform: none; }
-  7% { transform: scale(1.05, .94); }
-  17% { transform: translateY(-12px) scale(.97, 1.04); }
-  27% { transform: scale(1.04, .95); }
-  33% { transform: none; }
+  0%, 42%, 100% { transform: none; }
+  7% { transform: translateY(4px) scale(1.05, .94); }
+  13% { transform: translateY(-18px) scale(.96, 1.05); animation-timing-function: ease-out; }
+  19% { transform: translateY(-30px) scale(.98, 1.02); animation-timing-function: ease-in; }
+  27% { transform: translateY(10px) scale(1.07, .92); }
+  32% { transform: translateY(-4px); }
+  37% { transform: translateY(1.5px); }
 }
 @keyframes brinca-sombra {
-  0%, 38%, 100% { transform: none; opacity: 1; }
-  17% { transform: translateY(12px) scale(.7); opacity: .55; }
-  33% { transform: none; opacity: 1; }
+  0%, 42%, 100% { transform: none; opacity: 1; }
+  19% { transform: translateY(30px) scale(.6); opacity: .45; }
+  27% { transform: translateY(-10px) scale(1.1); opacity: 1; }
+  32% { transform: translateY(4px); }
 }
 
 /* "¿No sabe cuál escoger?": cápsula celeste con volumen suave, aparte de las bolitas */

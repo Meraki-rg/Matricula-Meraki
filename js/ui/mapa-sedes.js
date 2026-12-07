@@ -39,6 +39,7 @@ const MARGEN_ZOOM = 22; // aire alrededor de la provincia enfocada
 const ZOOM_MAX = 3.2; // lo más que se puede acercar
 const ZOOM_PAIS = 0.55; // por debajo de esto se ve el país entero: solo límites y logos
 const ZOOM_FOCO_MIN = 0.56; // al enfocar una provincia grande (Puntarenas) no se aleja más que esto
+const ZOOM_CALLES = 0.85; // desde aquí aparecen las calles (dos "scrolls" después de que crecen los dibujitos), o al enfocar una provincia
 const ZOOM_PUEBLOS = 1.35; // desde aquí se ven los nombres de los pueblos
 const GIRO_PIN = 900; // ms de la vuelta del logo
 const FIN_INTRO = 3300; // ms: ya terminó el acercamiento de la entrada
@@ -73,6 +74,26 @@ const CALLES = [
   [[-84.08, 9.93], [-83.95, 10.08], [-83.78, 10.21], [-83.5, 10.1], [-83.25, 10.03], [-83.03, 10.0]], // San José → Limón
   [[-83.92, 9.86], [-83.75, 9.6], [-83.7, 9.37], [-83.47, 8.96], [-83.1, 8.65], [-82.84, 8.53]], // Cartago → zona sur
   [[-84.52, 9.91], [-84.63, 9.62], [-84.16, 9.43], [-83.86, 9.25], [-83.47, 8.96]], // Costanera: Jacó, Quepos, Dominical
+];
+// las demás carreteras de verdad (más finitas): así el mapa se parece al país real
+const CALLES_MENORES = [
+  [[-84.08, 9.93], [-84.18, 9.915], [-84.25, 9.91], [-84.38, 9.94], [-84.52, 9.91], [-84.62, 9.93], [-84.71, 9.92]], // Ruta 27: San José → Caldera
+  [[-84.08, 9.93], [-84.12, 10.0], [-84.13, 10.08], [-84.15, 10.17], [-84.1, 10.3], [-84.02, 10.45]], // Heredia → Vara Blanca → Sarapiquí
+  [[-84.02, 10.45], [-83.92, 10.34], [-83.85, 10.24], [-83.78, 10.21]], // Sarapiquí → Guápiles
+  [[-84.429, 10.323], [-84.3, 10.4], [-84.16, 10.44], [-84.02, 10.45]], // Ciudad Quesada → Sarapiquí
+  [[-84.643, 10.468], [-84.75, 10.5], [-84.84, 10.47], [-84.97, 10.47], [-85.09, 10.43]], // La Fortuna → Arenal → Tilarán → Cañas
+  [[-84.84, 10.47], [-84.92, 10.6], [-85.02, 10.75], [-85.017, 10.898]], // Arenal → Upala
+  [[-83.92, 9.86], [-83.8, 9.9], [-83.68, 9.9], [-83.58, 10.0], [-83.5, 10.1]], // Cartago → Turrialba → Siquirres
+  [[-83.03, 10.0], [-82.95, 9.86], [-82.84, 9.74], [-82.75, 9.66], [-82.62, 9.52]], // Limón → Cahuita → Puerto Viejo → Sixaola
+  [[-85.44, 10.63], [-85.6, 10.6], [-85.69, 10.55]], // Liberia → Playas del Coco
+  [[-85.59, 10.26], [-85.72, 10.3], [-85.84, 10.3]], // Santa Cruz → Tamarindo
+  [[-85.45, 10.15], [-85.5, 10.0], [-85.53, 9.88]], // Nicoya → Sámara
+  [[-85.45, 10.15], [-85.37, 10.25], [-85.31, 10.285], [-85.13, 10.24], [-84.95, 10.24], [-84.85, 10.15]], // Ruta 18: Puente de la Amistad
+  [[-83.7, 9.37], [-83.5, 9.25], [-83.33, 9.16], [-83.2, 8.98], [-83.06, 8.68], [-82.94, 8.65], [-82.84, 8.53]], // Ruta 2: San Isidro → Buenos Aires → Ciudad Neily → Paso Canoas
+  [[-83.47, 8.96], [-83.25, 8.8], [-83.06, 8.68]], // Palmar → Río Claro
+  [[-83.06, 8.68], [-83.16, 8.64]], // Río Claro → Golfito
+  [[-84.47, 10.082], [-84.52, 9.98], [-84.52, 9.91]], // San Ramón → Orotina
+  [[-84.214, 10.016], [-84.27, 9.96]], // Alajuela → Atenas
 ];
 // los viajes del carrito: de otra ciudad hasta una sede, siempre por las calles de arriba
 const RUTAS = [
@@ -301,6 +322,7 @@ export function mapaHTML(sedes, destino) {
   const P = PROVINCIAS;
   const zoom = `--tx:${f(TX)}px; --ty:${f(TY)}px; --k:${K.toFixed(3)}`;
   const calles = CALLES.map((p) => curva(p.map(aqui)));
+  const menores = CALLES_MENORES.map((p) => curva(p.map(aqui)));
   const orden = Object.keys(SEDE);
   const enOrden = [...sedes].sort((a, b) => orden.indexOf(a.id) - orden.indexOf(b.id));
   return `
@@ -341,7 +363,7 @@ export function mapaHTML(sedes, destino) {
               <path class="mp-lago" d="${curva(LAGO_ARENAL.map(aqui), true)}"/>
             </g>
             <g class="mp-calles" clip-path="url(#mpTierra)">
-              ${calles.map((d) => `<path class="mp-calle-borde" d="${d}"/>`).join('')}
+              ${menores.map((d, i) => `<path class="mp-calle menor" d="${d}" pathLength="1" style="--i:${i + calles.length}"/>`).join('')}
               ${calles.map((d, i) => `<path class="mp-calle" d="${d}" pathLength="1" style="--i:${i}"/>`).join('')}
             </g>
             <g class="mp-viaje">
@@ -472,6 +494,7 @@ export function montarMapa(root) {
     const pais = libre && cam.z < ZOOM_PAIS;
     fig.classList.toggle('pais-entero', pais);
     fig.classList.toggle('cerca', cam.z > ZOOM_PUEBLOS);
+    fig.classList.toggle('con-calles', !pais && (!!foco || cam.z >= ZOOM_CALLES));
     fig.classList.toggle('tocable', libre);
     // si se aleja todo el mapa, se reinicia: sin provincia enfocada y sin filtro
     if (libre && pais && !antesPais && (foco || filtro !== 'todo')) {

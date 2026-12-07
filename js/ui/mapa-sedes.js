@@ -391,7 +391,7 @@ export function mapaHTML(sedes, destino) {
         <button type="button" data-centrar aria-label="Volver a la vista inicial">${icono('cambiar')}</button>
       </div>
     </div>
-    <figcaption class="mp-pista">Toque su sede arriba o en el mapa · Acerque con la rueda o los botones y toque una provincia para conocerla · Gire el mapa con la brújula</figcaption>
+    <figcaption class="mp-pista"><span class="mp-pista-raton">Toque su sede arriba o en el mapa · Acerque con la rueda o los botones y toque una provincia para conocerla · Gire el mapa con la brújula</span><span class="mp-pista-dedo">Toque su sede arriba o en el mapa · Pellizque con dos dedos o use + y − para acercar · Toque una provincia para conocerla</span></figcaption>
   </figure>`;
 }
 
@@ -564,12 +564,11 @@ export function montarMapa(root) {
   };
   svg.addEventListener('wheel', alRodar, { passive: false });
 
-  // arrastrar para mover (con el dedo, solo fuera de la vista inicial, para no estorbar el scroll)
+  // arrastrar para mover; con el dedo, en la vista inicial un dedo baja la página y dos dedos pellizcan el mapa
   const dedos = new Map();
   let arrastro = 0;
   let pellizco = 0;
   const alBajar = (e) => {
-    if (e.pointerType !== 'mouse' && !fig.classList.contains('acercado') && !dedos.size) return;
     if (e.button > 0) return;
     dedos.set(e.pointerId, { x: e.clientX, y: e.clientY });
     arrastro = 0;
@@ -591,6 +590,7 @@ export function montarMapa(root) {
       arrastro = 99;
       return;
     }
+    if (e.pointerType !== 'mouse' && !fig.classList.contains('acercado')) return; // un solo dedo en la vista inicial: es scroll de la página
     const dx = e.clientX - antes.x;
     const dy = e.clientY - antes.y;
     arrastro += Math.abs(dx) + Math.abs(dy);

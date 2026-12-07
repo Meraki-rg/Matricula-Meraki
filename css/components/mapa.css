@@ -370,9 +370,13 @@
 .mp-b-btn:hover { background: rgba(255, 251, 242, .3); }
 .mp-b-btn:focus-visible { outline: 2.5px solid var(--foco); outline-offset: 1px; }
 @media (max-width: 600px) {
-  .mp-brujula { --lado: 74px; left: 6px; bottom: 6px; }
-  .mp-zoom-btns { right: 8px; bottom: 8px; }
-  .mp-zoom-btns button { width: 30px; height: 30px; }
+  .mp-brujula { --lado: 84px; left: 4px; bottom: 68px; } /* encima de la barrita de botones */
+  .mp-b-btn::before { content: ''; position: absolute; inset: -7px; border-radius: 50%; } /* más fácil de atinarle con el dedo */
+  /* en el cel los botones van en una barrita debajo del mapa: no tapan las sedes y quedan a la mano del dedo */
+  .mp-zoom-btns { position: relative; inset: auto; z-index: 3; display: flex; justify-content: center; gap: 18px; padding: 8px 0 10px; background: var(--mp-papel); border-top: 2px solid #E3D4B2; }
+  .mp-zoom-btns [data-zoom="menos"] { order: -1; }
+  .mp-zoom-btns button { width: 44px; height: 44px; }
+  .mp-zoom-btns svg, .mp-zoom-btns .ic { width: 18px; height: 18px; }
   .mp-botones { gap: 8px; }
   .mp-boton { font-size: 16px; padding: 10px 10px 10px 10px; gap: 6px; }
   .mp-boton span { white-space: nowrap; }
@@ -536,3 +540,9 @@
 .motion .ver > .mp-cosa:hover .mp-dib { animation: mp-meneo .6s var(--ease-spring); }
 @keyframes mp-meneo { 0% { rotate: 0deg; } 25% { rotate: -6deg; } 55% { rotate: 5deg; } 80% { rotate: -2deg; } 100% { rotate: 0deg; } }
 
+/* la pista habla del ratón o del dedo, según el aparato */
+.mp-pista-dedo { display: none; }
+@media (hover: none) and (pointer: coarse) {
+  .mp-pista-raton { display: none; }
+  .mp-pista-dedo { display: inline; }
+}

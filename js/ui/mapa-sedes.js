@@ -1,20 +1,21 @@
+import { CONTORNO, LIMITES } from '../data/mapa-bordes.js';
 import { CAJA_ALAJUELA, CR, PROVINCIAS, proyectar } from '../data/mapa-cr.js';
 import { esc } from '../utils/format.js';
 import { img } from '../views/components.js';
 import { icono } from '../views/icons.js';
-import { DIBUJO } from './mapa-dibujos.js';
+import { ADORNO, DIBUJO } from './mapa-dibujos.js';
 import { reducirMovimiento } from './movimiento.js';
 
 /*
  * El mapita de "Escoja su sede", como un mapa antiguo de cuento (tonos crema) e interactivo.
  *
  * Entrada: se dibuja Costa Rica, se marca Alajuela, se acerca y alrededor queda la tierra en café
- * (Alajuela resaltada en crema), se pintan las calles y caen las sedes: el logo de Meraki en 3D de su
+ * (Alajuela resaltada en crema), caen las sedes: el logo de Meraki en 3D de su
  * color (San Ramón verde, Naranjo morado) con una flechita que señala el lugar.
  *
  * Por capas, según el zoom:
  * - Con el país entero (o casi): solo los límites de las provincias y los logos de las sedes.
- * - Al acercarse: las calles, los nombres de las sedes y, poco a poco, los dibujitos de cada provincia
+ * - Al acercarse: los nombres de las sedes y, poco a poco, los dibujitos de cada provincia
  *   (cada uno se asoma desde su propio zoom; los lugares pequeños piden más zoom).
  * - Ya acercado, tocar una provincia la enfoca: el mapa se centra en ella, queda resaltada en crema
  *   con el resto en café, se ven todos sus dibujitos y la cinta de abajo dice su nombre.
@@ -28,7 +29,7 @@ import { reducirMovimiento } from './movimiento.js';
  * mapa (tocar O deja el oeste arriba, E el este, S el sur, N lo endereza); botones + / − / volver.
  * Arriba del mapa, las sedes también son botones, para quien prefiera no tocar el mapa.
  *
- * La forma de Costa Rica es real (ver data/mapa-cr.js). Las calles, los ríos y los dibujitos son aproximados.
+ * La forma de Costa Rica es real (ver data/mapa-cr.js). El lago y los dibujitos son aproximados; el carrito va de cada dibujito al encuentro de las sedes.
  */
 
 // ── Ajustes fáciles (unidades del dibujo: 400 × 382) ────────────────────────
@@ -39,9 +40,9 @@ const MARGEN_ZOOM = 22; // aire alrededor de la provincia enfocada
 const ZOOM_MAX = 3.2; // lo más que se puede acercar
 const ZOOM_PAIS = 0.55; // por debajo de esto se ve el país entero: solo límites y logos
 const ZOOM_FOCO_MIN = 0.56; // al enfocar una provincia grande (Puntarenas) no se aleja más que esto
-const ZOOM_CALLES = 0.85; // desde aquí aparecen las calles (dos "scrolls" después de que crecen los dibujitos), o al enfocar una provincia
 const ZOOM_PUEBLOS = 1.35; // desde aquí se ven los nombres de los pueblos
 const GIRO_PIN = 900; // ms de la vuelta del logo
+const GIRO_FILTROS = 1800; // ms entre cada emoji que pasa por el carrusel chiquitito
 const FIN_INTRO = 3300; // ms: ya terminó el acercamiento de la entrada
 // el carrito: pausa entre viajes (ms), primera salida tras la entrada (ms), velocidad (unidades por segundo)
 const PASEO = { espera: 2500, primera: 1500, velocidad: 42 };
@@ -59,76 +60,40 @@ const PUEBLOS = [
   [-85.017, 10.898, 'Upala'], [-84.312, 10.073, 'Grecia'], [-84.214, 10.016, 'Alajuela'],
   [-84.392, 10.186, 'Zarcero'], [-84.52, 9.91, 'Orotina'], [-84.38, 9.978, 'Atenas'],
 ];
-// calles principales (aproximadas) [longitud, latitud]
-const CALLES = [
-  [[-84.67, 9.99], [-84.57, 10.04], [-84.47, 10.082], [-84.436, 10.06], [-84.378, 10.094], [-84.312, 10.073], [-84.26, 10.04], [-84.214, 10.016]], // Interamericana
-  [[-84.378, 10.094], [-84.385, 10.15], [-84.392, 10.186], [-84.41, 10.26], [-84.429, 10.323]], // Naranjo → Zarcero → Ciudad Quesada
-  [[-84.429, 10.323], [-84.47, 10.36], [-84.49, 10.48], [-84.50, 10.56], [-84.62, 10.75], [-84.68, 10.9], [-84.714, 11.033]],
-  [[-84.50, 10.56], [-84.66, 10.62], [-84.82, 10.67], [-84.93, 10.79], [-85.017, 10.898]],
-  [[-84.47, 10.082], [-84.50, 10.17], [-84.53, 10.25], [-84.56, 10.38], [-84.643, 10.468]], // San Ramón → La Fortuna
-  [[-84.52, 9.91], [-84.45, 9.95], [-84.38, 9.978], [-84.27, 9.96], [-84.20, 9.95]], // Orotina → Atenas
-  [[-84.67, 9.99], [-84.85, 10.15], [-85.09, 10.43], [-85.44, 10.63], [-85.55, 10.9], [-85.62, 11.2]], // Interamericana norte: Liberia
-  [[-85.44, 10.63], [-85.59, 10.26], [-85.45, 10.15]], // Liberia → Santa Cruz → Nicoya
-  [[-84.83, 9.976], [-84.75, 9.985], [-84.67, 9.99]], // Puntarenas → Esparza
-  [[-83.92, 9.86], [-84.0, 9.9], [-84.08, 9.93], [-84.15, 9.97], [-84.214, 10.016]], // Cartago → San José → Alajuela
-  [[-84.08, 9.93], [-83.95, 10.08], [-83.78, 10.21], [-83.5, 10.1], [-83.25, 10.03], [-83.03, 10.0]], // San José → Limón
-  [[-83.92, 9.86], [-83.75, 9.6], [-83.7, 9.37], [-83.47, 8.96], [-83.1, 8.65], [-82.84, 8.53]], // Cartago → zona sur
-  [[-84.52, 9.91], [-84.63, 9.62], [-84.16, 9.43], [-83.86, 9.25], [-83.47, 8.96]], // Costanera: Jacó, Quepos, Dominical
-];
-// las demás carreteras de verdad (más finitas): así el mapa se parece al país real
-const CALLES_MENORES = [
-  [[-84.08, 9.93], [-84.18, 9.915], [-84.25, 9.91], [-84.38, 9.94], [-84.52, 9.91], [-84.62, 9.93], [-84.71, 9.92]], // Ruta 27: San José → Caldera
-  [[-84.08, 9.93], [-84.12, 10.0], [-84.13, 10.08], [-84.15, 10.17], [-84.1, 10.3], [-84.02, 10.45]], // Heredia → Vara Blanca → Sarapiquí
-  [[-84.02, 10.45], [-83.92, 10.34], [-83.85, 10.24], [-83.78, 10.21]], // Sarapiquí → Guápiles
-  [[-84.429, 10.323], [-84.3, 10.4], [-84.16, 10.44], [-84.02, 10.45]], // Ciudad Quesada → Sarapiquí
-  [[-84.643, 10.468], [-84.75, 10.5], [-84.84, 10.47], [-84.97, 10.47], [-85.09, 10.43]], // La Fortuna → Arenal → Tilarán → Cañas
-  [[-84.84, 10.47], [-84.92, 10.6], [-85.02, 10.75], [-85.017, 10.898]], // Arenal → Upala
-  [[-83.92, 9.86], [-83.8, 9.9], [-83.68, 9.9], [-83.58, 10.0], [-83.5, 10.1]], // Cartago → Turrialba → Siquirres
-  [[-83.03, 10.0], [-82.95, 9.86], [-82.84, 9.74], [-82.75, 9.66], [-82.62, 9.52]], // Limón → Cahuita → Puerto Viejo → Sixaola
-  [[-85.44, 10.63], [-85.6, 10.6], [-85.69, 10.55]], // Liberia → Playas del Coco
-  [[-85.59, 10.26], [-85.72, 10.3], [-85.84, 10.3]], // Santa Cruz → Tamarindo
-  [[-85.45, 10.15], [-85.5, 10.0], [-85.53, 9.88]], // Nicoya → Sámara
-  [[-85.45, 10.15], [-85.37, 10.25], [-85.31, 10.285], [-85.13, 10.24], [-84.95, 10.24], [-84.85, 10.15]], // Ruta 18: Puente de la Amistad
-  [[-83.7, 9.37], [-83.5, 9.25], [-83.33, 9.16], [-83.2, 8.98], [-83.06, 8.68], [-82.94, 8.65], [-82.84, 8.53]], // Ruta 2: San Isidro → Buenos Aires → Ciudad Neily → Paso Canoas
-  [[-83.47, 8.96], [-83.25, 8.8], [-83.06, 8.68]], // Palmar → Río Claro
-  [[-83.06, 8.68], [-83.16, 8.64]], // Río Claro → Golfito
-  [[-84.47, 10.082], [-84.52, 9.98], [-84.52, 9.91]], // San Ramón → Orotina
-  [[-84.214, 10.016], [-84.27, 9.96]], // Alajuela → Atenas
-];
-// los viajes del carrito: de otra ciudad hasta una sede, siempre por las calles de arriba
-const RUTAS = [
-  { sede: 'naranjo', p: [[-83.92, 9.86], [-84.0, 9.9], [-84.08, 9.93], [-84.15, 9.97], [-84.214, 10.016], [-84.26, 10.04], [-84.312, 10.073], [-84.378, 10.094]] }, // Cartago → San José → Naranjo
-  { sede: 'san-ramon', p: [[-85.44, 10.63], [-85.09, 10.43], [-84.85, 10.15], [-84.67, 9.99], [-84.57, 10.04], [-84.47, 10.082]] }, // Liberia → San Ramón
-  { sede: 'naranjo', p: [[-84.429, 10.323], [-84.41, 10.26], [-84.392, 10.186], [-84.385, 10.15], [-84.378, 10.094]] }, // Ciudad Quesada → Naranjo
-  { sede: 'san-ramon', p: [[-84.83, 9.976], [-84.75, 9.985], [-84.67, 9.99], [-84.57, 10.04], [-84.47, 10.082]] }, // Puntarenas → San Ramón
-  { sede: 'naranjo', p: [[-84.643, 10.468], [-84.56, 10.38], [-84.53, 10.25], [-84.50, 10.17], [-84.47, 10.082], [-84.436, 10.06], [-84.378, 10.094]] }, // La Fortuna → Naranjo
-];
+// el punto de encuentro: ahí se unen los caminitos de las dos sedes y ahí llega el carrito
+const ENCUENTRO = [-84.418, 10.018];
 // los dibujitos de cada provincia: dónde, cuál, de qué provincia(s), su nombre y lo que Kiki cuenta al tocarlo.
 // Solo se ven los de la provincia enfocada.
 const COSAS = [
-  { en: [-85.62, 10.62], d: 'guanacaste', tipo: 'simbolo', prov: ['guanacaste'], nombre: 'Árbol de Guanacaste', texto: 'Es el árbol nacional y le da nombre a la provincia. Su copa enorme y aplanada regala sombrita en los días de calor.' },
+  { en: [-85.479, 10.62], d: 'guanacaste', tipo: 'simbolo', prov: ['guanacaste'], nombre: 'Árbol de Guanacaste', texto: 'Es el árbol nacional y le da nombre a la provincia. Su copa enorme y aplanada regala sombrita en los días de calor.' },
   { en: [-85.6, 10.16], d: 'marimba', tipo: 'simbolo', prov: ['guanacaste'], nombre: 'Marimba', texto: 'Es el instrumento nacional. Sus teclas de madera ponen a bailar las fiestas y los bailes típicos guanacastecos.' },
-  { en: [-85.3, 10.84], d: 'venado', tipo: 'simbolo', prov: ['guanacaste'], nombre: 'Venado cola blanca', texto: 'Es símbolo nacional. Cuando se asusta, levanta su colita blanca como una banderita para avisar a los demás.' },
-  { en: [-85.31, 10.285], d: 'puente', tipo: 'lugar', prov: ['guanacaste'], nombre: 'Puente de la Amistad', texto: 'Cruza el río Tempisque y une la península de Nicoya con el resto del país. Se inauguró en 2003.' },
-  { en: [-84.86, 10.53], d: 'windsurf', tipo: 'lugar', prov: ['guanacaste', 'alajuela'], nombre: 'Lago Arenal', texto: 'Es el lago más grande del país, a los pies del volcán Arenal. Sus vientos lo hacen famoso para el windsurf.' },
   { en: [-84.62, 10.64], d: 'carreta', tipo: 'simbolo', prov: ['alajuela'], nombre: 'Carreta típica', texto: 'Es símbolo nacional del trabajo. Las de Sarchí se pintan a mano y la tradición del boyeo es Patrimonio de la Humanidad.' },
-  { en: [-84.08, 9.915], d: 'teatro', tipo: 'lugar', prov: ['sanjose'], nombre: 'Teatro Nacional', texto: 'Se inauguró en 1897 y es la joya de San José: por dentro parece un palacio, lleno de pinturas, mármol y dorado.' },
-  { en: [-84.24, 9.72], d: 'boyero', prov: ['sanjose'], nombre: 'Boyero', texto: 'Guía la yunta de bueyes con su garrocha. Su tradición es Patrimonio de la Humanidad y cada marzo tiene su día nacional.' },
-  { en: [-83.49, 9.47], d: 'chirripo', tipo: 'lugar', prov: ['sanjose'], nombre: 'Crestones del Chirripó', texto: 'Son las rocas gigantes del Chirripó, el cerro más alto del país (3821 m). ¡En días despejados se ven los dos mares!' },
-  { en: [-84.0, 10.5], d: 'mascarada', prov: ['heredia'], nombre: 'Mascaradas', texto: 'Son los gigantes cabezones que bailan en los turnos al son de la cimarrona. Barva de Heredia es famosa por hacerlas.' },
-  { en: [-84.13, 10.18], d: 'adobe', prov: ['heredia'], nombre: 'Casa de adobe y bahareque', texto: 'Así se hacían las casas de antes, con barro, paja y madera. En Barva todavía se conservan muchas.' },
-  { en: [-83.64, 9.84], d: 'guaria', tipo: 'simbolo', prov: ['cartago'], nombre: 'Guaria morada', texto: 'Es la flor nacional: una orquídea morada que llena de color los meses secos, entre febrero y marzo.' },
-  { en: [-83.9, 9.81], d: 'antorcha', tipo: 'simbolo', prov: ['cartago'], nombre: 'Antorcha de la Libertad', texto: 'Cada septiembre recorre Centroamérica de mano en mano y llega a Cartago el 14 para celebrar la independencia.' },
-  { en: [-83.3, 10.66], d: 'manati', tipo: 'simbolo', prov: ['limon'], nombre: 'Manatí', texto: 'Es símbolo nacional y vive en los canales tranquilos del Caribe, como Tortuguero. Grandote, lento y de lo más pacífico.' },
-  { en: [-82.86, 9.7], d: 'perezoso', tipo: 'simbolo', prov: ['limon'], nombre: 'Perezoso', texto: 'Es símbolo nacional desde 2021. Pasa casi todo el día colgado de los árboles y baja al suelo apenas una vez por semana.' },
-  { en: [-83.24, 9.74], d: 'esferas', tipo: 'simbolo', prov: ['limon'], nombre: 'Esferas de piedra', texto: 'Las hicieron los pueblos indígenas del Diquís hace más de mil años. Son símbolo nacional y Patrimonio de la Humanidad.' },
-  { en: [-84.82, 10.3], d: 'colibri', prov: ['puntarenas'], nombre: 'Colibrí', texto: 'En Costa Rica hay unas 50 especies. Aletean tan rápido que parecen flotar, como en los bosques de Monteverde.' },
-  { en: [-83.45, 8.68], d: 'morpho', prov: ['puntarenas'], nombre: 'Mariposa morpho', texto: 'Sus alas brillan azul metálico al volar y por debajo son cafés para esconderse. Abunda en el Pacífico Sur.' },
-  { en: [-84.57, 9.83], d: 'tarcoles', tipo: 'lugar', prov: ['puntarenas'], nombre: 'Cocodrilos del Tárcoles', texto: 'Desde el puente sobre el río Tárcoles se ven cocodrilos enormes tomando el sol. ¡Parada obligada camino a la playa!' },
+  { en: [-84.203, 9.735], d: 'teatro', tipo: 'lugar', prov: ['sanjose'], nombre: 'Teatro Nacional', texto: 'Se inauguró en 1897 y es la joya de San José: por dentro parece un palacio, lleno de pinturas, mármol y dorado.' },
+  { en: [-83.628, 9.317], d: 'chirripo', tipo: 'lugar', prov: ['sanjose'], nombre: 'Crestones del Chirripó', texto: 'Son las rocas gigantes del Chirripó, el cerro más alto del país (3821 m). ¡En días despejados se ven los dos mares!' },
+  { en: [-83.996, 10.461], d: 'mascarada', prov: ['heredia'], nombre: 'Mascaradas', texto: 'Son los gigantes cabezones que bailan en los turnos al son de la cimarrona. Barva de Heredia es famosa por hacerlas.' },
+  { en: [-83.625, 9.784], d: 'guaria', tipo: 'simbolo', prov: ['cartago'], nombre: 'Guaria morada', texto: 'Es la flor nacional: una orquídea morada que llena de color los meses secos, entre febrero y marzo.' },
+  { en: [-83.868, 9.761], d: 'antorcha', tipo: 'simbolo', prov: ['cartago'], nombre: 'Antorcha de la Libertad', texto: 'Cada septiembre recorre Centroamérica de mano en mano y llega a Cartago el 14 para celebrar la independencia.' },
+  { en: [-83.009, 9.608], d: 'perezoso', tipo: 'simbolo', prov: ['limon'], nombre: 'Perezoso', texto: 'Es símbolo nacional desde 2021. Pasa casi todo el día colgado de los árboles y baja al suelo apenas una vez por semana.' },
+  { en: [-83.22, 9.74], d: 'esferas', tipo: 'simbolo', prov: ['limon'], nombre: 'Esferas de piedra', texto: 'Las hicieron los pueblos indígenas del Diquís hace más de mil años. Son símbolo nacional y Patrimonio de la Humanidad.' },
+  { en: [-83.355, 9.135], d: 'colibri', prov: ['puntarenas'], nombre: 'Colibrí', texto: 'En Costa Rica hay unas 50 especies. Aletean tan rápido que parecen flotar, como en los bosques del Pacífico Sur.' },
+  { en: [-83.40, 8.79], d: 'morpho', prov: ['puntarenas'], nombre: 'Mariposa morpho', texto: 'Sus alas brillan azul metálico al volar y por debajo son cafés para esconderse. Abunda en el Pacífico Sur.' },
+  { en: [-84.8, 10.078], d: 'tarcoles', tipo: 'lugar', prov: ['puntarenas'], nombre: 'Cocodrilos del Tárcoles', texto: 'Desde el puente sobre el río Tárcoles se ven cocodrilos enormes tomando el sol. ¡Parada obligada camino a la playa!' },
 ];
 // agua que todo tico reconoce: el lago Arenal y los ríos Tárcoles y Tempisque
 const LAGO_ARENAL = [[-84.99, 10.585], [-84.95, 10.625], [-84.9, 10.6], [-84.86, 10.555], [-84.8, 10.52], [-84.76, 10.475], [-84.79, 10.455], [-84.85, 10.49], [-84.91, 10.53], [-84.97, 10.55]];
 const BARCO = [-85.05, 9.93]; // en el golfo de Nicoya
+// decoraciones (no se tocan): una que otra palmerita y montañita en tierra, estrellitas y una concha en el mar
+const ADORNOS_TIERRA = [
+  { en: [-85.67, 10.38], d: 'palmas' }, { en: [-83.586, 10.365], d: 'palmas' }, { en: [-83.484, 8.939], d: 'palmas' },
+  { en: [-85.25, 10.85], d: 'monte' }, { en: [-83.09, 9.36], d: 'monte' }, { en: [-84.261, 9.52], d: 'monte' },
+  { en: [-84.904, 10.639], d: 'volcan' },
+  { en: [-84.3, 10.65], d: 'bosque' }, { en: [-83.75, 10.2], d: 'pinos' }, { en: [-83.2, 8.9], d: 'arbol' },
+  { en: [-85.35, 10.15], d: 'arbol' }, { en: [-83.978, 10.328], d: 'pinos' }, { en: [-83.315, 9.015], d: 'bosque' }, { en: [-83.0, 8.65], d: 'pinos' },
+  { en: [-85.55, 10.0], d: 'zacate' }, { en: [-83.455, 9.759], d: 'zacate' }, { en: [-84.905, 10.859], d: 'zacate' }, { en: [-85.1, 10.35], d: 'zacate' },
+];
+const ADORNOS_MAR = [{ en: [-85.95, 9.75], d: 'estrella' }, { en: [-82.75, 10.2], d: 'estrella2' }, { en: [-84.3, 9.25], d: 'concha' },
+  { en: [-84.0, 9.05], d: 'ballena' }, { en: [-83.25, 10.75], d: 'tortuga' }, { en: [-85.45, 9.55], d: 'gaviotas' }, { en: [-82.6, 9.95], d: 'peces' },
+];
 // ────────────────────────────────────────────────────────────────────────────
 
 // el acercamiento a Alajuela: escala y corrimiento (de las unidades del país a las de la pantalla)
@@ -137,6 +102,9 @@ const K = Math.min((ANCHO - 2 * MARGEN_ZOOM) / (x1 - x0), (ALTO - 2 * MARGEN_ZOO
 const TX = CENTRO[0] - ((x0 + x1) / 2) * K;
 const TY = CENTRO[1] - ((y0 + y1) / 2) * K;
 const ZOOM_MIN = 1 / K; // alejado del todo: se ve Costa Rica completa
+// los dibujitos nunca crecen (contra el mapa) más que de lejos, que es donde se acomodaron para no tocar ningún borde
+const CEL = matchMedia('(max-width: 600px)');
+const topeDibujos = () => (1 / ZOOM_MIN) ** 0.75 * (CEL.matches ? 0.52 : 0.62);
 const PAIS = [TX, TY, TX + ANCHO * K, TY + ALTO * K]; // todo el país, ya de cerca
 /** Un lugar [longitud, latitud], ya en la pantalla de cerca. */
 const aqui = (ll) => {
@@ -147,37 +115,49 @@ const f = (n) => n.toFixed(1);
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const polar = (r, g) => [r * Math.sin((g * Math.PI) / 180), -r * Math.cos((g * Math.PI) / 180)];
 
-/** Curva suave que pasa por todos los puntos (cerrada si se pide). */
-/** El tramo i→i+1 de una calle (los mismos controles que curva()); al revés si se pide. */
-function tramo(p, i, alReves) {
-  const at = (k) => p[clamp(k, 0, p.length - 1)];
-  const [a, b, c, e] = [at(i - 1), at(i), at(i + 1), at(i + 2)];
-  const c1 = [b[0] + (c[0] - a[0]) / 6, b[1] + (c[1] - a[1]) / 6];
-  const c2 = [c[0] - (e[0] - b[0]) / 6, c[1] - (e[1] - b[1]) / 6];
-  const [x1, x2, fin] = alReves ? [c2, c1, b] : [c1, c2, c];
-  return `C${f(x1[0])} ${f(x1[1])} ${f(x2[0])} ${f(x2[1])} ${f(fin[0])} ${f(fin[1])}`;
-}
-/** El camino del carrito armado con los tramos de las calles por donde pasa (así va justo encima). */
-function porLasCalles(ruta) {
-  const igual = (u, v) => u[0] === v[0] && u[1] === v[1];
-  let d = '';
-  for (let k = 0; k < ruta.length - 1; k++) {
-    const [u, v] = [ruta[k], ruta[k + 1]];
-    let t = null;
-    for (const calle of CALLES) {
-      const i = calle.findIndex((q, j) => j < calle.length - 1 && ((igual(q, u) && igual(calle[j + 1], v)) || (igual(q, v) && igual(calle[j + 1], u))));
-      if (i >= 0) {
-        const pts = calle.map(aqui);
-        t = tramo(pts, i, igual(calle[i], v));
-        break;
-      }
-    }
-    if (!t) throw new Error(`el carrito no tiene calle de ${u} a ${v}`);
-    d += t;
+/** ¿Está en tierra firme? (en las unidades del dibujo) Dentro de alguna provincia y fuera del lago Arenal. */
+const POLIGONOS = Object.values(PROVINCIAS).map((d) => {
+  const p = d.replace(/Z/g, '').split(/[ML]/).filter(Boolean).map((x) => x.trim().split(/\s+/).map(Number));
+  const xs = p.map((v) => v[0]);
+  const ys = p.map((v) => v[1]);
+  return { p, caja: [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)] };
+});
+const LAGO = LAGO_ARENAL.map(proyectar);
+function adentro([x, y], poli) {
+  let si = false;
+  for (let i = 0, j = poli.length - 1; i < poli.length; j = i++) {
+    const [[xi, yi], [xj, yj]] = [poli[i], poli[j]];
+    if (yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) si = !si;
   }
-  const [x, y] = aqui(ruta[0]);
-  return `M${f(x)} ${f(y)}${d}`;
+  return si;
 }
+const seco = (v) => POLIGONOS.some(({ p, caja: [a, b, c, d] }) => v[0] >= a && v[0] <= c && v[1] >= b && v[1] <= d && adentro(v, p)) && !adentro(v, LAGO);
+const enTierra = (ll) => seco(proyectar(ll));
+
+/** El viaje del carrito desde un dibujito hasta el encuentro: una curvita (prueba varias) que no se mete al mar ni al lago. */
+function viajeDe(ll) {
+  const [a, b] = [proyectar(ll), proyectar(ENCUENTRO)];
+  const ctrl = (k) => [(a[0] + b[0]) / 2 - (b[1] - a[1]) * k, (a[1] + b[1]) / 2 + (b[0] - a[0]) * k];
+  const mojado = (c) => {
+    let n = 0;
+    for (let s = 1; s < 24; s++) {
+      const [t, m] = [s / 24, 1 - s / 24];
+      if (!seco([m * m * a[0] + 2 * m * t * c[0] + t * t * b[0], m * m * a[1] + 2 * m * t * c[1] + t * t * b[1]])) n++;
+    }
+    return n;
+  };
+  const k = [0.14, -0.14, 0.07, -0.07, 0.22, -0.22, 0.32, -0.32, 0.45, -0.45].reduce((m, x) => (mojado(ctrl(x)) < mojado(ctrl(m)) ? x : m));
+  const pantalla = ([x, y]) => [x * K + TX, y * K + TY];
+  return { p: pantalla(a), c: pantalla(ctrl(k)), q: pantalla(b) };
+}
+// los viajes: solo desde los dibujitos en tierra firme (el lago, el manatí y la morpho se quedan sin carrito)
+const VIAJES = COSAS.map((c) => (enTierra(c.en) ? viajeDe(c.en) : null));
+/** El caminito de rayitas de una sede hasta el punto de encuentro. */
+const union = (id) => {
+  const [p, q] = [aqui(SEDE[id].en), aqui(ENCUENTRO)];
+  const lado = p[0] < q[0] ? -1 : 1;
+  return `M${f(p[0])} ${f(p[1])}Q${f((p[0] + q[0]) / 2 + lado * (q[1] - p[1]) * 0.3)} ${f((p[1] + q[1]) / 2 + lado * (p[0] - q[0]) * 0.3)} ${f(q[0])} ${f(q[1])}`;
+};
 
 function curva(p, cerrada = false) {
   const n = p.length;
@@ -199,20 +179,12 @@ const cosa = (c, i) => derecho(aqui(c.en), `
   </g>`, 'mp-crece', `data-prov="${c.prov.join(' ')}"`);
 
 
+/** Una decoración en su lugar (crece con el zoom como los dibujitos, pero no se toca). */
+const adorno = (a, i) => derecho(aqui(a.en), `<g class="mp-adorno mp-ad-${a.d}" style="--i:${i}">${ADORNO[a.d]}</g>`, 'mp-crece');
+
 const nube = (x, y, k) => `
   <g transform="translate(${x} ${y}) scale(${k})"><g class="mp-nube">
     <path d="M-26 8 Q-30 -4 -18 -6 Q-14 -18 0 -14 Q10 -22 20 -10 Q32 -10 30 4 Q30 10 22 10 L-20 10 Q-26 10 -26 8Z" fill="#FFFBF2" stroke="#D9CBB0" stroke-width="2"/>
-  </g></g>`;
-
-const sol = (x, y) => `
-  <g transform="translate(${x} ${y})"><g class="mp-sol">
-    <g class="mp-sol-rayos">${Array.from({ length: 12 }, (_, i) => {
-      const [a, b] = [polar(17, i * 30), polar(i % 2 ? 21 : 24, i * 30)];
-      return `<line x1="${f(a[0])}" y1="${f(a[1])}" x2="${f(b[0])}" y2="${f(b[1])}"/>`;
-    }).join('')}</g>
-    <circle r="13" fill="#F6C453" stroke="#E0A33A" stroke-width="1.6"/>
-    <circle cx="-6" cy="3" r="2.4" fill="#F29A7A" opacity=".55"/><circle cx="6" cy="3" r="2.4" fill="#F29A7A" opacity=".55"/>
-    <path d="M-5 -2 Q-3.6 -3.6 -2.2 -2 M2.2 -2 Q3.6 -3.6 5 -2 M-3 3 Q0 6 3 3" fill="none" stroke="#8A5A10" stroke-width="1.3" stroke-linecap="round"/>
   </g></g>`;
 
 const barco = () => derecho(aqui(BARCO), `
@@ -274,8 +246,8 @@ const FILTROS = [
   { id: 'lugares', nombre: 'Icónico', emoji: '📸' },
 ];
 const filtros = () => `
-  <div class="mp-filtros" role="group" aria-label="Filtrar lo que se ve en el mapa (flechas arriba y abajo para cambiar)">
-    ${FILTROS.map((x) => `<button type="button" class="mp-f" data-filtro="${x.id}" aria-pressed="${x.id === 'todo'}"><span class="mp-f-emoji" aria-hidden="true">${x.emoji}</span>${x.nombre}</button>`).join('')}
+  <div class="mp-filtros" role="group" aria-label="Filtrar lo que se ve en el mapa (tocar para abrir; flechas arriba y abajo para cambiar)">
+    ${FILTROS.map((x) => `<button type="button" class="mp-f" data-filtro="${x.id}" aria-pressed="${x.id === 'todo'}"><span class="mp-f-emoji" aria-hidden="true">${x.emoji}</span><span class="mp-f-nombre">${x.nombre}</span></button>`).join('')}
   </div>`;
 
 function brujula() {
@@ -321,8 +293,6 @@ function brujula() {
 export function mapaHTML(sedes, destino) {
   const P = PROVINCIAS;
   const zoom = `--tx:${f(TX)}px; --ty:${f(TY)}px; --k:${K.toFixed(3)}`;
-  const calles = CALLES.map((p) => curva(p.map(aqui)));
-  const menores = CALLES_MENORES.map((p) => curva(p.map(aqui)));
   const orden = Object.keys(SEDE);
   const enOrden = [...sedes].sort((a, b) => orden.indexOf(a.id) - orden.indexOf(b.id));
   return `
@@ -338,55 +308,62 @@ export function mapaHTML(sedes, destino) {
     <div class="mp-marco">
       <svg class="mp" viewBox="0 0 ${ANCHO} ${ALTO}" role="group" aria-label="Mapa de Costa Rica con las sedes de Meraki en Alajuela">
         <defs>
-          <pattern id="mpPuntos" width="10" height="10" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#DCC9A0"/></pattern>
+          <pattern id="mpPuntos" width="14" height="12" patternUnits="userSpaceOnUse"><g fill="#7E9A4A" opacity=".55">${[[3, 4], [10, 10]].map(([x, y]) => `<path transform="translate(${x} ${y}) scale(.22)" d="M-11 0 Q-12 -4 -15 -6.4 Q-9 -6 -6 -1.6 Q-8 -8 -11.4 -13 Q-5 -10.4 -3.2 -3 Q-3.6 -12 -1.4 -18.4 Q1 -11 .4 -3 Q2.4 -11 6 -15.4 Q5.2 -8 3.6 -1.6 Q7.6 -8 12.4 -10 Q9 -5 8.4 -1 Q11.4 -4.4 15 -5 Q12.6 -2.4 11.4 0Z"/>`).join('')}</g></pattern>
           ${sedes.map((s) => relieve(s.id, SEDE[s.id].o)).join('')}
           <filter id="mpSticker" x="-30%" y="-30%" width="160%" height="160%"><feMorphology in="SourceAlpha" operator="dilate" radius="1.8" result="g"/><feFlood flood-color="#FFFFFF"/><feComposite in2="g" operator="in" result="b"/><feDropShadow in="b" dx="0" dy="1.6" stdDeviation="1.2" flood-color="#5A4030" flood-opacity=".32" result="s"/><feMerge><feMergeNode in="s"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-          <clipPath id="mpTierra" clipPathUnits="userSpaceOnUse">${Object.values(P).map((d) => `<path transform="translate(${TX} ${TY}) scale(${K})" d="${d}"/>`).join('')}</clipPath>
         </defs>
         <rect class="mp-agua" x="-3000" y="-3000" width="6000" height="6000"/>
         <g class="mp-giro">
           <g class="mp-mar">${barco()}</g>
+          <g class="mp-adornos mp-adornos-mar">${ADORNOS_MAR.map(adorno).join('')}</g>
           <!-- Costa Rica: se dibuja, se pinta, se marca Alajuela y se acerca; alrededor queda la tierra en café -->
           <g class="mp-zoom" style="${zoom}">
+            <!-- el grosor de la tierra: el país se ve como una plaquita en 3D sobre el mar -->
+            <g class="mp-grosor">${Object.values(P).map((d) => `<path class="mp-grosor-sombra" d="${d}"/><path class="mp-grosor-lado" d="${d}"/>`).join('')}</g>
             <g class="mp-trazo">${Object.values(P).map((d) => `<path d="${d}" pathLength="1"/>`).join('')}</g>
             <g class="mp-relleno">${Object.entries(P).map(([k, d]) => `<path class="mp-prov${k === 'alajuela' ? ' foco' : ''}" data-prov="${k}" d="${d}"/>`).join('')}</g>
             <path class="mp-foco-puntos" d="${P.alajuela}" fill="url(#mpPuntos)"/>
-            <g class="mp-limites">${Object.values(P).map((d) => `<path d="${d}"/>`).join('')}</g>
+            <!-- el papel viejo arrugado encima de la tierra (una imagen hecha una sola vez) -->
+            <image class="mp-papel" href="${img('mapa-papel')}" x="0" y="0" width="${ANCHO}" height="${ALTO}" preserveAspectRatio="none"/>
+            <g class="mp-limites"><path d="${LIMITES}"/></g>
             <path class="mp-foco-borde" d="${P.alajuela}"/>
+            <path class="mp-contorno" d="${CONTORNO}"/>
           </g>
 
           <g class="mp-nombre-prov" transform="translate(${f(aqui(NOMBRE_EN.alajuela)[0])} ${f(aqui(NOMBRE_EN.alajuela)[1])})"><g class="mp-recto mp-crece"><text>Alajuela</text></g></g>
 
-          <!-- ya de cerca: el agua, las calles, el carrito, los dibujitos y los pueblos -->
+          <!-- ya de cerca: el agua, el carrito, los dibujitos y los pueblos -->
           <g class="mp-detalles">
             <g class="mp-dulce">
               <path class="mp-lago" d="${curva(LAGO_ARENAL.map(aqui), true)}"/>
             </g>
-            <g class="mp-calles" clip-path="url(#mpTierra)">
-              ${menores.map((d, i) => `<path class="mp-calle menor" d="${d}" pathLength="1" style="--i:${i + calles.length}"/>`).join('')}
-              ${calles.map((d, i) => `<path class="mp-calle" d="${d}" pathLength="1" style="--i:${i}"/>`).join('')}
-            </g>
-            <g class="mp-viaje">
-              ${RUTAS.map((r) => `<path class="mp-ruta" data-hacia="${r.sede}" d="${porLasCalles(r.p)}"/>`).join('')}
-              <g class="mp-carro" opacity="0">
-                <g class="mp-carro-dibujo">
-                  <g transform="translate(0 -5) scale(.8)">
-                    <rect x="-11" y="-6" width="22" height="10" rx="4" fill="#F2B544" stroke="#8A5A10" stroke-width="1.8"/>
-                    <path d="M-6 -6 L-3 -12 H5 L8 -6Z" fill="#CFE6E4" stroke="#8A5A10" stroke-width="1.8" stroke-linejoin="round"/>
-                    <circle cx="-6" cy="4" r="3.2" fill="#3A3230"/><circle cx="6" cy="4" r="3.2" fill="#3A3230"/>
-                    <circle cx="10.5" cy="-2.5" r="1.3" fill="#FFF3C4"/>
-                  </g>
+            <g class="mp-pueblos">${PUEBLOS.map(([lon, lat, n]) => derecho(aqui([lon, lat]), `<circle r="2.6"/><text y="-5">${esc(n)}</text>`)).join('')}</g>
+          </g>
+          <g class="mp-union">
+            ${sedes.map((x) => `<path class="mp-union-borde" d="${union(x.id)}"/><path class="mp-union-raya" d="${union(x.id)}" style="--c:${SEDE[x.id].c}"/>`).join('')}
+            ${derecho(aqui(ENCUENTRO), `<g class="mp-encuentro"><circle r="7" class="mp-enc-halo"/><path d="M0 -6.2 L1.8 -2 L6.2 -1.9 L2.8 1 L3.9 5.4 L0 3 L-3.9 5.4 L-2.8 1 L-6.2 -1.9 L-1.8 -2Z" fill="#F7C548" stroke="#8A5A10" stroke-width="1.2" stroke-linejoin="round"/></g>`, 'mp-crece')}
+          </g>
+          <g class="mp-adornos">${ADORNOS_TIERRA.map(adorno).join('')}</g>
+          <!-- el viaje del carrito: se ve de cerca y de lejos (el carrito se adapta al zoom) -->
+          <g class="mp-viaje">
+            <path class="mp-ruta-borde"/><path class="mp-ruta"/><path class="mp-estela"/>
+            <g class="mp-carro" opacity="0">
+              <g class="mp-carro-dibujo">
+                <g transform="translate(0 -5) scale(.8)">
+                  <rect x="-11" y="-6" width="22" height="10" rx="4" fill="#F2B544" stroke="#8A5A10" stroke-width="1.8"/>
+                  <path d="M-6 -6 L-3 -12 H5 L8 -6Z" fill="#CFE6E4" stroke="#8A5A10" stroke-width="1.8" stroke-linejoin="round"/>
+                  <circle cx="-6" cy="4" r="3.2" fill="#3A3230"/><circle cx="6" cy="4" r="3.2" fill="#3A3230"/>
+                  <circle cx="10.5" cy="-2.5" r="1.3" fill="#FFF3C4"/>
                 </g>
               </g>
             </g>
-            <g class="mp-pueblos">${PUEBLOS.map(([lon, lat, n]) => derecho(aqui([lon, lat]), `<circle r="2.6"/><text y="-5">${esc(n)}</text>`)).join('')}</g>
           </g>
           <g class="mp-cosas">${COSAS.map(cosa).join('')}</g>
 
           ${sedes.map((s, i) => pin(s, i, destino(s))).join('')}
         </g>
         <!-- el cielo: se queda quieto en el marco -->
-        <g class="mp-cielo">${nube(150, 30, 0.9)}${sol(358, 40)}</g>
+        <g class="mp-cielo">${nube(150, 30, 0.9)}</g>
       </svg>
 
       <!-- la cinta: "Costa Rica" o la provincia que se está viendo -->
@@ -479,22 +456,21 @@ export function montarMapa(root) {
     const w = ANCHO / cam.z;
     const h = ALTO / cam.z;
     svg.setAttribute('viewBox', `${f(cam.x - w / 2)} ${f(cam.y - h / 2)} ${w.toFixed(2)} ${h.toFixed(2)}`);
-    // el sol y la nube se quedan quietos en el marco
+    // la nube se queda quieta en el marco
     cielo.setAttribute('transform', `translate(${f(cam.x - w / 2)} ${f(cam.y - h / 2)}) scale(${(1 / cam.z).toFixed(4)})`);
     giro.setAttribute('transform', `rotate(${cam.a.toFixed(2)} ${f(cam.x)} ${f(cam.y)})`);
     // los logos casi no crecen al acercar (como en los mapas de verdad) y, como los dibujitos, quedan derechitos
     const k = cam.z >= 1 ? (1 / cam.z) ** 0.8 : (1 / cam.z) ** 0.45;
-    const kd = (1 / cam.z) ** (cam.z < 1 ? 0.75 : 0.45); // en las provincias grandes (poco zoom) los dibujitos no se achican tanto
+    const kd = Math.min((1 / cam.z) ** (cam.z < 1 ? 0.75 : 0.45), topeDibujos()); // en las provincias grandes (poco zoom) los dibujitos no se achican tanto
     const giroTxt = `rotate(${(-cam.a).toFixed(2)})`;
     for (const e of escalas) e.setAttribute('transform', `${giroTxt} scale(${k.toFixed(3)})`);
     for (const e of rectos) e.setAttribute('transform', e.classList.contains('mp-crece') ? `${giroTxt} scale(${kd.toFixed(3)})` : giroTxt);
     dial.style.rotate = `${cam.a.toFixed(2)}deg`;
     dial.style.setProperty('--a', `${cam.a.toFixed(2)}deg`); // las letras se quedan derechitas
-    // las capas: con el país entero solo límites y logos; acercando, calles y dibujitos (cada uno desde su zoom)
+    // las capas: con el país entero solo límites y logos; acercando, los dibujitos (cada uno desde su zoom)
     const pais = libre && cam.z < ZOOM_PAIS;
     fig.classList.toggle('pais-entero', pais);
     fig.classList.toggle('cerca', cam.z > ZOOM_PUEBLOS);
-    fig.classList.toggle('con-calles', !pais && (!!foco || cam.z >= ZOOM_CALLES));
     fig.classList.toggle('tocable', libre);
     // si se aleja todo el mapa, se reinicia: sin provincia enfocada y sin filtro
     if (libre && pais && !antesPais && (foco || filtro !== 'todo')) {
@@ -745,24 +721,43 @@ export function montarMapa(root) {
   };
   if (!quieto) luego(boop, 4200);
 
-  // el carrusel de filtros: da vueltas sin fin; el del centro es el activo (tocar el de arriba o el de abajo, la rueda o las flechas)
+  // el carrusel de filtros: chiquitito solo enseña los emojis y gira todo el tiempo (para que se note que hay algo que tocar);
+  // se abre con los nombres al pasarle el mouse (compu) o al tocarlo (cel), y ahí queda marcado el filtro activo
   const carrusel = fig.querySelector('.mp-filtros');
   const chips = [...carrusel.querySelectorAll('.mp-f')];
+  const conMouse = matchMedia('(hover: hover)').matches;
   let actual = FILTROS.findIndex((x) => x.id === 'todo');
+  let vista = actual; // el que va pasando por el centro mientras está chiquitito
+  let abierto = false;
   function colocar() {
     const n = chips.length;
+    const centro = abierto ? actual : vista;
     chips.forEach((ch, i) => {
-      const o = ((i - actual + n + 1) % n) - 1; // -1 arriba, 0 el activo, 1 abajo, 2 escondido
+      const o = ((i - centro + n + 1) % n) - 1; // -1 arriba, 0 el del centro, 1 abajo, 2 escondido
       const antes = ch.dataset.o === undefined ? o : +ch.dataset.o;
       ch.classList.toggle('salta', Math.abs(o - antes) > 1); // el que da la vuelta no cruza por enfrente
       ch.dataset.o = o;
       ch.style.setProperty('--o', o);
-      ch.setAttribute('aria-pressed', String(o === 0));
-      ch.tabIndex = o === 0 ? 0 : -1;
+      ch.setAttribute('aria-pressed', String(i === actual));
+      ch.tabIndex = i === (abierto ? actual : vista) ? 0 : -1;
     });
+  }
+  function abrir() {
+    if (abierto) return;
+    abierto = true;
+    carrusel.classList.add('abierto');
+    colocar();
+  }
+  function cerrar() {
+    if (!abierto) return;
+    abierto = false;
+    carrusel.classList.remove('abierto');
+    vista = actual;
+    colocar();
   }
   function filtrar(id, conFoco = false) {
     actual = FILTROS.findIndex((x) => x.id === id);
+    vista = actual;
     filtro = id;
     fig.dataset.filtro = id;
     cerrarKiki();
@@ -777,23 +772,46 @@ export function montarMapa(root) {
     enfocar(null);
   }
   carrusel.addEventListener('click', (e) => {
+    // en el cel, el primer toque solo lo abre; ya abierto, tocar uno lo escoge (y se vuelve a cerrar)
+    if (!abierto) return abrir();
     const ch = e.target.closest('.mp-f');
-    if (ch) filtrar(ch.dataset.filtro);
+    if (!ch) return;
+    filtrar(ch.dataset.filtro);
+    if (!conMouse) luego(cerrar, 700);
   });
+  if (conMouse) {
+    carrusel.addEventListener('mouseenter', abrir);
+    carrusel.addEventListener('mouseleave', () => { if (!carrusel.contains(document.activeElement)) cerrar(); });
+  }
+  carrusel.addEventListener('focusin', abrir);
+  carrusel.addEventListener('focusout', (e) => { if (!carrusel.contains(e.relatedTarget) && !carrusel.matches(':hover')) cerrar(); });
+  const fuera = (e) => { if (abierto && !carrusel.contains(e.target)) cerrar(); };
+  document.addEventListener('pointerdown', fuera);
   let ruedaHasta = 0;
   carrusel.addEventListener('wheel', (e) => {
     e.preventDefault();
     if (performance.now() < ruedaHasta || !e.deltaY) return;
     ruedaHasta = performance.now() + 280;
+    if (!abierto) return abrir();
     paso(Math.sign(e.deltaY));
   }, { passive: false });
   carrusel.addEventListener('keydown', (e) => {
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
       e.preventDefault();
+      abrir();
       paso(e.key === 'ArrowDown' ? 1 : -1, true);
     }
+    if (e.key === 'Escape') cerrar();
   });
   colocar();
+  // chiquitito, va pasando los emojis uno tras otro, todo el tiempo (solo de muestra: no cambia el filtro)
+  function solito() {
+    if (!abierto && !document.hidden) {
+      vista = (vista + 1) % chips.length;
+      colocar();
+    }
+    luego(solito, GIRO_FILTROS);
+  }
 
     // Kiki cuenta qué es cada dibujito: una ventanita junto a él (se cierra con la X, con Esc o al mover el mapa)
   let abiertoDe = null;
@@ -842,51 +860,79 @@ export function montarMapa(root) {
   };
   fig.addEventListener('keydown', alTecla);
 
-  // el paseo del carrito: rayitas amarillas le marcan el camino, lo recorre siempre derecho y se esfuma en la sede
+  // el paseo del carrito: aparece en un dibujito que se esté viendo, se dibuja la calle gris hasta el encuentro de las sedes
+  // y el carrito la recorre dejando una estela de rayitas amarillas; al llegar, todo se desaparece junto y sale otro
   const carro = svg.querySelector('.mp-carro');
   const dibujoCarro = carro.querySelector('.mp-carro-dibujo');
-  const rutas = [...svg.querySelectorAll('.mp-ruta')];
-  let vuelta = 0;
+  const calle = [...svg.querySelectorAll('.mp-ruta, .mp-ruta-borde')];
+  const estela = svg.querySelector('.mp-estela');
+  const todo = [carro, ...calle, estela];
+  let ultimo = -1;
   let rafCarro = 0;
   function paseo() {
-    const ruta = rutas[vuelta++ % rutas.length];
-    const L = ruta.getTotalLength();
-    for (const el of [carro, dibujoCarro]) el.getAnimations().forEach((a) => a.cancel());
-    ruta.classList.add('activa');
-    const dura = clamp((L / PASEO.velocidad) * 1000, 2500, 10000);
-    let ang = 0;
-    const poner = (t) => {
-      const p = ruta.getPointAtLength(L * t);
-      if (t < 0.995) {
-        const q = ruta.getPointAtLength(Math.min(L, L * t + 1.5));
-        ang = (Math.atan2(q.y - p.y, q.x - p.x) * 180) / Math.PI;
-      }
+    const vistos = VIAJES.map((v, i) => i).filter((i) => VIAJES[i] && svg.querySelector(`[data-cosa="${i}"]`)?.parentElement.classList.contains('ver'));
+    const lista = (vistos.length ? vistos : VIAJES.map((v, i) => i).filter((i) => VIAJES[i])).filter((i) => i !== ultimo);
+    if (!lista.length) return luego(paseo, PASEO.espera);
+    const i = lista[Math.floor(Math.random() * lista.length)];
+    ultimo = i;
+    const { p, c, q } = VIAJES[i];
+    const L = Math.hypot(c[0] - p[0], c[1] - p[1]) + Math.hypot(q[0] - c[0], q[1] - c[1]);
+    for (const el of [dibujoCarro, ...todo]) el.getAnimations().forEach((a) => a.cancel());
+    const dura = clamp((L / PASEO.velocidad) * 1000, 2200, 7000);
+    // la curva desde el inicio hasta t (de Casteljau): así la calle y la estela crecen sin rayitas raras
+    const hasta = (t) => {
+      const a = [p[0] + (c[0] - p[0]) * t, p[1] + (c[1] - p[1]) * t];
+      const b = [c[0] + (q[0] - c[0]) * t, c[1] + (q[1] - c[1]) * t];
+      const e = [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+      return { a, b, e, d: `M${f(p[0])} ${f(p[1])}Q${f(a[0])} ${f(a[1])} ${f(e[0])} ${f(e[1])}` };
+    };
+    const ponerCarro = (t) => {
+      const { a, b, e, d } = hasta(t);
+      estela.setAttribute('d', d);
+      const ang = (Math.atan2(b[1] - a[1], b[0] - a[0]) * 180) / Math.PI;
       // siempre bien parado: mira a la izquierda o a la derecha (según la pantalla) y solo se inclina un poquito en las subidas
       const s = ((((ang + cam.a) % 360) + 540) % 360) - 180;
       const lado = Math.abs(s) <= 90 ? 1 : -1;
       const inclina = clamp(lado === 1 ? s : s > 0 ? 180 - s : -180 - s, -18, 18);
       const k = (1 / cam.z) ** 0.5;
-      carro.setAttribute('transform', `translate(${f(p.x)} ${f(p.y)}) rotate(${(-cam.a).toFixed(1)}) scale(${(lado * k).toFixed(3)} ${k.toFixed(3)}) rotate(${inclina.toFixed(1)})`);
+      carro.setAttribute('transform', `translate(${f(e[0])} ${f(e[1])}) rotate(${(-cam.a).toFixed(1)}) scale(${(lado * k).toFixed(3)} ${k.toFixed(3)}) rotate(${inclina.toFixed(1)})`);
     };
-    poner(0);
-    carro.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 400, fill: 'forwards' });
-    luego(() => {
-      const t0 = performance.now();
-      const andar = (now) => {
-        const u = clamp((now - t0) / dura, 0, 1);
-        poner(u < 0.5 ? 2 * u * u : 1 - (-2 * u + 2) ** 2 / 2);
-        if (u < 1) {
-          rafCarro = requestAnimationFrame(andar);
-          return;
-        }
-        // llegó: se esfuma, la sede le da la bienvenida con una vuelta y se apagan las rayitas
-        dibujoCarro.animate([{ scale: 1, opacity: 1 }, { scale: 1.8, opacity: 0 }], { duration: 450, easing: 'ease-out', fill: 'forwards' });
-        girar(pinDe(ruta.dataset.hacia));
-        ruta.classList.remove('activa');
-        luego(paseo, PASEO.espera + 700);
-      };
-      rafCarro = requestAnimationFrame(andar);
-    }, 700);
+    // 1. aparece el carrito y se dibuja la calle gris
+    estela.setAttribute('d', '');
+    for (const el of calle) el.setAttribute('d', hasta(0.001).d);
+    ponerCarro(0);
+    for (const el of todo) el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 350, fill: 'forwards' });
+    const dibujo = clamp(L * 5, 600, 1200);
+    const t1 = performance.now();
+    const trazar = (now) => {
+      const u = clamp((now - t1) / dibujo, 0, 1);
+      const d = hasta(1 - (1 - u) ** 2).d;
+      for (const el of calle) el.setAttribute('d', d);
+      if (u < 1) {
+        rafCarro = requestAnimationFrame(trazar);
+        return;
+      }
+      // 2. el carrito sale y va pintando su estela
+      luego(() => {
+        const t0 = performance.now();
+        const andar = (ahora) => {
+          const v = clamp((ahora - t0) / dura, 0, 1);
+          ponerCarro(v < 0.5 ? 2 * v * v : 1 - (-2 * v + 2) ** 2 / 2);
+          if (v < 1) {
+            rafCarro = requestAnimationFrame(andar);
+            return;
+          }
+          // 3. llegó: el carrito, la calle y la estela se desaparecen juntos; la estrellita brinca y las sedes saludan
+          for (const el of todo) el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 550, easing: 'ease-out', fill: 'forwards' });
+          dibujoCarro.animate([{ scale: 1 }, { scale: 1.5 }], { duration: 550, easing: 'ease-out', fill: 'forwards' });
+          svg.querySelector('.mp-encuentro').animate([{ scale: 1 }, { scale: 1.7 }, { scale: 1 }], { duration: 600, easing: 'ease-out' });
+          Object.keys(SEDE).forEach((id, n) => luego(() => girar(pinDe(id)), 250 + n * 350));
+          luego(paseo, PASEO.espera + 500);
+        };
+        rafCarro = requestAnimationFrame(andar);
+      }, 250);
+    };
+    rafCarro = requestAnimationFrame(trazar);
   }
 
   // la entrada: la cinta pasa de "Costa Rica" a "Alajuela" cuando se marca la provincia
@@ -897,6 +943,7 @@ export function montarMapa(root) {
     fig.classList.add('libre');
     pintar();
     if (!quieto) luego(paseo, PASEO.primera);
+    if (!quieto) luego(solito, GIRO_FILTROS);
   }, quieto ? 0 : FIN_INTRO);
 
   pintar();
@@ -905,5 +952,6 @@ export function montarMapa(root) {
     cancelAnimationFrame(rafCarro);
     for (const t of timers) clearTimeout(t);
     svg.removeEventListener('wheel', alRodar);
+    document.removeEventListener('pointerdown', fuera);
   };
 }

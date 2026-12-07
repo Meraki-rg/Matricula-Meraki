@@ -2,39 +2,40 @@
    Paleta de mapa antiguo, sin exagerar: la provincia enfocada en crema, el resto de la tierra en café
    claro y un mar verde agua apagado.
    Entrada (con movimiento): se dibuja Costa Rica (0,1 s), se pinta (1 s), se marca Alajuela (1,5 s),
-   se acerca y lo demás se vuelve café (2 s → 3,2 s), y aparecen las calles y caen las sedes (desde 3,1 s).
+   se acerca y lo demás se vuelve café (2 s → 3,2 s), y caen las sedes (desde 3,1 s).
    Después (.libre), las capas dependen del zoom: .pais-entero (solo límites y logos), .cerca (pueblos),
    y cada dibujito se asoma con .ver. */
 .mapa-sedes {
   --mp-mar: #D3E2D9;
   --mp-cafe: #DCC7A1;
   --mp-crema: #F3E7C8;
+  --mp-pasto: #C4C47F; /* la provincia enfocada: verde pasto, pero de mapa viejo (amarillento) */
   --mp-tinta: #6E5038;
   --mp-papel: #FFFBF2;
   margin: 0 auto 26px;
   max-width: 560px;
 }
 
-/* los botones de las sedes, arriba del mapa (del mismo tamaño: San Ramón a la izquierda, Naranjo a la derecha) */
-.mp-botones { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; max-width: 420px; margin: 0 auto 14px; }
+/* los botones de las sedes, arriba del mapa y de su mismo ancho, bien grandotes para que den ganas de tocarlos */
+.mp-botones { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 0 0 16px; }
 .mp-boton {
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 8px 16px 8px 12px;
+  padding: 12px 20px 12px 16px;
   border-radius: 999px;
   border: 2px solid var(--c);
   background: var(--mp-papel);
   color: var(--o);
   font-family: var(--font-display);
-  font-size: 17px;
+  font-size: 20px;
   line-height: 1.05;
   text-decoration: none;
   box-shadow: 0 3px 0 color-mix(in srgb, var(--c) 45%, transparent);
   transition: background .25s, color .25s, translate .25s var(--ease-spring), box-shadow .25s;
 }
 .mp-boton span { flex: 1; min-width: 0; }
-.mp-boton img { width: 20px; height: 36px; object-fit: contain; flex: none; transition: filter .25s, rotate .5s var(--ease-spring); }
+.mp-boton img { width: 24px; height: 44px; object-fit: contain; flex: none; transition: filter .25s, rotate .5s var(--ease-spring); }
 .mp-boton small { display: block; font-family: var(--font-body, inherit); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; opacity: .75; }
 .mp-boton .ic { width: 18px; height: 18px; flex: none; transition: translate .25s var(--ease-spring); }
 .mp-boton:is(:hover, :focus-visible, .pinta) { background: var(--c); color: #fff; translate: 0 -2px; box-shadow: 0 5px 0 var(--o); }
@@ -97,7 +98,9 @@
 .mp-trazo path { fill: none; stroke: var(--mp-tinta); stroke-width: 2.4; stroke-linejoin: round; }
 .libre .mp-trazo { opacity: 0; transition: opacity .6s; }
 .mp-prov { fill: var(--mp-cafe); transition: fill .5s; }
-.mp-prov.foco, .mapa-sedes[data-foco=""] .mp-prov { fill: var(--mp-crema); } /* sin provincia enfocada, todo el país clarito */
+.mp-prov.foco { fill: var(--mp-pasto); }
+.mapa-sedes[data-foco=""] .mp-prov { fill: var(--mp-crema); } /* sin provincia enfocada, todo el país clarito */
+.mp-papel { pointer-events: none; }
 .mapa-sedes[data-foco=""] :is(.mp-foco-puntos, .mp-foco-borde) { opacity: 0; }
 .mp-nombre-prov { pointer-events: none; }
 .mp-nombre-prov text { font-family: var(--font-display); font-size: 24px; letter-spacing: .14em; text-anchor: middle; dominant-baseline: central; fill: var(--mp-tinta); opacity: .2; text-transform: uppercase; }
@@ -105,9 +108,15 @@
 .tocable .mp-prov { cursor: pointer; }
 .tocable .mp-prov:not(.foco):hover { fill: #E6D4B2; }
 .mp-foco-puntos { pointer-events: none; }
+/* el grosor de la tierra: el país se ve como una plaquita sobre el mar */
+.mp-grosor { pointer-events: none; }
+.mp-grosor-lado { fill: #A88A62; transform: translate(0, 1.6px); }
+.mp-grosor-sombra { fill: rgba(70, 50, 30, .16); transform: translate(1.4px, 3.6px); }
 .mp-limites { pointer-events: none; }
-.mp-limites path { fill: none; stroke: var(--mp-tinta); stroke-width: 1.3px; stroke-opacity: .65; stroke-dasharray: 5 3.5; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; transition: stroke-width .4s, stroke-opacity .4s; }
+.mp-limites path { fill: none; stroke: var(--mp-tinta); stroke-width: 1.5px; stroke-opacity: .85; stroke-dasharray: 5 3.5; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; transition: stroke-width .4s, stroke-opacity .4s; }
 .mp-limites { transition: opacity .5s; }
+/* el contorno del país (costa y fronteras) siempre es una línea café entera, de cerca o de lejos; las rayitas son solo entre provincias */
+.mp-contorno { fill: none; stroke: var(--mp-tinta); stroke-width: 2.6px; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; pointer-events: none; }
 .mp-foco-borde { fill: none; stroke: var(--mp-tinta); stroke-width: 2.6px; stroke-dasharray: 7 4.5; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; pointer-events: none; }
 .pais-entero .mp-foco-borde { stroke-width: 1.6px; }
 
@@ -115,31 +124,38 @@
 .mp-detalles { pointer-events: none; transition: opacity .45s; }
 .mp-mar { transition: opacity .45s; }
 .pais-entero :is(.mp-detalles, .mp-mar) { opacity: 0; }
-.pais-entero .mp-viaje { visibility: hidden; }
 .mp-cosas { pointer-events: none; }
 /* de lejos los dibujitos se achican (como íconos) y el nombre sale al pasarles encima; con un filtro siempre se lee */
-.pais-entero .ver > .mp-cosa { scale: .62; }
-.pais-entero .ver > .mp-cosa:is(:hover, :focus-visible) { scale: .8; }
+.pais-entero .ver > .mp-cosa:is(:hover, :focus-visible) { scale: 1.3; }
 .pais-entero[data-filtro="todo"] .mp-rotulo { opacity: 0; transition: opacity .2s; }
 .pais-entero[data-filtro="todo"] .mp-cosa:is(:hover, :focus-visible) .mp-rotulo { opacity: 1; }
 .pais-entero .mp-rotulo { font-size: 8.5px; }
 /* con el filtro de sedes, los nombres de las sedes se ven siempre */
-.mapa-sedes.pais-entero[data-filtro="sedes"] .mp-sede :is(.mp-nombre, .mp-colita) { opacity: 1; }
+.mapa-sedes.pais-entero[data-filtro="sedes"] .mp-sede .mp-nombre { opacity: 1; }
 
 /* agua: solo el lago Arenal */
 .mp-lago { fill: #9CCAC8; stroke: var(--mp-papel); stroke-width: 2; }
 .mp-rotulo { font-size: 6.4px; fill: var(--mp-tinta); letter-spacing: .02em; paint-order: stroke; stroke: var(--mp-papel); stroke-width: 2.4px; stroke-linejoin: round; transition: fill .2s; }
 
-/* calles: orilla clara y el gris cálido encima; el camino del carrito, rayitas amarillas que corren hacia la sede */
-/* finitas como en un mapa de verdad (no engordan al acercar) */
-/* una sola raya (los límites van en rayitas, así nunca se confunden); las carreteras principales más gruesitas */
-.mp-calle { fill: none; stroke: #8F7F6B; stroke-width: 2.4px; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
-.mp-calle.menor { stroke: #A3937E; stroke-width: 1.4px; }
-.mp-calles, .mp-viaje { transition: opacity .5s; }
-.mapa-sedes.libre:not(.con-calles) :is(.mp-calles, .mp-viaje) { opacity: 0; visibility: hidden; transition: opacity .3s, visibility 0s .3s; }
-.mp-ruta { fill: none; stroke: #F7C548; stroke-width: 1.2px; vector-effect: non-scaling-stroke; stroke-linecap: round; stroke-dasharray: 4 4; opacity: 0; transition: opacity .6s; }
-.mp-ruta.activa { opacity: 1; animation: mp-guia .7s linear infinite; }
-@keyframes mp-guia { to { stroke-dashoffset: -8; } }
+/* la unión de las sedes: cada una manda un caminito de rayitas de su color hasta el punto de encuentro, donde llega el carrito */
+/* el viaje del carrito: primero se dibuja la calle (gris, con orillita clara) y el carrito la va pintando con rayitas amarillas */
+.mp-ruta, .mp-ruta-borde, .mp-estela { fill: none; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; opacity: 0; pointer-events: none; }
+.mp-ruta-borde { stroke: #FFFBF2; stroke-width: 7px; }
+.mp-ruta { stroke: #8E9399; stroke-width: 4.2px; }
+.mp-estela { stroke: #F7C548; stroke-width: 1.6px; stroke-linecap: butt; stroke-dasharray: 5 4; }
+.mp-union { pointer-events: none; opacity: 0; transition: opacity .8s; }
+/* entra de último: cuando ya terminó la entrada y las sedes quedaron quietas */
+.mapa-sedes.libre .mp-union { opacity: 1; transition-delay: 1.3s; }
+.motion .mapa-sedes.libre .mp-encuentro, .motion.mapa-sedes.libre .mp-encuentro { animation: mp-enc-llega .8s 1.6s var(--ease-spring) backwards, mp-late 2.4s 2.4s ease-in-out infinite; }
+@keyframes mp-enc-llega { from { scale: 0; rotate: -180deg; } }
+.mp-union-borde, .mp-union-raya { fill: none; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.mp-union-borde { stroke: #FFFBF2; stroke-width: 7px; opacity: .85; }
+.mp-union-raya { stroke: var(--c); stroke-width: 3.6px; stroke-dasharray: 6 5; animation: mp-une 1.1s linear infinite; }
+@keyframes mp-une { to { stroke-dashoffset: -11; } }
+.mp-encuentro { transform-box: fill-box; transform-origin: 50% 50%; animation: mp-late 2.4s ease-in-out infinite; }
+.mp-enc-halo { fill: #FFFBF2; stroke: #F7C548; stroke-width: 1.6; }
+@keyframes mp-late { 0%, 100% { scale: 1; } 50% { scale: 1.15; } }
+@media (prefers-reduced-motion: reduce) { .mp-union-raya, .mp-encuentro { animation: none; } }
 .mp-carro-dibujo { transform-box: fill-box; transform-origin: 50% 50%; }
 
 /* los dibujitos: se asoman con un brinquito cuando su zoom llega (o su provincia está enfocada) */
@@ -151,34 +167,37 @@
 .mp-pueblos { opacity: 0; transition: opacity .4s; }
 .cerca[data-foco="alajuela"] .mp-pueblos { opacity: 1; }
 
-/* los filtros: un carrusel vertical que da vueltas sin fin; el del centro es el activo */
+/* los filtros: un carrusel vertical arriba a la derecha. Chiquitito (solo emojis) gira todo el tiempo para que se note;
+   al pasarle el mouse o tocarlo se abre con los nombres y el del centro (morado) es el filtro activo */
 .mp-filtros {
   position: absolute;
   z-index: 2;
-  left: 10px;
+  right: 10px;
   top: 10px;
-  width: 116px;
+  width: 46px;
   height: 92px;
-  border-radius: 18px;
+  border-radius: 23px;
   background: color-mix(in srgb, var(--mp-papel) 90%, transparent);
   border: 1.5px solid var(--mp-tinta);
   box-shadow: 0 4px 10px rgba(110, 80, 56, .2);
   overflow: hidden;
+  cursor: pointer;
   -webkit-mask-image: linear-gradient(#0000, #000 22%, #000 78%, #0000);
   mask-image: linear-gradient(#0000, #000 22%, #000 78%, #0000);
+  transition: width .4s var(--ease-spring), border-radius .4s;
 }
+.mp-filtros.abierto { width: 128px; border-radius: 18px; }
 .mp-f {
   --o: 0;
   position: absolute;
-  left: 6px;
-  right: 6px;
+  left: 5px;
+  right: 5px;
   top: 50%;
   height: 28px;
   margin-top: -14px;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
   padding: 0 8px;
   border: 0;
   border-radius: 99px;
@@ -190,20 +209,24 @@
   white-space: nowrap;
   cursor: pointer;
   translate: 0 calc(var(--o) * 30px);
-  scale: .82;
-  opacity: .6;
-  transition: translate .5s var(--ease-spring), scale .4s var(--ease-spring), opacity .3s, background .3s, color .3s;
+  scale: .78;
+  opacity: .5;
+  transition: translate .7s var(--ease-spring), scale .5s var(--ease-spring), opacity .4s, background .3s, color .3s;
 }
 .mp-f.salta { transition: none; }
 .mp-f[data-o="2"] { opacity: 0; pointer-events: none; }
-.mp-f[data-o="0"] { scale: 1; opacity: 1; background: #5E348B; color: #FFFBF2; box-shadow: 0 3px 8px rgba(59, 29, 90, .3); }
-.mp-f:not([data-o="0"]):hover { opacity: .9; }
-.mp-f:focus-visible { outline: 2.5px solid var(--foco); outline-offset: 1px; }
+.mp-f[data-o="0"] { scale: 1.15; opacity: 1; }
 .mp-f-emoji { font-size: 15px; line-height: 1; }
+.mp-f-nombre { display: inline-block; max-width: 0; opacity: 0; overflow: hidden; transition: max-width .4s var(--ease-spring), opacity .25s, margin .4s; }
+.abierto .mp-f-nombre { max-width: 80px; opacity: 1; margin-left: 6px; }
+.abierto .mp-f[data-o="0"] { scale: 1; background: #5E348B; color: #FFFBF2; box-shadow: 0 3px 8px rgba(59, 29, 90, .3); }
+.abierto .mp-f:not([data-o="0"]):hover { opacity: .9; }
+.mp-f:focus-visible { outline: 2.5px solid var(--foco); outline-offset: 1px; }
 .mp-f[data-o="0"] .mp-f-emoji { animation: mp-f-baila .6s var(--ease-spring); }
 @keyframes mp-f-baila { 0% { scale: .4; rotate: -25deg; } 60% { scale: 1.25; rotate: 10deg; } 100% { scale: 1; rotate: 0deg; } }
 @media (max-width: 600px) {
-  .mp-filtros { left: 6px; top: 6px; width: 100px; height: 80px; }
+  .mp-filtros { right: 6px; top: 6px; width: 40px; height: 80px; }
+  .mp-filtros.abierto { width: 112px; }
   .mp-f { height: 24px; margin-top: -12px; font-size: 11.5px; translate: 0 calc(var(--o) * 26px); }
   .mp-f-emoji { font-size: 13px; }
 }
@@ -350,7 +373,11 @@
   .mp-brujula { --lado: 74px; left: 6px; bottom: 6px; }
   .mp-zoom-btns { right: 8px; bottom: 8px; }
   .mp-zoom-btns button { width: 30px; height: 30px; }
-  .mp-boton { font-size: 15px; padding: 6px 12px 6px 10px; gap: 8px; }
+  .mp-botones { gap: 8px; }
+  .mp-boton { font-size: 16px; padding: 10px 10px 10px 10px; gap: 6px; }
+  .mp-boton span { white-space: nowrap; }
+  .mp-boton img { width: 20px; height: 38px; }
+  .mp-boton .ic { width: 15px; height: 15px; }
 }
 
 /* las sedes: el logo en 3D con su flechita y el nombre arriba (que se pinta al pasar por encima) */
@@ -368,7 +395,7 @@
 .mp-onda { transform-origin: 50% 50%; opacity: 0; }
 .mp-punto { transform-origin: 50% 50%; }
 /* con el país entero, solo el logo (los nombres quedan en los botones de arriba) */
-.pais-entero .mp-sede :is(.mp-nombre, .mp-colita, .mp-onda) { opacity: 0; }
+.pais-entero .mp-sede :is(.mp-nombre, .mp-onda) { opacity: 0; } /* la colita de rayitas sigue: une el logo con su puntito */
 .mp-colita { transition: opacity .35s; }
 
 /* la vuelta del logo, como las bolitas de Modalidades (gira sobre su eje: se angosta, se voltea y vuelve) */
@@ -390,11 +417,12 @@
 /* 1. se dibuja Costa Rica y se pinta (todo en crema) */
 .motion .mp-trazo path { stroke-dasharray: 1 1; animation: mp-traza 1.3s .1s ease-in-out both; }
 .motion .mp-relleno { animation: mp-aparece .5s 1s ease-out both; }
-.motion .mp-limites { animation: mp-aparece .5s 1.1s ease-out both; }
+.motion :is(.mp-limites, .mp-contorno) { animation: mp-aparece .5s 1.1s ease-out both; }
+.motion :is(.mp-grosor, .mp-papel) { animation: mp-aparece .9s 1.2s ease-out both; }
 
 /* 2. se marca Alajuela (destello dorado) y el borde late */
 .motion .mp-prov.foco { animation: mp-marca 1.5s 1s ease-out both; }
-@keyframes mp-marca { 0%, 33% { fill: var(--mp-crema); } 55% { fill: #E6CF8E; } 100% { fill: var(--mp-crema); } }
+@keyframes mp-marca { 0%, 33% { fill: var(--mp-crema); } 55% { fill: #D9D58E; } 100% { fill: var(--mp-pasto); } }
 .motion .mp-foco-puntos { animation: mp-aparece .6s 2s both; }
 .motion .mp-foco-borde { animation: mp-aparece .3s 1.5s both, mp-latido .9s 1.5s ease-in-out 2; }
 @keyframes mp-latido { 50% { stroke-width: 4.5px; stroke: #B8862F; } }
@@ -408,12 +436,11 @@
 @keyframes mp-entra { from { opacity: 0; scale: .6; } }
 .mapa-sedes.libre .mp-prov { animation: none; }
 
-/* 4. aparecen el agua, las calles (se van pintando) y las sedes; los controles al final */
+/* 4. aparecen el agua y las sedes; los controles al final */
 .motion :is(.mp-detalles, .mp-cosas) { animation: mp-aparece .5s 3.1s both; }
 .motion .mp-filtros { animation: mp-baja .6s 4s var(--ease-spring) both; }
 @keyframes mp-baja { from { opacity: 0; translate: 0 -14px; } }
 .motion .mp-mar { animation: mp-aparece .5s 3.1s both; }
-.motion .mp-calle { stroke-dasharray: 1 1; animation: mp-traza .9s calc(3.2s + var(--i) * .06s) var(--ease-out) both; }
 .motion :is(.mp-zoom-btns, .mp-brujula) { animation: mp-entra .5s 4.2s var(--ease-spring) both; }
 /* la brújula llega dando una vuelta, la aguja busca el norte de vez en cuando, los puntitos giran y brilla una estrellita */
 .motion .mp-b-rosa { animation: mp-rosa-llega 1.1s 4.2s var(--ease-spring) both; }
@@ -448,29 +475,43 @@
 .motion .mp-onda { animation: mp-onda 2s calc(3.9s + var(--i) * .35s) ease-out infinite; }
 @keyframes mp-onda { 0% { opacity: .9; scale: .4; } 100% { opacity: 0; scale: 1.9; } }
 
+/* las decoraciones: no se tocan; las palmeritas se mecen y las estrellitas de mar se acomodan despacito */
+.mp-adornos, .mp-adorno { pointer-events: none; }
+.mp-adorno { transition: scale .4s; }
+.mp-adorno :is(.mp-a-hojas, .mp-a-estrella) { transform-box: fill-box; }
+.motion .mp-a-hojas { transform-origin: 50% 60%; animation: mp-mece 3.6s calc(var(--i) * -.7s) ease-in-out infinite; }
+.motion .mp-a-estrella { transform-origin: 50% 50%; animation: mp-estrella 7s calc(var(--i) * -2s) ease-in-out infinite; }
+.mp-adorno :is(.mp-a-humo, .mp-a-cola-ballena, .mp-a-vuelo, .mp-a-nada) { transform-box: fill-box; }
+.motion .mp-a-humo { transform-origin: 50% 100%; animation: mp-humo 3.2s ease-in-out infinite; }
+@keyframes mp-humo { 0%, 100% { translate: 0 0; opacity: .95; } 50% { translate: 1px -2px; opacity: .7; } }
+.motion .mp-a-cola-ballena { transform-origin: 50% 100%; animation: mp-cola 4s ease-in-out infinite; }
+@keyframes mp-cola { 0%, 100% { rotate: -6deg; translate: 0 1px; } 50% { rotate: 6deg; translate: 0 -1px; } }
+.motion .mp-a-vuelo { transform-origin: 50% 50%; animation: mp-vuelo 2.4s ease-in-out infinite; }
+.motion .mp-a-vuelo2 { animation-delay: -1.1s; }
+@keyframes mp-vuelo { 0%, 100% { translate: 0 0; scale: 1 1; } 50% { translate: 2px -2px; scale: 1 .7; } }
+.motion .mp-a-nada { animation: mp-nada 5s calc(var(--i) * -1.3s) ease-in-out infinite; }
+@keyframes mp-nada { 0%, 100% { translate: -1.5px 1px; } 50% { translate: 1.5px -1px; } }
+.mp-adorno .mp-a-zacate { transform-box: fill-box; transform-origin: 50% 100%; }
+.motion .mp-a-zacate { animation: mp-zacate 3.4s calc(var(--i) * -.9s) ease-in-out infinite; }
+@keyframes mp-zacate { 0%, 100% { transform: skewX(-5deg); } 50% { transform: skewX(5deg); } }
+@keyframes mp-estrella { 0%, 100% { rotate: -8deg; } 50% { rotate: 8deg; } }
+.motion .mp-adornos { animation: mp-aparece .6s 3.3s both; }
+
 /* la vida de los dibujitos (cada uno con su gracia) */
-.mp-cosa :is(.mp-a-mazo, .mp-a-cabeza, .mp-a-cola, .mp-a-rueda, .mp-a-boyero, .mp-a-baila, .mp-a-flor, .mp-a-llama, .mp-a-flota, .mp-a-cuelga, .mp-a-vuela, .mp-a-ala, .mp-a-mariposa) { transform-box: fill-box; }
+.mp-cosa :is(.mp-a-mazo, .mp-a-rueda, .mp-a-baila, .mp-a-flor, .mp-a-llama, .mp-a-cuelga, .mp-a-vuela, .mp-a-ala, .mp-a-mariposa) { transform-box: fill-box; }
 .motion .mp-cosa:is(.mp-guanacaste, .mp-arbol) { animation: mp-mece 3.4s calc(var(--i) * -.5s) ease-in-out infinite; }
 @keyframes mp-mece { 0%, 100% { rotate: -2.5deg; } 50% { rotate: 2.5deg; } }
 .motion .mp-a-mazo { transform-origin: 100% 100%; animation: mp-mazo .5s ease-in-out infinite alternate; }
 .motion .mp-a-mazo2 { animation-delay: -.25s; }
 @keyframes mp-mazo { from { rotate: -14deg; } to { rotate: 10deg; } }
-.motion .mp-a-cabeza { transform-origin: 0% 100%; animation: mp-mira 4s ease-in-out infinite; }
-@keyframes mp-mira { 0%, 70%, 100% { rotate: 0deg; } 78%, 90% { rotate: 14deg; } }
-.motion .mp-a-cola { transform-origin: 100% 100%; animation: mp-colita 1.6s ease-in-out infinite; }
-@keyframes mp-colita { 0%, 80%, 100% { rotate: 0deg; } 88% { rotate: -18deg; } }
 .motion .mp-a-rueda { transform-origin: 50% 50%; animation: mp-rueda 6s linear infinite; }
 @keyframes mp-rueda { to { rotate: 360deg; } }
-.motion .mp-a-boyero { transform-origin: 50% 100%; animation: mp-respira-suave 3s ease-in-out infinite; }
-@keyframes mp-respira-suave { 50% { translate: 0 -.8px; } }
 .motion .mp-a-baila { transform-origin: 50% 100%; animation: mp-baila 1.4s ease-in-out infinite; }
 @keyframes mp-baila { 0%, 100% { rotate: -7deg; translate: 0 0; } 25% { translate: 0 -2px; } 50% { rotate: 7deg; translate: 0 0; } 75% { translate: 0 -2px; } }
 .motion .mp-a-flor { transform-origin: 50% 100%; animation: mp-flor 3.4s ease-in-out infinite; }
 @keyframes mp-flor { 0%, 100% { rotate: -5deg; } 50% { rotate: 5deg; } }
 .motion .mp-a-llama { transform-origin: 50% 100%; animation: mp-llama .55s ease-in-out infinite alternate; }
 @keyframes mp-llama { from { scale: .92 1.06; } to { scale: 1.06 .94; } }
-.motion .mp-a-flota { animation: mp-flota 3s ease-in-out infinite; }
-@keyframes mp-flota { 0%, 100% { translate: 0 0; rotate: -2deg; } 50% { translate: 0 -1.6px; rotate: 2deg; } }
 .motion .mp-a-cuelga { transform-origin: 50% 0%; animation: mp-cuelga 4s ease-in-out infinite; }
 @keyframes mp-cuelga { 0%, 100% { rotate: -6deg; } 50% { rotate: 6deg; } }
 .motion .mp-a-vuela { animation: mp-revolotea 1.8s ease-in-out infinite; }
@@ -480,15 +521,9 @@
 .motion .mp-a-mariposa { transform-origin: 50% 50%; animation: mp-aletea .5s ease-in-out infinite alternate; }
 @keyframes mp-aletea { from { scale: 1 1; } to { scale: .35 1; } }
 
-/* nube, sol, barquito, ríos y olitas */
+/* nube y barquito */
 .motion .mp-nube { animation: mp-nube 9s ease-in-out infinite alternate; }
 @keyframes mp-nube { from { translate: -12px 0; } to { translate: 18px 0; } }
-.mp-sol-rayos line { stroke: #E9B04A; stroke-width: 2.2; stroke-linecap: round; }
-.mp-sol-rayos { transform-box: fill-box; transform-origin: 50% 50%; }
-.motion .mp-sol-rayos { animation: mp-sol 24s linear infinite; }
-@keyframes mp-sol { to { rotate: 360deg; } }
-.mp-sol { transform-box: fill-box; transform-origin: 50% 50%; }
-.motion .mp-sol { animation: mp-late 4s ease-in-out infinite; }
 @keyframes mp-late { 50% { scale: 1.06; } }
 .mp-barco { transform-box: fill-box; transform-origin: 50% 100%; }
 .motion .mp-barco { animation: mp-mecer-barco 3s ease-in-out infinite; }
@@ -500,3 +535,4 @@
 @keyframes mp-sticker { 0%, 100% { translate: 0 0; } 50% { translate: 0 -1.6px; } }
 .motion .ver > .mp-cosa:hover .mp-dib { animation: mp-meneo .6s var(--ease-spring); }
 @keyframes mp-meneo { 0% { rotate: 0deg; } 25% { rotate: -6deg; } 55% { rotate: 5deg; } 80% { rotate: -2deg; } 100% { rotate: 0deg; } }
+

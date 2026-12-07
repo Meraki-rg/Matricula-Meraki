@@ -13,7 +13,7 @@ const L = 'fill="#FFFFFF" opacity=".45"'; // brillito
 const sombra = () => ""; // sin sombra en el suelo: el acabado de sticker (filtro mpSticker del mapa) ya los hace flotar
 const p2 = (cx, cy, r, g) => `${(cx + r * Math.sin((g * Math.PI) / 180)).toFixed(2)} ${(cy - r * Math.cos((g * Math.PI) / 180)).toFixed(2)}`;
 
-/** Una florcita de 4 pétalos (para la carreta y la mascarada). */
+/** Una florcita de 4 pétalos (para la carreta). */
 const florcita = (x, y, c = '#FFFBF2', centro = '#F2C14E', r = 1.1) => `
   <g transform="translate(${x} ${y})"><circle cx="${-r}" r="${r}" fill="${c}"/><circle cx="${r}" r="${r}" fill="${c}"/><circle cy="${-r}" r="${r}" fill="${c}"/><circle cy="${r}" r="${r}" fill="${c}"/><circle r="${(r * 0.8).toFixed(2)}" fill="${centro}"/></g>`;
 
@@ -57,24 +57,6 @@ export const DIBUJO = {
     <g class="mp-a-mazo"><path d="M-9 -30 L-4 -20" ${linea('#7A5232', 1.1)}/><circle cx="-9.6" cy="-31" r="2.2" fill="#E2483A" ${tr(.8)}/><circle cx="-10.3" cy="-31.7" r=".7" ${L}/></g>
     <g class="mp-a-mazo mp-a-mazo2"><path d="M9 -29 L5 -19.6" ${linea('#7A5232', 1.1)}/><circle cx="9.6" cy="-30" r="2.2" fill="#E2483A" ${tr(.8)}/><circle cx="8.9" cy="-30.7" r=".7" ${L}/></g>`,
 
-  venado: `${sombra(15)}
-    <path d="M-8.4 -9.4 C-9 -5 -8.6 -2 -9 .4 M-4.6 -8.6 L-4.2 .4 M6 -9 L5.6 .4 M9.2 -9.8 C9.6 -5 9.8 -2 10.2 .4" ${linea('#9A6A40', 2)}/>
-    <g fill="#4A3A2E"><circle cx="-9" cy=".6" r=".95"/><circle cx="-4.2" cy=".6" r=".95"/><circle cx="5.6" cy=".6" r=".95"/><circle cx="10.2" cy=".6" r=".95"/></g>
-    <path d="M-12.5 -13.6 C-13 -19 -6 -21.4 2 -20.6 C8 -20 11.6 -17 11 -12.6 C10.4 -8.6 4 -7.6 -2 -7.8 C-8 -8 -12.2 -9.4 -12.5 -13.6Z" fill="#C08552" ${tr(.9)}/>
-    <path d="M-9.6 -9.8 C-4 -8.2 4 -8.2 9 -10.2" ${linea('#F6EBDA', 2.4)}/>
-    <path d="M-8 -18.8 C-3 -20.2 3 -20.2 6.6 -19.4" ${linea('#FFFFFF', 1.4)} opacity=".45"/>
-    <path d="M6.4 -18.4 C8.4 -22 9.6 -25.6 10.6 -28 L15 -26.6 C13.8 -22.6 12 -18.4 10 -15Z" fill="#C08552" ${tr(.9)}/>
-    <g class="mp-a-cabeza">
-      <path d="M9.2 -27.6 C10.2 -31.8 16 -32.6 18.8 -29.4 C20.8 -27.4 20.4 -25.2 17.8 -25 C15 -24.8 11.6 -24.6 9.2 -27.6Z" fill="#C98E5A" ${tr(.9)}/>
-      <ellipse cx="18" cy="-26.3" rx="2" ry="1.3" fill="#F6EBDA"/>
-      <circle cx="19.7" cy="-27.4" r="1" fill="${T}"/>
-      <circle cx="14.4" cy="-28.8" r="1.05" fill="${T}"/><circle cx="14.75" cy="-29.15" r=".35" fill="#FFFFFF"/>
-      <path d="M11.4 -30.2 C9 -32 8.2 -34 9.6 -34.6 C11.4 -34.2 12.4 -32.4 12.6 -30.8Z" fill="#C98E5A" ${tr(.8)}/>
-      <path d="M10.4 -32.6 C10 -33.2 10 -33.8 10.4 -33.9" ${linea('#E8B9A0', 1)}/>
-      <path d="M12.8 -31.2 C12.4 -34.6 13.4 -37 15.6 -38.6 M13 -34.4 L10.6 -36.2 M14.4 -37.2 L16.8 -37.6 M14.8 -31.2 C16 -33.8 17.8 -35 19.6 -35.4 M17.4 -34.6 L17.6 -37" ${linea('#8A6440', 1.2)}/>
-    </g>
-    <g class="mp-a-cola"><path d="M-12 -17 C-15.4 -19.6 -17.4 -23.6 -15.6 -25.2 C-13.2 -26 -11 -21.6 -10.6 -18Z" fill="#FFFBF2" ${tr(.8)}/><path d="M-14.6 -24.8 C-15.8 -24.4 -16 -23 -15.4 -22.2" ${linea('#C08552', 1.4)}/></g>`,
-
   // ── Alajuela ──
   carreta: `${sombra(22)}
     <path d="M9 -9 L26 -5.6" ${linea('#7A5232', 2)}/>
@@ -108,32 +90,6 @@ export const DIBUJO = {
       <circle cx="-14.8" cy="-21.6" r="1.1"/><circle cx="14.8" cy="-21.6" r="1.1"/>
     </g>`,
 
-  boyero: `${sombra(23)}
-    <path d="M-18.4 -9 L-18.8 .4 M-14.4 -8.6 L-14.2 .4 M-4 -8.6 L-4.4 .4 M.4 -9 L.8 .4" ${linea('#9A9086', 2.2)}/>
-    <g fill="#4A3A2E"><circle cx="-18.8" cy=".6" r="1"/><circle cx="-14.2" cy=".6" r="1"/><circle cx="-4.4" cy=".6" r="1"/><circle cx=".8" cy=".6" r="1"/></g>
-    <path d="M-20.6 -12.4 C-21 -18.6 -12 -20.6 -3 -20 C2.6 -19.6 3.8 -15 2.4 -11.4 C1 -7.8 -19.6 -7.4 -20.6 -12.4Z" fill="#EFE7DA" ${tr(.9)}/>
-    <path d="M-12 -17.4 C-9 -19.4 -5.6 -18.6 -4.6 -15.8 C-6.8 -14.2 -10 -14.4 -12 -17.4Z" fill="#CDBFAA"/>
-    <path d="M-16 -9.6 C-10 -8.4 -3 -8.4 1.6 -10.2" ${linea('#3A2A1E', 2)} opacity=".08"/>
-    <path d="M-20.4 -15.6 C-24 -17.6 -27 -16.6 -27.4 -13.4 C-27.8 -10.4 -25.2 -8.8 -22.6 -9.6 C-21 -10.2 -20 -12 -20.4 -15.6Z" fill="#EFE7DA" ${tr(.9)}/>
-    <ellipse cx="-26.6" cy="-10.6" rx="1.6" ry="1.2" fill="#E8B0A4"/>
-    <circle cx="-24.4" cy="-13.8" r=".85" fill="${T}"/><circle cx="-24.15" cy="-14.05" r=".3" fill="#FFFFFF"/>
-    <path d="M-24 -16.6 C-26.6 -18 -27.4 -20.4 -25.8 -21.8 M-21.2 -16.8 C-20.4 -19.4 -18.2 -20.4 -16.4 -19.6" ${linea('#F4EAD2', 1.8)}/>
-    <path d="M-24 -16.6 C-26.6 -18 -27.4 -20.4 -25.8 -21.8 M-21.2 -16.8 C-20.4 -19.4 -18.2 -20.4 -16.4 -19.6" ${linea(T, .5)}/>
-    <rect x="-24" y="-18.8" width="5.4" height="2.4" rx="1" fill="#8E5A35" ${tr(.7)}/>
-    <g class="mp-a-boyero">
-      <path d="M9.8 -7 L9.4 .2 M13.4 -7 L13.8 .2" ${linea('#4A4A5A', 2.4)}/>
-      <path d="M8.4 .6 H10.6 M12.8 .6 H15" ${linea('#3A2A1E', 1.6)}/>
-      <path d="M8.2 -17 C7.8 -12 8.2 -8.6 8.8 -6.6 H14.4 C15 -8.6 15.2 -12 14.8 -17 C13.2 -18.4 9.8 -18.4 8.2 -17Z" fill="#FFFDF6" ${tr(.9)}/>
-      <path d="M12.2 -17.6 C13.6 -16 14.4 -12 14.4 -6.8 H14.8 C15.2 -9 15.2 -12 14.8 -17Z" ${S}/>
-      <path d="M9.4 -17.6 L11.5 -14.4 L13.6 -17.6Z" fill="#D24A3C" ${tr(.6)}/>
-      <circle cx="11.5" cy="-20.6" r="3" fill="#D9A070" ${tr(.8)}/>
-      <circle cx="12.6" cy="-20.8" r=".5" fill="${T}"/>
-      <path d="M6.4 -22 H16.6 M8.6 -22.2 C8.8 -25.4 14.2 -25.4 14.4 -22.2" fill="#EAD9A6" ${tr(.9)}/>
-      <path d="M8.8 -23 H14.2" ${linea('#B98A4A', 1)}/>
-      <path d="M14.6 -14 L16.6 -11" ${linea('#FFFDF6', 2)}/>
-      <path d="M5 -28 L21 -3" ${linea('#8E6A48', 1.2)}/>
-    </g>`,
-
   chirripo: `${sombra(25)}
     <path d="M-25 1 L-14 -13 L-8 -8 L1 -20 L9 -11 L14 -15 L25 1Z" fill="#8FA070" ${tr(.9)}/>
     <path d="M-14 -13 L-10.4 -3.6 L-8 -8Z M1 -20 L4 -6 L9 -11Z M14 -15 L16 -5 L25 1Z" ${S}/>
@@ -146,45 +102,37 @@ export const DIBUJO = {
     <path d="M7 -30 C8 -32 11 -32 12 -30.4 C13.6 -30.6 14.6 -29 13.6 -28 H7.4 C6 -28 5.8 -29.8 7 -30Z" fill="#FFFBF2" ${tr(.6)} opacity=".95"/>`,
 
   // ── Heredia ──
+  // la mascarada del Diablo, la más famosa de los turnos: cabezota roja de papel maché con cachos, bigote y sonrisota,
+  // sobre un cuerpito chiquito con su traje de cintas de colores
   mascarada: `${sombra(13)}
     <g class="mp-a-baila">
-      <path d="M-4 -1 V.6 M4 -1 V.6" ${linea('#3A2A1E', 2)}/>
-      <path d="M-10.4 -1 C-9.4 -7 -7.4 -12 -5.8 -15 H5.8 C7.4 -12 9.4 -7 10.4 -1 C4 .4 -4 .4 -10.4 -1Z" fill="#3F7FBF" ${tr(.9)}/>
-      <path d="M-10 -3.4 C-4 -1.8 4 -1.8 10 -3.4" ${linea('#F2C14E', 1.4)}/>
-      <g fill="#F29AB4"><circle cx="-6" cy="-6.6" r=".9"/><circle cx="0" cy="-6" r=".9"/><circle cx="6" cy="-6.6" r=".9"/><circle cx="-3" cy="-10.4" r=".8"/><circle cx="3" cy="-10.4" r=".8"/></g>
-      <path d="M4 -15 C6.6 -12 8.6 -7 9.6 -2.4 L10.4 -1 C9.4 -7 7.4 -12 5.8 -15Z" ${S}/>
-      <path d="M-6 -13.6 C-10 -14 -12.6 -16.6 -13.6 -19.6 M6 -13.6 C10 -14 12.6 -16.6 13.6 -19.6" ${linea('#3F7FBF', 2.6)}/>
-      <circle cx="-13.8" cy="-20.2" r="1.5" fill="#F7D5B5" ${tr(.7)}/><circle cx="13.8" cy="-20.2" r="1.5" fill="#F7D5B5" ${tr(.7)}/>
-      <path d="M-6.6 -14.6 Q0 -11.4 6.6 -14.6 Q0 -16.6 -6.6 -14.6Z" fill="#FFFDF6" ${tr(.7)}/>
-      <circle cy="-27" r="12.4" fill="#F7D5B5" ${tr(1)}/>
-      <path d="M3 -38.6 C9 -37 12.8 -32 12.2 -25 C10.6 -30 7 -33.4 3 -34Z" ${S}/>
-      <path d="M-12.2 -28 C-13 -37.6 -5 -41.4 0 -39.8 C6 -41.6 13.4 -37 12.2 -28 C10 -32.8 6 -34.8 0 -34.2 C-6 -34.8 -10 -32.8 -12.2 -28Z" fill="#4A3226" ${tr(.9)}/>
-      ${florcita(-7, -36.6, '#E2483A', '#F2C14E', 1.4)}${florcita(-1.4, -39.2, '#F29AB4', '#F2C14E', 1.4)}${florcita(5, -38.2, '#F2C14E', '#E2483A', 1.4)}
-      <ellipse cx="-4.6" cy="-27.6" rx="2.7" ry="3.2" fill="#FFFFFF" ${tr(.7)}/><ellipse cx="4.6" cy="-27.6" rx="2.7" ry="3.2" fill="#FFFFFF" ${tr(.7)}/>
-      <circle cx="-4.2" cy="-27" r="1.5" fill="${T}"/><circle cx="5" cy="-27" r="1.5" fill="${T}"/>
-      <circle cx="-3.7" cy="-27.6" r=".5" fill="#FFFFFF"/><circle cx="5.5" cy="-27.6" r=".5" fill="#FFFFFF"/>
-      <path d="M-7.4 -32 Q-4.6 -33.6 -2 -32 M2 -32 Q4.6 -33.6 7.4 -32" ${linea(T, 1)}/>
-      <ellipse cy="-23.2" rx="1.6" ry="1.4" fill="#E99A84" ${tr(.6)}/>
-      <path d="M-5.4 -19.6 Q0 -14.6 5.4 -19.6 Q0 -17.8 -5.4 -19.6Z" fill="#B23A3A" ${tr(.7)}/>
-      <path d="M-2 -17.6 Q0 -16.4 2 -17.6" fill="#F29A9A"/>
-      <circle cx="-8.4" cy="-21.6" r="2.2" fill="#F29A7A" opacity=".5"/><circle cx="8.4" cy="-21.6" r="2.2" fill="#F29A7A" opacity=".5"/>
-      <path d="M-9 -32.6 C-8 -35 -6 -36 -4 -36.2" ${linea('#FFFFFF', 1)} opacity=".3"/>
+      <path d="M-3.6 -1.4 V.4 M3.6 -1.4 V.4" ${linea('#3A2A1E', 2.2)}/>
+      <path d="M-5.4 .8 H-2.2 M2.2 .8 H5.4" ${linea('#2A1E16', 1.8)}/>
+      <path d="M-8.6 -1.2 C-8 -6 -6.8 -10 -5.6 -13.2 H5.6 C6.8 -10 8 -6 8.6 -1.2 C3 .2 -3 .2 -8.6 -1.2Z" fill="#F2C14E" ${tr(.9)}/>
+      <path d="M-4 -13 L-6.4 -1 M0 -13 V-.4 M4 -13 L6.4 -1" ${linea('#D24A3C', 1.5)}/>
+      <path d="M-2 -13 L-3.4 -.7 M2 -13 L3.4 -.7" ${linea('#3F9A5A', 1.1)}/>
+      <path d="M-8.8 -1.4 L-7.4 -3.4 L-5.8 -1 L-4.2 -3.2 L-2.6 -.8 L-1 -3 L.6 -.8 L2.2 -3 L3.8 -.8 L5.4 -3.2 L7 -1 L8.6 -3.2 L9 -1.2 C3 .4 -3 .4 -8.8 -1.4Z" fill="#3F7FBF" ${tr(.7)}/>
+      <path d="M4.4 -13.2 C6 -10 7.4 -6 8 -1.6 L8.6 -1.2 C8 -6 6.8 -10 5.6 -13.2Z" ${S}/>
+      <path d="M-5.4 -12 C-8.6 -11.4 -11 -9.6 -12.2 -7.4 M5.4 -12 C8.6 -11.4 11 -9.6 12.2 -7.4" ${linea('#F2C14E', 2.8)}/>
+      <path d="M-5.4 -12 C-8.6 -11.4 -11 -9.6 -12.2 -7.4 M5.4 -12 C8.6 -11.4 11 -9.6 12.2 -7.4" ${linea('#D24A3C', .9)}/>
+      <circle cx="-12.6" cy="-6.8" r="1.5" fill="#2A1E16"/><circle cx="12.6" cy="-6.8" r="1.5" fill="#2A1E16"/>
+      <path d="M-10.6 -36.6 C-13.6 -40 -14.6 -44.6 -12.6 -48.2 C-12 -44.8 -9.6 -42.4 -6.6 -41.2Z" fill="#FFF3DC" ${tr(.9)}/>
+      <path d="M10.6 -36.6 C13.6 -40 14.6 -44.6 12.6 -48.2 C12 -44.8 9.6 -42.4 6.6 -41.2Z" fill="#FFF3DC" ${tr(.9)}/>
+      <path d="M-13 -27.4 C-17 -28.6 -18.4 -32.4 -17.4 -35 C-15.4 -33.4 -13.6 -32.8 -12 -32.6Z M13 -27.4 C17 -28.6 18.4 -32.4 17.4 -35 C15.4 -33.4 13.6 -32.8 12 -32.6Z" fill="#D8392E" ${tr(.8)}/>
+      <path d="M-13.4 -27 C-14.4 -35 -9.6 -41.6 0 -41.6 C9.6 -41.6 14.4 -35 13.4 -27 C12.8 -20.4 8 -14 0 -14 C-8 -14 -12.8 -20.4 -13.4 -27Z" fill="#E2483A" ${tr(1)}/>
+      <path d="M5 -40.6 C11 -38.6 14.4 -33 13.4 -27 C12.8 -20.4 8 -14 0 -14 C6 -16 10 -21 10.6 -27 C11 -32.6 8.8 -37.6 5 -40.6Z" ${S}/>
+      <path d="M-9.6 -36.4 C-8 -38.8 -5.4 -40 -2.6 -40.2" ${linea('#FFFFFF', 1.2)} opacity=".4"/>
+      <path d="M-9.6 -33.4 L-2 -31 M9.6 -33.4 L2 -31" ${linea('#2A1E16', 2)}/>
+      <ellipse cx="-4.8" cy="-28.4" rx="3" ry="3.3" fill="#FFFFFF" ${tr(.7)}/><ellipse cx="4.8" cy="-28.4" rx="3" ry="3.3" fill="#FFFFFF" ${tr(.7)}/>
+      <circle cx="-4.2" cy="-28" r="1.6" fill="${T}"/><circle cx="5.4" cy="-28" r="1.6" fill="${T}"/>
+      <circle cx="-3.7" cy="-28.6" r=".55" fill="#FFFFFF"/><circle cx="5.9" cy="-28.6" r=".55" fill="#FFFFFF"/>
+      <path d="M0 -26.4 C-1.8 -26.4 -2.4 -23.6 0 -23 C2.4 -23.6 1.8 -26.4 0 -26.4Z" fill="#B8302A" ${tr(.6)}/>
+      <path d="M-8.6 -18.6 Q0 -12.4 8.6 -18.6 Q0 -16.4 -8.6 -18.6Z" fill="#7A1E1A" ${tr(.8)}/>
+      <path d="M-6.8 -17.9 L-5.8 -16.2 L-4.6 -17.4 L-3.4 -15.6 L-2.2 -17 L-1 -15.3 L0 -16.8 L1 -15.3 L2.2 -17 L3.4 -15.6 L4.6 -17.4 L5.8 -16.2 L6.8 -17.9Z" fill="#FFFDF6"/>
+      <path d="M0 -22 C-3 -23.4 -6.6 -22.6 -10.6 -19.4 C-7.4 -20.2 -4 -19.6 0 -20.4 C4 -19.6 7.4 -20.2 10.6 -19.4 C6.6 -22.6 3 -23.4 0 -22Z" fill="#2A1E16"/>
+      <path d="M-1.4 -14.6 L0 -11 L1.4 -14.6Z" fill="#2A1E16"/>
+      <circle cx="-9.6" cy="-22.8" r="2" fill="#F7A08A" opacity=".55"/><circle cx="9.6" cy="-22.8" r="2" fill="#F7A08A" opacity=".55"/>
     </g>`,
-
-  adobe: `${sombra(22)}
-    <path d="M-16 -16 H16 V1 H-16Z" fill="#FBF6EA" ${tr(.9)}/>
-    <path d="M-16 -5.4 H16 V1 H-16Z" fill="#4F86B8" ${tr(.9)}/>
-    <path d="M12 -16 H16 V1 H12Z" ${S}/>
-    <path d="M-21 -15 L-13.4 -27 H13.4 L21 -15Z" fill="#C8603A" ${tr(1)}/>
-    <path d="M-19.6 -17.4 q1.4 1.4 2.8 0 t2.8 0 t2.8 0 t2.8 0 t2.8 0 t2.8 0 t2.8 0 t2.8 0 t2.8 0 t2.8 0 t2.8 0 t2.8 0 t2.8 0 t2.8 0 M-17 -21.4 q1.4 1.4 2.8 0 t2.8 0 t2.8 0 t2.8 0 t2.8 0 t2.8 0 t2.8 0 t2.8 0 t2.8 0 t2.8 0 t2.8 0 t2.8 0 M-14.6 -25 q1.4 1.4 2.8 0 t2.8 0 t2.8 0 t2.8 0 t2.8 0 t2.8 0 t2.8 0 t2.8 0 t2.8 0 t2.8 0" ${linea('#A94B2C', .7)}/>
-    <path d="M-13.4 -27 H13.4" ${linea('#FFFFFF', .9)} opacity=".4"/>
-    <path d="M-17.4 -15 V1 M17.4 -15 V1" ${linea('#7A5232', 1.4)}/>
-    <rect x="-3.2" y="-12.4" width="6.4" height="13.4" rx=".6" fill="#3E7E7A" ${tr(.8)}/>
-    <path d="M0 -12.4 V1" ${linea(T, .5)}/>
-    <circle cx="1.6" cy="-5" r=".55" fill="#F2C14E"/>
-    ${[-12.6, 6.6].map((x) => `<rect x="${x}" y="-12.6" width="6" height="5.4" fill="#E8D4AE" ${tr(.7)}/><path d="M${x + 3} -12.6 V-7.2" ${linea(T, .5)}/><path d="M${x - 0.6} -7.2 H${x + 6.6}" ${linea('#7A5232', 1)}/>`).join('')}
-    <path d="M-22 1 Q-21 -3.4 -19 -3.4 Q-17 -3.4 -16.6 1Z" fill="#B0603A" ${tr(.6)}/>
-    ${florcita(-20.4, -5, '#E2483A', '#F2C14E', 1)}${florcita(-18, -4, '#F29AB4', '#F2C14E', .9)}`,
 
   // ── Cartago ──
   guaria: `${sombra(11)}
@@ -221,23 +169,6 @@ export const DIBUJO = {
     </g>`,
 
   // ── Limón ──
-  manati: `
-    <ellipse cx="0" cy="1.4" rx="23" ry="3.6" fill="#A9C9BE" opacity=".6"/>
-    <path d="M-20 1.4 q3 -2 6 0 t6 0 M8 1.6 q3 -2 6 0 t6 0" ${linea('#FFFFFF', .8)} opacity=".7"/>
-    <g class="mp-a-flota">
-      <path d="M-14.4 -5 C-20.4 -12.6 -26 -5.4 -22.2 -1 C-20 1.4 -16 .6 -14 -2.6Z" fill="#8C979D" ${tr(.9)}/>
-      <path d="M-15.4 -4 C-15.4 -12.6 2.4 -15.2 10.6 -10.4 C15.2 -7.8 15.6 -2 11.4 -.4 C3.2 2 -11.4 1.4 -15.4 -4Z" fill="#A2ACB1" ${tr(1)}/>
-      <path d="M-11 -2.2 C-4 -.2 4 -.4 10 -2" ${linea('#C8D0D3', 2.4)}/>
-      <path d="M-9 -10.6 C-4 -12.6 2 -12.6 6 -11.6" ${linea('#FFFFFF', 1.2)} opacity=".4"/>
-      <path d="M-6 -9 q1 1 0 2 M-2 -9.6 q1 1 0 2" ${linea('#8C979D', .7)}/>
-      <ellipse cx="12.4" cy="-6.6" rx="4.6" ry="3.8" fill="#B5BEC2" ${tr(.8)}/>
-      <path d="M8.8 -8.8 Q9.8 -9.8 10.8 -8.8" ${linea(T, .9)}/>
-      <g fill="${T}"><circle cx="14.2" cy="-6.4" r=".4"/><circle cx="15.2" cy="-7.6" r=".4"/><circle cx="13.8" cy="-5" r=".4"/><circle cx="15.4" cy="-5.6" r=".4"/></g>
-      <circle cx="9.6" cy="-6.4" r="1.2" fill="#F29A9A" opacity=".45"/>
-      <path d="M1.6 -5.4 C2.8 -2 1.4 1 -1.2 1.6 C-1.6 -.6 -.6 -3.6 1.6 -5.4Z" fill="#8C979D" ${tr(.8)}/>
-      <circle cx="18" cy="-12" r="1.1" ${linea('#FFFFFF', .7)}/><circle cx="20" cy="-15.6" r=".7" ${linea('#FFFFFF', .6)}/>
-    </g>`,
-
   perezoso: `
     <path d="M-19 -29 Q0 -33.4 19 -28" ${linea('#86603F', 2.6)}/>
     <path d="M-12 -30.6 C-14.4 -35.4 -10 -37.6 -8 -35.2 C-8.6 -33 -10 -31.6 -12 -30.6Z M13 -29.2 C15.6 -34 20 -33.4 20.6 -31 C18.6 -29.6 16 -29 13 -29.2Z M4 -31.6 C4.6 -35 7.6 -36 9 -34.4 C8 -33 6.4 -32 4 -31.6Z" fill="#7E9F4A" ${tr(.7)}/>
@@ -307,21 +238,161 @@ export const DIBUJO = {
       <path d="M12 -1.2 l.8 .6 l.8 -.6 l.8 .6 l.8 -.6" ${linea('#FFFBF2', .6)}/>
     </g>`,
 
-  puente: `
-    <ellipse cy="1" rx="24" ry="3.4" fill="#9CCAC8" opacity=".7"/>
-    <path d="M-24 -6 H24" ${linea(T, 2.8)}/><path d="M-24 -6 H24" ${linea('#FBF6EA', 1.4)}/>
-    <path d="M-4 -6 L-1.6 -30 H1.6 L4 -6" fill="#FBF6EA" ${tr(.9)}/>
-    <path d="M0 -28 L-22 -6.6 M0 -24 L-16 -6.6 M0 -20 L-10 -6.6 M0 -16 L-5 -6.6 M0 -28 L22 -6.6 M0 -24 L16 -6.6 M0 -20 L10 -6.6 M0 -16 L5 -6.6" ${linea('#8A7A6A', .55)}/>
-    <path d="M-1.2 -28.4 L-.2 -8" ${linea('#FFFFFF', .7)} opacity=".7"/>
-    <path d="M-16 -6 V1 M16 -6 V1" ${linea(T, 1.4)}/>`,
-
-  windsurf: `
-    <ellipse cy="1" rx="13" ry="2.6" fill="#FFFFFF" opacity=".55"/>
-    <g class="mp-a-flota">
-      <path d="M-11 -.4 C-6 -2 6 -2 11 -.8 C6 .8 -6 .8 -11 -.4Z" fill="#FFFBF2" ${tr(.8)}/>
-      <path d="M-1 -1.2 L1.6 -24" ${linea(T, 1)}/>
-      <path d="M1.6 -24 C8 -18 10.4 -10 9.4 -2.6 L-.6 -2.8Z" fill="#F2C14E" ${tr(.8)}/>
-      <path d="M2.4 -18 C6 -14.6 7.6 -10 7.8 -5" ${linea('#E2483A', 2)}/>
-      <path d="M1.8 -11 C4 -9 5 -6 5.2 -3" ${linea('#3F7FBF', 1.6)}/>
-    </g>`,
 };
+
+// ── Decoraciones: una que otra cosita para que el mapa se vea de cuento (no se tocan, solo adornan) ──
+
+/** Una palmera: tronco curvito con sus anillos, hojas que caen y cocos. (x, y) es el pie; se inclina hacia un lado. */
+function palma(x, y, alto, inclina, k = 1) {
+  const [tx, ty] = [x + inclina, y - alto];
+  let g = `<path d="M${x} ${y} Q${x + inclina * 0.15} ${y - alto * 0.55} ${tx} ${ty}" ${linea(T, 3.6 * k)}/>`;
+  g += `<path d="M${x} ${y} Q${x + inclina * 0.15} ${y - alto * 0.55} ${tx} ${ty}" ${linea('#B08458', 2.2 * k)}/>`;
+  for (let i = 1; i < 5; i++) {
+    const t = i / 5;
+    const [px, py] = [x + (inclina * 0.3 * t + inclina * 0.7 * t * t) * 1, y - alto * t];
+    g += `<path d="M${(px - 1.1 * k).toFixed(2)} ${(py + 0.3).toFixed(2)} L${(px + 1.1 * k).toFixed(2)} ${(py - 0.3).toFixed(2)}" ${linea('#7A5636', 0.6)}/>`;
+  }
+  const hojas = [[-112, 10], [-68, 11], [-24, 8.5], [24, 8.5], [68, 11], [112, 10]];
+  g += `<g class="mp-a-hojas">`;
+  for (const [ang, largo] of hojas) {
+    const l = largo * k;
+    const punta = p2(tx, ty + l * 0.18 * Math.abs(Math.sin((ang * Math.PI) / 180)), l, ang);
+    const c1 = p2(tx, ty, l * 0.62, ang - 16);
+    const c2 = p2(tx, ty, l * 0.62, ang + 16);
+    g += `<path d="M${tx} ${ty} Q${c1} ${punta} Q${c2} ${tx} ${ty}Z" fill="${Math.abs(ang) > 60 ? '#5E8A3E' : '#76A04A'}" ${tr(0.7)}/>`;
+    g += `<path d="M${tx} ${ty} L${punta}" ${linea('#3F6A2A', 0.5)} opacity=".6"/>`;
+  }
+  g += `<circle cx="${tx - 1.2 * k}" cy="${ty + 1.4 * k}" r="${1.3 * k}" fill="#7A5636" ${tr(0.5)}/><circle cx="${tx + 1.1 * k}" cy="${ty + 1.6 * k}" r="${1.2 * k}" fill="#8E6440" ${tr(0.5)}/>`;
+  return g + '</g>';
+}
+
+/** Una estrella de mar de cinco puntas gorditas, con puntitos. */
+function estrella(color, borde) {
+  let d = '';
+  for (let i = 0; i < 10; i++) d += (i ? 'L' : 'M') + p2(0, 0, i % 2 ? 2.8 : 7.2, i * 36);
+  let g = `<path d="${d}Z" fill="${color}" stroke="${borde}" stroke-width="1.6" stroke-linejoin="round"/>`;
+  g += `<path d="${d}Z" fill="none" stroke="${T}" stroke-width=".7" stroke-linejoin="round" opacity=".55"/>`;
+  for (let i = 0; i < 5; i++) {
+    const [a, b] = p2(0, 0, 3.6, i * 72).split(' ');
+    g += `<circle cx="${a}" cy="${b}" r=".55" fill="#FFF3E0"/>`;
+  }
+  return g + `<circle r=".8" fill="#FFF3E0"/>`;
+}
+
+export const ADORNO = {
+  // dos palmeritas sobre su montoncito de arena
+  palmas: `
+    <path d="M-13 1 Q-2 -4 13 1Z" fill="#F1D9A4" ${tr(0.8)}/>
+    ${palma(-3, 0, 19, -5)}${palma(5, 0.4, 14, 4.5, 0.85)}`,
+  // montañitas planas: una grande y una chiquita, con su cara en sombra y la cumbre clarita
+  monte: `
+    <path d="M-21 0 L-11 -11 L-7 -7 L1 -19 L21 0Z" fill="#8FB062" ${tr(0.9)}/>
+    <path d="M1 -19 L5 -9 L3 -4 L8 0 L21 0Z M-11 -11 L-9.4 -5 L-7 -7Z" fill="#6E9446"/>
+    <path d="M-21 0 L-11 -11 L-7 -7 L1 -19 L21 0Z" fill="none" ${tr(0.9)}/>
+    <path d="M-2.6 -14 L1 -19 L3.2 -13.6 L1.4 -15.2 L-.4 -13.2Z" fill="#E7F0C8" ${tr(0.6)}/>
+    <path d="M-13 -8.6 L-11 -11 L-9.8 -8.4" ${linea('#E7F0C8', 1)}/>
+    <path d="M-17 -1.4 Q-14 -3 -11 -1.6 M6 -1.6 Q9 -3.2 12 -1.4" ${linea('#5E8A3E', 1)} opacity=".7"/>`,
+  // en el mar
+  estrella: `<g class="mp-a-estrella">${estrella('#F29A6A', '#FFF3E0')}</g>`,
+  estrella2: `<g class="mp-a-estrella">${estrella('#F6C453', '#FFF3E0')}</g>`,
+  concha: `
+    <path d="M0 2 L-7.6 -5.4 Q-7 -10.6 0 -11.6 Q7 -10.6 7.6 -5.4Z" fill="#F7D3BC" stroke="#FFF3E0" stroke-width="1.6" stroke-linejoin="round"/>
+    <path d="M0 2 L-7.6 -5.4 Q-7 -10.6 0 -11.6 Q7 -10.6 7.6 -5.4Z" fill="none" ${tr(0.7)} opacity=".6"/>
+    <path d="M0 2 L-4.6 -9.6 M0 2 L-1.6 -11.2 M0 2 L1.6 -11.2 M0 2 L4.6 -9.6" ${linea('#E29A82', 0.8)}/>
+    <path d="M-2.2 2.4 H2.2 L1.4 3.8 H-1.4Z" fill="#F2B49A" ${tr(0.6)}/>`,
+};
+
+/** Copa de nube: primero los círculos con borde de tinta, encima los mismos sin borde (así solo queda el contorno de afuera). */
+const copa = (bolas, c, claro) =>
+  bolas.map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}" stroke="${T}" stroke-width="1.6"/>`).join('') +
+  bolas.map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`).join('') +
+  bolas.map(([x, y, r]) => `<circle cx="${(x - r * 0.18).toFixed(2)}" cy="${(y - r * 0.2).toFixed(2)}" r="${(r * 0.72).toFixed(2)}" fill="${claro}"/>`).join('');
+
+const TRONCO = '#6B4530';
+const ARBOL = {
+  // copa de nube con el tronco que se abre en ramitas
+  nube: (x = 0, k = 1) => `<g transform="translate(${x} 0) scale(${k})">
+    <path d="M-2 0 L-1.4 -9 L-4.4 -13 L-3 -13.8 L-.6 -10.8 L-.2 -14.4 H1.2 L1.1 -10.6 L3.8 -13.2 L4.9 -12.2 L1.9 -8.8 L2.2 0Z" fill="${TRONCO}" ${tr(0.8)}/>
+    ${copa([[-6, -17, 5.6], [0, -21, 6.6], [6.2, -17, 5.8], [-2.6, -14.4, 4.4], [3.6, -14, 4.4]], '#86B246', '#A2CB5C')}
+  </g>`,
+  // pino de juguete: tres pisos en zigzag, con su pino clarito por dentro
+  pino: (x = 0, k = 1) => `<g transform="translate(${x} 0) scale(${k})">
+    <rect x="-1.5" y="-5" width="3" height="5" fill="${TRONCO}" ${tr(0.8)}/>
+    <path d="M0 -30 L-6 -21 H-3.6 L-9 -12.6 H-6.4 L-12 -4.4 H12 L6.4 -12.6 H9 L3.6 -21 H6Z" fill="#86B246" ${tr(1)}/>
+    <path d="M0 -26.4 L-4 -20 H-2 L-6.2 -13.4 H-4.2 L-8.4 -6.8 H8.4 L4.2 -13.4 H6.2 L2 -20 H4Z" fill="#A2CB5C"/>
+  </g>`,
+  // árbol de ramitas: el tronco se asoma entre la copa
+  ramas: (x = 0, k = 1) => `<g transform="translate(${x} 0) scale(${k})">
+    ${copa([[-5, -18, 5.6], [1, -21.6, 6.2], [6, -16.4, 5.2], [-.6, -14.4, 5.6]], '#86B246', '#A2CB5C')}
+    <path d="M-1.7 0 L-1 -13 H1 L1.7 0Z" fill="${TRONCO}" ${tr(0.8)}/>
+    <path d="M0 -11 L-6 -18.4 M-.2 -13.6 L-1.8 -22 M.2 -12.6 L5.6 -19.4 M.4 -9.6 L5.2 -13.4 M-3.4 -15.4 L-5.8 -14.6" ${linea(TRONCO, 1.3)}/>
+  </g>`,
+};
+
+/** Una matita de zacate como sticker: hojas puntiagudas, la de adelante más clarita, con sus puntitos. */
+const zacate = (k = 1) => {
+  const hojas = 'M-11 0 Q-12 -4 -15 -6.4 Q-9 -6 -6 -1.6 Q-8 -8 -11.4 -13 Q-5 -10.4 -3.2 -3 Q-3.6 -12 -1.4 -18.4 Q1 -11 .4 -3 Q2.4 -11 6 -15.4 Q5.2 -8 3.6 -1.6 Q7.6 -8 12.4 -10 Q9 -5 8.4 -1 Q11.4 -4.4 15 -5 Q12.6 -2.4 11.4 0Z';
+  return `<g transform="scale(${k})">
+    <path d="${hojas}" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="3.2" stroke-linejoin="round"/>
+    <path d="${hojas}" fill="#3F7A3A" ${tr(0.8)}/>
+    <path d="M-1.4 -18.4 Q-2.4 -10 -1.6 -4 M-11.4 -13 Q-7.6 -9 -6.4 -5.2 M6 -15.4 Q4.4 -9.4 3.6 -5 M12.4 -10 Q9.6 -7.4 8.6 -4" ${linea('#5FA052', 1.2)}/>
+    <circle cx="-5" cy="-1.6" r=".7" fill="#2C5A2A"/><circle cx="2.6" cy="-1" r=".55" fill="#2C5A2A"/><circle cx="-1" cy="-2.6" r=".45" fill="#2C5A2A"/>
+  </g>`;
+};
+
+Object.assign(ADORNO, {
+  // el Arenal: cono gris alto con chorritos de lava y su nubota de humo (como la referencia)
+  volcan: `
+    <g class="mp-a-humo">
+      ${[[-9, -33, 6], [-2, -37, 7.4], [7, -35, 6.6], [13, -30.4, 4.8], [-13.4, -29, 4.2], [-4, -29.4, 5.4], [5, -29, 5.2]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#8A9A9E" stroke="${T}" stroke-width="1.5"/>`).join('')}
+      ${[[-9, -33, 6], [-2, -37, 7.4], [7, -35, 6.6], [13, -30.4, 4.8], [-13.4, -29, 4.2], [-4, -29.4, 5.4], [5, -29, 5.2]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#8A9A9E"/>`).join('')}
+      <path d="M-12 -35.4 Q-9 -38.6 -5.4 -37 M-1.6 -40.6 Q3 -42.4 6.4 -39.4 M9.4 -33.4 Q12.4 -33 14 -31" ${linea('#A9B8BB', 1.6)}/>
+    </g>
+    <path d="M-17 0 Q-14.6 -5 -10.4 -7.4 Q-8 -14 -4.6 -16.6 Q-3 -21 -1.6 -24.6 H2 Q3.4 -19 5.4 -15.4 Q9.6 -9 12 -6 Q15.4 -3 17 0Z" fill="#747C7E" ${tr(1)}/>
+    <path d="M2 -24.6 Q3.4 -19 5.4 -15.4 Q9.6 -9 12 -6 Q15.4 -3 17 0 H6 Q7 -6 4.6 -11 Q2.4 -16 2 -24.6Z" ${S}/>
+    <path d="M-6.6 -4 Q-5.4 -9.4 -3 -12.4 M-12.4 -2 Q-10.6 -4.6 -8.6 -5.4 M3.4 -6 Q3.8 -9.4 2.6 -12" ${linea('#A3ABAD', 1.1)}/>
+    <path d="M-1.4 -24 Q-2.2 -19 -4.4 -15.6 Q-6.6 -12.4 -7.4 -8.6 L-6.4 -8.8 Q-5 -12.6 -3.2 -15 Q-.8 -18.6 -.2 -24Z" fill="#E8683A" ${tr(0.5)}/>
+    <path d="M.4 -24 Q.8 -20 0 -17 Q-.4 -14.6 .2 -12.6 L1 -12.8 Q.8 -15 1.4 -17.4 Q1.8 -20.6 1.4 -24Z" fill="#E8683A" ${tr(0.5)}/>
+    <path d="M1.6 -23.4 Q3 -20.8 3.6 -18.4 L4.4 -18.8 Q3.8 -21.2 2.4 -23.6Z" fill="#F29A4A" ${tr(0.4)}/>`,
+  // arbolitos de cuento: un pino con un árbol de nube, dos pinos, uno de ramitas con su nube chiquita
+  bosque: `${ARBOL.pino(-6, 0.8)}${ARBOL.nube(6, 0.75)}`,
+  pinos: `${ARBOL.pino(-5, 0.7)}${ARBOL.pino(5, 0.85)}`,
+  arbol: `${ARBOL.ramas(-5, 0.8)}${ARBOL.nube(7, 0.6)}`,
+  // matitas de zacate (como sticker)
+  zacate: `<g class="mp-a-zacate">${zacate(0.55)}</g>`,
+  // en el mar: la colita de una ballena saludando (como en Bahía Ballena)
+  ballena: `
+    <path d="M-13 1.4 Q-6.5 -1 0 1.4 Q6.5 3.8 13 1.4" ${linea('#FFFFFF', 1.3)} opacity=".85"/>
+    <g class="mp-a-cola-ballena">
+      <path d="M-1.8 1 Q-1.6 -4.6 -.9 -8 Q-6 -8.8 -10.8 -13.6 Q-5.2 -14 0 -10.6 Q5.2 -14 10.8 -13.6 Q6 -8.8 .9 -8 Q1.6 -4.6 1.8 1Z" fill="#5F819C" ${tr(0.9)}/>
+      <path d="M.9 -8 Q1.6 -4.6 1.8 1 L.6 1 Q.6 -4 .2 -8.6Z M0 -10.6 Q5.2 -14 10.8 -13.6 Q6 -10.6 .9 -9.2Z" ${S}/>
+      <path d="M-8.6 -12.6 Q-4.6 -12.4 -1.6 -10.4" ${linea('#FFFFFF', 0.9)} opacity=".45"/>
+    </g>
+    <circle cx="-12.6" cy="-13" r="1" fill="#FFFFFF"/><circle cx="12.8" cy="-14.6" r=".8" fill="#FFFFFF"/><circle cx="-14.4" cy="-9.6" r=".7" fill="#FFFFFF"/>`,
+  // una tortuga nadando (vista desde arriba)
+  tortuga: `
+    <g class="mp-a-nada" transform="rotate(28)">
+      <ellipse cx="-6" cy="-3.6" rx="4.2" ry="1.7" transform="rotate(-35 -6 -3.6)" fill="#8FB062" ${tr(0.7)}/>
+      <ellipse cx="6" cy="-3.6" rx="4.2" ry="1.7" transform="rotate(35 6 -3.6)" fill="#8FB062" ${tr(0.7)}/>
+      <ellipse cx="-4.2" cy="5.2" rx="2.6" ry="1.3" transform="rotate(30 -4.2 5.2)" fill="#8FB062" ${tr(0.7)}/>
+      <ellipse cx="4.2" cy="5.2" rx="2.6" ry="1.3" transform="rotate(-30 4.2 5.2)" fill="#8FB062" ${tr(0.7)}/>
+      <circle cy="-8.6" r="2.4" fill="#8FB062" ${tr(0.7)}/>
+      <circle cx="-.9" cy="-9.4" r=".45" fill="${T}"/><circle cx=".9" cy="-9.4" r=".45" fill="${T}"/>
+      <ellipse rx="5.6" ry="6.8" fill="#A0804E" ${tr(0.9)}/>
+      <ellipse rx="3" ry="4" fill="#BC9A62" ${tr(0.6)}/>
+      <path d="M0 -4 V-6.6 M0 4 V6.6 M-3 -1.6 L-5.2 -3 M3 -1.6 L5.2 -3 M-3 1.6 L-5.2 3 M3 1.6 L5.2 3" ${linea(T, 0.6)}/>
+      <ellipse cx="-1.4" cy="-1.8" rx="1" ry="1.4" fill="#FFFFFF" opacity=".3"/>
+    </g>`,
+  // dos gaviotas volando
+  gaviotas: `
+    <g class="mp-a-vuelo"><path d="M-7 0 Q-3.6 -3.6 0 0 Q3.6 -3.6 7 0" ${linea(T, 1.3)}/></g>
+    <g class="mp-a-vuelo mp-a-vuelo2"><path d="M4 -9 Q6.4 -11.4 8.8 -9 Q11.2 -11.4 13.6 -9" ${linea(T, 1.1)}/></g>`,
+  // pececitos de colores
+  peces: `
+    <g class="mp-a-nada">
+      <path d="M-9 -2 Q-4.6 -6.2 -.4 -2 Q-4.6 2.2 -9 -2Z M-.4 -2 L3 -4.6 V.6Z" fill="#F29A6A" ${tr(0.7)}/>
+      <circle cx="-6.6" cy="-2.6" r=".5" fill="${T}"/>
+      <path d="M2 5 Q5.6 1.8 9 5 Q5.6 8.2 2 5Z M9 5 L11.8 3 V7Z" fill="#6FA8C9" ${tr(0.7)}/>
+      <circle cx="4" cy="4.6" r=".45" fill="${T}"/>
+    </g>`,
+});

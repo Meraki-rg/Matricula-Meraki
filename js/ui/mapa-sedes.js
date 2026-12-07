@@ -319,7 +319,7 @@ export function mapaHTML(sedes, destino) {
           <pattern id="mpPuntos" width="10" height="10" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#DCC9A0"/></pattern>
           ${sedes.map((s) => relieve(s.id, SEDE[s.id].o)).join('')}
           <filter id="mpSticker" x="-30%" y="-30%" width="160%" height="160%"><feMorphology in="SourceAlpha" operator="dilate" radius="1.8" result="g"/><feFlood flood-color="#FFFFFF"/><feComposite in2="g" operator="in" result="b"/><feDropShadow in="b" dx="0" dy="1.6" stdDeviation="1.2" flood-color="#5A4030" flood-opacity=".32" result="s"/><feMerge><feMergeNode in="s"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-          <clipPath id="mpTierra" clipPathUnits="userSpaceOnUse"><g transform="translate(${TX} ${TY}) scale(${K})">${Object.values(P).map((d) => `<path d="${d}"/>`).join('')}</g></clipPath>
+          <clipPath id="mpTierra" clipPathUnits="userSpaceOnUse">${Object.values(P).map((d) => `<path transform="translate(${TX} ${TY}) scale(${K})" d="${d}"/>`).join('')}</clipPath>
         </defs>
         <rect class="mp-agua" x="-3000" y="-3000" width="6000" height="6000"/>
         <g class="mp-giro">

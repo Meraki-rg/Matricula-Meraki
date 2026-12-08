@@ -166,3 +166,178 @@
 }
 .bq-quitar .ic { width: 16px; height: 16px; }
 @media (max-width: 380px) { .bq-chips { grid-template-columns: 1fr; } }
+
+/* ── Horarios: la semana como calendario, con las clases adentro de cada día ── */
+.horario-semana { display: grid; gap: 16px; }
+.semana-cal {
+  position: relative;
+  border-radius: 24px;
+  background: var(--card);
+  box-shadow: var(--sombra-alta);
+}
+.semana-cal .cal-top { border-radius: 24px 24px 0 0; }
+.sc-dias { display: grid; grid-template-columns: 1fr; }
+
+/* una casilla por día: en el cel, el día a la izquierda y sus clases a la derecha */
+.sc-dia {
+  display: grid;
+  grid-template-columns: 58px 1fr;
+  gap: 12px;
+  padding: 14px 14px 14px 12px;
+}
+.sc-dia + .sc-dia { border-top: 1.5px solid var(--line); }
+.sc-cab {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 2px;
+  padding-top: 4px;
+  text-align: center;
+}
+.sc-cab small { font-size: 12px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--morado); }
+.sc-cab b {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  font-family: var(--font-display);
+  font-size: 26px;
+  line-height: 1;
+  color: var(--ink);
+}
+.sc-dia.es-hoy .sc-cab b { background: var(--lima-claro); box-shadow: inset 0 0 0 2.5px var(--lima-texto); }
+.sc-cab em { padding: 1px 8px; border-radius: 99px; background: var(--lima-claro); font-style: normal; font-size: 11px; font-weight: 700; }
+.sc-clases { display: grid; gap: 12px; align-content: start; min-width: 0; }
+
+/* días sin clases: chiquitos y rayaditos, para que no estorben */
+.sc-dia.vacio-dia { padding-block: 8px; }
+.vacio-dia .sc-cab { grid-auto-flow: column; align-items: center; gap: 6px; }
+.vacio-dia .sc-cab small, .vacio-dia .sc-cab b { color: #ADA8A9; }
+.vacio-dia .sc-cab b { width: auto; height: auto; font-size: 18px; }
+.sc-nada {
+  margin: 0;
+  align-self: center;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: repeating-linear-gradient(135deg, transparent 0 7px, rgba(42, 38, 39, .045) 7px 9px);
+  color: #9E999A;
+  font-size: 14px;
+}
+
+/* la fichita de cada clase */
+.ficha {
+  position: relative;
+  display: grid;
+  gap: 10px;
+  padding: 16px 16px 16px 20px;
+  border-radius: 18px;
+  background: var(--blanco);
+  box-shadow: 0 1px 0 rgba(42, 38, 39, .04), 0 8px 20px -12px rgba(42, 38, 39, .28), inset 0 0 0 1.5px color-mix(in srgb, var(--c) 22%, transparent);
+  overflow: hidden;
+}
+/* la franja de color de su edad, como un evento en el calendario */
+.ficha::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 6px; background: var(--c); }
+.fc-hora {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  justify-self: start;
+  margin: 0;
+  padding: 5px 12px 5px 9px;
+  border-radius: 99px;
+  background: color-mix(in srgb, var(--c) 14%, white);
+  color: color-mix(in srgb, var(--c) 55%, #2A2627);
+  font-weight: 800;
+  font-size: 15px;
+}
+.fc-hora .ic { width: 17px; height: 17px; }
+.ficha h3 { margin: 2px 0 0; font-family: var(--font-display); font-size: 21px; line-height: 1.1; }
+.fc-edad {
+  justify-self: start;
+  margin-top: -4px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--mute);
+}
+.fc-o { margin: 0; font-size: 13.5px; color: var(--mute); line-height: 1.35; }
+.fc-plata {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: var(--gris-claro, #F4F2F3);
+}
+.fc-plata > small { color: var(--mute); font-size: 13px; }
+.fc-precio { margin: 0; }
+.fc-precio b, .fc-precios b { font-family: var(--font-display); font-size: 20px; }
+.fc-precios { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 0; padding: 0; list-style: none; }
+.fc-precios li { display: flex; align-items: baseline; gap: 6px; }
+.fc-precios span { font-size: 13px; font-weight: 700; color: var(--mute); }
+.fc-cupos { display: grid; gap: 6px; }
+.fc-cupos small { font-size: 14px; color: var(--mute); }
+.fc-cupos b { color: var(--ink); }
+.fc-nota { display: flex; align-items: center; gap: 6px; margin: 0; font-size: 14px; color: var(--morado); }
+.fc-nota .ic { flex: none; width: 18px; height: 18px; }
+.fc-btn { justify-content: center; width: 100%; }
+.ficha.lleno { opacity: .8; }
+.motion .ficha { animation: aparecer .5s var(--ease-out) both; animation-delay: calc(var(--i, 0) * 60ms); }
+
+/* tablet: 3 días por fila */
+@media (min-width: 640px) {
+  .sc-dias { grid-template-columns: repeat(3, 1fr); }
+  .sc-dia, .sc-dia.vacio-dia { grid-template-columns: 1fr; align-content: start; padding: 14px 12px 16px; }
+  .sc-dia + .sc-dia { border-top: 0; }
+  .sc-dia { border-left: 1.5px solid var(--line); border-bottom: 1.5px solid var(--line); }
+  .sc-dia:nth-child(3n + 1) { border-left: 0; }
+  .sc-dias > .sc-dia:nth-last-child(-n + 3) { border-bottom: 0; }
+  .sc-cab, .vacio-dia .sc-cab { grid-auto-flow: column; justify-content: start; align-items: center; gap: 8px; padding: 0 4px; }
+  .vacio-dia .sc-cab b { font-size: 26px; }
+  .sc-cab b { width: 44px; height: 44px; }
+  .sc-nada { min-height: 80px; display: grid; place-items: center; }
+}
+/* compu ancha: la semana entera en una fila, como un calendario de pared */
+@media (min-width: 1100px) {
+  .sc-dias { grid-template-columns: repeat(6, 1fr); }
+  .sc-dia { border-bottom: 0; }
+  .sc-dia:nth-child(3n + 1) { border-left: 1.5px solid var(--line); }
+  .sc-dia:first-child { border-left: 0; }
+  .sc-cab, .vacio-dia .sc-cab { grid-auto-flow: row; justify-items: center; justify-content: stretch; }
+  .sc-nada { min-height: 160px; }
+  .ficha { padding: 14px 12px 14px 16px; }
+  .ficha h3 { font-size: 19px; }
+  .fc-hora { font-size: 13.5px; padding: 4px 10px 4px 8px; }
+  .fc-precios { flex-direction: column; }
+}
+/* un solo día escogido: la casilla a todo lo ancho */
+.semana-cal.un-dia .sc-dias { grid-template-columns: 1fr; }
+.semana-cal.un-dia .sc-dia { border: 0; }
+.semana-cal.un-dia .sc-clases { grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); }
+
+/* ajustes: precios como dos cajitas (etiqueta arriba, monto abajo) y días vacíos parejos */
+.fc-precios { gap: 6px 18px; }
+.fc-precios li { flex-direction: column; align-items: flex-start; gap: 0; }
+.fc-plata > small { flex-basis: 100%; }
+.fc-hora { white-space: nowrap; }
+.vacio-dia .sc-cab { grid-auto-flow: row; }
+.sc-dia.vacio-dia.es-hoy .sc-cab b { width: 38px; height: 38px; font-size: 18px; color: var(--ink); }
+.sc-dia.vacio-dia .sc-cab small { color: #ADA8A9; }
+@media (min-width: 640px) {
+  .sc-dia.vacio-dia.es-hoy .sc-cab b { width: 44px; height: 44px; font-size: 26px; }
+}
+/* compu ancha: el calendario sale un poco más ancho que el texto, para que cada día respire */
+@media (min-width: 1100px) {
+  body[data-vista=horarios] .pagina { max-width: 1320px; }
+  .sc-dia { padding: 14px 10px 18px; }
+  .ficha { gap: 8px; }
+  .fc-o, .fc-nota { display: none; }
+  .fc-plata { padding: 8px 10px; }
+  .fc-precio b, .fc-precios b { font-size: 17px; }
+  .fc-cupos small { font-size: 13px; }
+  .fc-btn { padding-inline: 10px; font-size: 14px; white-space: nowrap; }
+}
+@media (min-width: 640px) and (max-width: 1099px) {
+  .vacio-dia .sc-cab { grid-auto-flow: column; }
+}

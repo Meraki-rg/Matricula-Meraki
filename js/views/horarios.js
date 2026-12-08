@@ -2,11 +2,11 @@ import { CONTENIDO } from '../data/contenido.js';
 import { DIAS } from '../data/grupos.js';
 import { MODALIDADES } from '../data/modalidades.js';
 import { MATRICULA } from '../config/constants.js';
-import { abierto, edadTexto, filtrarGrupos, getModalidad, getSede, horaTexto, libres, ocupados, rangoTexto } from '../services/grupos.js';
+import { abierto, edadTexto, filtrarGrupos, getModalidad, getSede, libres, ocupados } from '../services/grupos.js';
 import { crc, esc, whatsapp } from '../utils/format.js';
 import { reducirMovimiento } from '../ui/movimiento.js';
 import { diaElegido, edadElegida, guardarDia, guardarEdad, guardarModalidad, modalidadElegida } from '../services/eleccion.js';
-import { HOY, rangoDe, rangos, semana, textoRango } from '../ui/edades.js';
+import { colorEdad, HOY, MESES, rangoDe, rangos, semana, textoRango } from '../ui/edades.js';
 import { encabezado, guia } from './components.js';
 import { icono } from './icons.js';
 
@@ -16,73 +16,78 @@ const H = CONTENIDO.horarios;
 const filtro = { modalidad: 'recreativa', edad: null, dia: null, solo: false };
 
 
-/** Precio: fijo, o selector "1 día / 2 días" que cambia el monto con animación. */
-function precio(g) {
-  if (!g.precios) return `<p class="grupo-precio"><b>${crc(g.precio)}</b> <small>al mes</small></p>`;
-  return `
-    <div class="grupo-precio">
-      <b data-monto>${crc(g.precios[0][1])}</b> <small>al mes</small>
-      <span class="seg seg-mini" role="group" aria-label="Días por semana" data-pos="0">
-        ${g.precios.map(([etq, monto], k) =>
-          `<button type="button" data-precio="${monto}" data-k="${k}" aria-pressed="${k === 0}">${esc(etq)}</button>`).join('')}
-        <i class="seg-pastilla" aria-hidden="true"></i>
-      </span>
-    </div>`;
-}
+/*
+ * Los horarios como el calendario de esta semana: una casilla grande por día (de lunes a sábado, a todo
+ * lo ancho) y adentro las fichitas de las clases de ese día. Si dos clases caen el mismo día, quedan una
+ * debajo de la otra en la casilla, como en un calendario. En el cel las casillas van una debajo de otra.
+ */
 
-function tarjeta(g, s, n) {
-  if (!abierto(g)) return tarjetaNivel(g, s, n);
+/** La hora de un grupo ese día (si tiene horarios distintos por día, la de ese día). */
+const horaDelDia = (g, dia) => g.tramos?.find((t) => t.dias.includes(dia))?.hora ?? g.hora;
+
+/** "Martes y jueves" (los días del grupo, para "puede venir uno o ambos"). */
+const nombresDias = (g) => {
+  const n = g.dias.map((d) => DIAS[d][2].toLowerCase());
+  return n.length > 1 ? `${n.slice(0, -1).join(', ')} y ${n.at(-1)}` : n[0];
+};
+
+function ficha(g, s, dia, r, n) {
+  const k = r.findIndex(([a, b]) => a === g.min && b === g.max);
+  const color = k < 0 ? '#8A68B8' : colorEdad(r, k);
+  const abre = abierto(g);
   const quedan = libres(g);
   const pct = Math.min(100, Math.round((ocupados(g) / g.cupo) * 100));
+  const precios = g.precios
+    ? `<ul class="fc-precios">${g.precios.map(([etq, monto]) => `<li><span>${esc(etq)}</span><b>${crc(monto)}</b></li>`).join('')}</ul>`
+    : `<p class="fc-precio"><b>${crc(g.precio)}</b></p>`;
+  const accion = !abre
+    ? `<p class="fc-nota">${icono('trofeo')} ${esc(H.nivel)}</p>
+        <a class="btn btn-chico ghost fc-btn" href="${whatsapp(CONTENIDO.contacto.whatsapp, `Hola, quisiera información del ${g.nombre} competitivo en la sede de ${s.nombre}.`)}" target="_blank" rel="noopener">${icono('whatsapp')} Consultar</a>`
+    : quedan
+      ? `<div class="fc-cupos"><span class="meter"><i style="--w:${pct}%"></i></span><small>Quedan <b>${quedan}</b> de ${g.cupo} cupos</small></div>
+        <a class="btn btn-chico fc-btn" href="#sede/${s.id}/matricula?modalidad=${g.modalidad}">Matricular ${icono('derecha')}</a>`
+      : `<div class="fc-cupos"><span class="meter"><i class="full" style="--w:100%"></i></span><small><b>Grupo lleno</b></small></div>
+        <a class="btn btn-chico ghost fc-btn" href="${whatsapp(CONTENIDO.contacto.whatsapp, `Hola, quisiera estar en lista de espera para ${g.nombre} (${s.nombre}).`)}" target="_blank" rel="noopener">${icono('whatsapp')} Lista de espera</a>`;
   return `
-    <article class="grupo-card ${quedan ? '' : 'lleno'}" style="--i:${n}">
-      <header>
-        <h3>${esc(g.nombre)}</h3>
-        <span class="tag tag-suave">${edadTexto(g)}</span>
-      </header>
-      ${diasLista(g)}
-      ${g.dias.includes(HOY) ? '<span class="hoy">Hoy hay clase</span>' : ''}
-      <p class="grupo-hora">${icono('reloj')} <span>${esc(horaTexto(g))}${g.o && !g.tramos ? ' <small>(uno o ambos días)</small>' : ''}</span></p>
-      ${precio(g)}
-      <span class="meter"><i class="${quedan ? '' : 'full'}" style="--w:${pct}%"></i></span>
-      <p class="grupo-cupos">${quedan ? `Quedan <b>${quedan}</b> de ${g.cupo} cupos` : '<b>Grupo lleno</b>'}</p>
-      ${quedan
-        ? `<a class="btn btn-chico" href="#sede/${s.id}/matricula?modalidad=${g.modalidad}">Matricular ${icono('derecha')}</a>`
-        : `<a class="btn btn-chico ghost" href="${whatsapp(CONTENIDO.contacto.whatsapp, `Hola, quisiera estar en lista de espera para ${g.nombre} (${s.nombre}).`)}" target="_blank" rel="noopener">${icono('whatsapp')} Lista de espera</a>`}
-    </article>`;
+          <article class="ficha ${abre && !quedan ? 'lleno' : ''}" style="--c:${color}; --i:${n}">
+            <p class="fc-hora">${icono('reloj')} ${esc(horaDelDia(g, dia))}</p>
+            <h3>${esc(g.nombre)}</h3>
+            <span class="fc-edad">${edadTexto(g)}</span>
+            ${g.o && g.dias.length > 1 ? `<p class="fc-o">Puede venir ${nombresDias(g)}, o solo uno</p>` : ''}
+            <div class="fc-plata">${precios}<small>al mes</small></div>
+            ${accion}
+          </article>`;
 }
-
-/** Niveles avanzados: informativos, el nivel lo asigna la entrenadora. */
-function tarjetaNivel(g, s, n) {
-  return `
-    <article class="grupo-card grupo-nivel" style="--i:${n}">
-      <header>
-        <h3>${esc(g.nombre)}</h3>
-        <span class="tag tag-suave">${edadTexto(g)}</span>
-      </header>
-      ${diasLista(g)}
-      ${g.dias.includes(HOY) ? '<span class="hoy">Hoy hay clase</span>' : ''}
-      <p class="grupo-hora">${icono('reloj')} <span>${esc(horaTexto(g))}</span></p>
-      ${precio(g)}
-      <p class="grupo-cupos">${icono('trofeo')} ${esc(H.nivel)}</p>
-      <a class="btn btn-chico ghost" href="${whatsapp(CONTENIDO.contacto.whatsapp, `Hola, quisiera información del ${g.nombre} competitivo en la sede de ${s.nombre}.`)}" target="_blank" rel="noopener">${icono('whatsapp')} Consultar</a>
-    </article>`;
-}
-
-const diasLista = (g) => `
-      <div class="cal-mini">
-        <span class="cal-mini-top" aria-hidden="true"><i></i><i></i></span>
-        <ul class="dias dias-cal" aria-label="Días">
-          ${(() => { const f = semana(); return Object.entries(DIAS).map(([id, [ini, , nombre]]) =>
-            `<li class="${g.dias.includes(id) ? 'si' : ''} ${id === HOY ? 'hoy-dia' : ''}" title="${nombre}"><small aria-hidden="true">${ini}</small><b aria-hidden="true">${f[id].getDate()}</b><span class="sr">${g.dias.includes(id) ? nombre : ''}</span></li>`).join(''); })()}
-        </ul>
-      </div>`;
 
 function lista(s) {
   const grupos = filtrarGrupos(s.id, filtro);
-  return grupos.length
-    ? grupos.map((g, n) => tarjeta(g, s, n)).join('') + pieLista()
-    : `<p class="vacio">${esc(H.vacio)}</p>`;
+  if (!grupos.length) return `<p class="vacio">${esc(H.vacio)}</p>`;
+  const r = rangos(filtrarGrupos(s.id, { modalidad: filtro.modalidad }));
+  const f = semana();
+  const dias = Object.entries(DIAS).filter(([id]) => !filtro.dia || id === filtro.dia);
+  let n = 0;
+  return `
+      <section class="semana-cal ${filtro.dia ? 'un-dia' : ''}" aria-label="${esc(H.estaSemana)}">
+        <div class="cal-top">
+          <span class="cal-aro" aria-hidden="true"></span><span class="cal-aro" aria-hidden="true"></span>
+          <b>${MESES[f.lun.getMonth()]}</b><small>${esc(H.estaSemana)}</small>
+        </div>
+        <div class="sc-dias">
+          ${dias.map(([id, [, abr, nombre]]) => {
+            const gs = grupos.filter((g) => g.dias.includes(id));
+            return `
+          <div class="sc-dia ${gs.length ? '' : 'vacio-dia'} ${id === HOY ? 'es-hoy' : ''}" role="group" aria-label="${nombre} ${f[id].getDate()}">
+            <div class="sc-cab">
+              <small>${abr}</small><b>${f[id].getDate()}</b>
+              ${id === HOY ? `<em>${esc(H.hoy)}</em>` : ''}
+            </div>
+            <div class="sc-clases">
+              ${gs.length ? gs.map((g) => ficha(g, s, id, r, n++)).join('') : `<p class="sc-nada">${esc(H.sinClases)}</p>`}
+            </div>
+          </div>`;
+          }).join('')}
+        </div>
+      </section>` + pieLista();
 }
 
 const pieLista = () => `
@@ -175,7 +180,7 @@ export const vistaHorarios = {
         ${guia('horarios')}
         ${encabezado({ kicker: `Sede ${s.nombre}`, titulo: `${H.titulo} · ${m.horarios}`, texto: H.textoSolo, extra: solo })}
         <div class="filtros" data-filtros>${filtros(s)}</div>
-        <div class="grupos" data-lista aria-live="polite">${lista(s)}</div>
+        <div class="horario-semana" data-lista aria-live="polite">${lista(s)}</div>
       </div>`;
     }
     const seg = `
@@ -189,7 +194,7 @@ export const vistaHorarios = {
         ${guia('horarios')}
         ${encabezado({ kicker: `Sede ${s.nombre}`, titulo: H.titulo, texto: H.texto, extra: seg })}
         <div class="filtros" data-filtros>${filtros(s)}</div>
-        <div class="grupos" data-lista aria-live="polite">${lista(s)}</div>
+        <div class="horario-semana" data-lista aria-live="polite">${lista(s)}</div>
       </div>`;
   },
   montar(root, { sede }) {
@@ -231,16 +236,6 @@ export const vistaHorarios = {
       refrescar(true);
     });
 
-    // selector 1 día / 2 días: cambia la mensualidad con un conteo
-    caja.addEventListener('click', (e) => {
-      const b = e.target.closest('[data-precio]');
-      if (!b || b.getAttribute('aria-pressed') === 'true') return;
-      const seg = b.parentElement;
-      seg.querySelectorAll('[data-precio]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
-      seg.dataset.pos = b.dataset.k;
-      contarMonto(seg.parentElement.querySelector('[data-monto]'), Number(b.dataset.precio));
-    });
-
     // quitar la edad o el día de la búsqueda
     cajaFiltros.addEventListener('click', (e) => {
       const q = e.target.closest('[data-quitar]');
@@ -252,19 +247,3 @@ export const vistaHorarios = {
     return () => { if (menu?.open) menu.close(); };
   },
 };
-
-/** Anima un monto de colones desde el valor actual hasta el nuevo. */
-function contarMonto(el, fin) {
-  const ini = Number(el.textContent.replace(/\D/g, '')) || 0;
-  el.classList.remove('salta');
-  void el.offsetWidth;
-  el.classList.add('salta');
-  if (reducirMovimiento()) { el.textContent = crc(fin); return; }
-  const t0 = performance.now();
-  const paso = (t) => {
-    const p = Math.min(1, (t - t0) / 450);
-    el.textContent = crc(Math.round((ini + (fin - ini) * (1 - (1 - p) ** 3)) / 100) * 100);
-    if (p < 1) requestAnimationFrame(paso);
-  };
-  requestAnimationFrame(paso);
-}

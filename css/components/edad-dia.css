@@ -226,7 +226,7 @@
 }
 
 /* la fichita de cada clase */
-.ficha {
+.hficha {
   position: relative;
   display: grid;
   gap: 10px;
@@ -237,7 +237,7 @@
   overflow: hidden;
 }
 /* la franja de color de su edad, como un evento en el calendario */
-.ficha::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 6px; background: var(--c); }
+.hficha::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 6px; background: var(--c); }
 .fc-hora {
   display: flex;
   align-items: center;
@@ -252,7 +252,7 @@
   font-size: 15px;
 }
 .fc-hora .ic { width: 17px; height: 17px; }
-.ficha h3 { margin: 2px 0 0; font-family: var(--font-display); font-size: 21px; line-height: 1.1; }
+.hficha h3 { margin: 2px 0 0; font-family: var(--font-display); font-size: 21px; line-height: 1.1; }
 .fc-edad {
   justify-self: start;
   margin-top: -4px;
@@ -282,8 +282,8 @@
 .fc-nota { display: flex; align-items: center; gap: 6px; margin: 0; font-size: 14px; color: var(--morado); }
 .fc-nota .ic { flex: none; width: 18px; height: 18px; }
 .fc-btn { justify-content: center; width: 100%; }
-.ficha.lleno { opacity: .8; }
-.motion .ficha { animation: aparecer .5s var(--ease-out) both; animation-delay: calc(var(--i, 0) * 60ms); }
+.hficha.lleno { opacity: .8; }
+.motion .hficha { animation: aparecer .5s var(--ease-out) both; animation-delay: calc(var(--i, 0) * 60ms); }
 
 /* tablet: 3 días por fila */
 @media (min-width: 640px) {
@@ -306,8 +306,8 @@
   .sc-dia:first-child { border-left: 0; }
   .sc-cab, .vacio-dia .sc-cab { grid-auto-flow: row; justify-items: center; justify-content: stretch; }
   .sc-nada { min-height: 160px; }
-  .ficha { padding: 14px 12px 14px 16px; }
-  .ficha h3 { font-size: 19px; }
+  .hficha { padding: 14px 12px 14px 16px; }
+  .hficha h3 { font-size: 19px; }
   .fc-hora { font-size: 13.5px; padding: 4px 10px 4px 8px; }
   .fc-precios { flex-direction: column; }
 }
@@ -326,7 +326,7 @@
 @media (min-width: 1100px) {
   body[data-vista=horarios] .pagina { max-width: 1320px; }
   .sc-dia { padding: 14px 10px 18px; }
-  .ficha { gap: 8px; }
+  .hficha { gap: 8px; }
   .fc-o, .fc-nota { display: none; }
   .fc-plata { padding: 8px 10px; }
   .fc-precio b, .fc-precios b { font-size: 17px; }
@@ -385,3 +385,41 @@
   .un-dia .elegido .fc-precios { flex-direction: row; }
   .un-dia .elegido .fc-o, .un-dia .elegido .fc-nota { display: flex; }
 }
+
+/* "Sin clases": en rojo, que se note de una vez */
+.sc-nada {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  background: #FDECEC;
+  box-shadow: inset 0 0 0 1.5px #F4B5B5;
+  color: #C62828;
+  font-weight: 800;
+}
+.sc-nada .ic { flex: none; width: 16px; height: 16px; stroke-width: 3; }
+.sc-dia.vacio-dia .sc-cab small, .sc-dia.vacio-dia .sc-cab b { color: #D27A7A; }
+.sc-dia.vacio-dia { background: #FFF8F8; }
+
+/* "N clases · Ver": un botón turquesa bien visible para pasarse a ese día */
+.sc-ver {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 4px 6px;
+  border: 0;
+  background: var(--turquesa);
+  color: var(--negro);
+  box-shadow: 0 4px 0 #3A9592, 0 8px 16px -8px rgba(42, 38, 39, .4);
+  font-weight: 700;
+  transition: translate .15s, box-shadow .15s;
+}
+.sc-ver b { font-family: var(--font-display); font-size: 17px; }
+.sc-ver span { display: inline-flex; align-items: center; gap: 4px; font-weight: 800; }
+.sc-ver .ic { width: 16px; height: 16px; }
+.sc-ver:hover { color: var(--negro); translate: 0 -1px; box-shadow: 0 5px 0 #3A9592, 0 10px 18px -8px rgba(42, 38, 39, .45); }
+.sc-ver:active { translate: 0 3px; box-shadow: 0 1px 0 #3A9592; }
+.motion .sc-ver span .ic { animation: ver-empuja 1.6s ease-in-out infinite; }
+@keyframes ver-empuja { 0%, 60%, 100% { translate: 0 0; } 30% { translate: 3px 0; } }
+.sc-nada { background: #FCE2E2; box-shadow: inset 0 0 0 2px #EF9A9A; color: #B71C1C; }

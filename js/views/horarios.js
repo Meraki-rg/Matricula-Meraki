@@ -49,7 +49,7 @@ function ficha(g, s, dia, r, n) {
       : `<div class="fc-cupos"><span class="meter"><i class="full" style="--w:100%"></i></span><small><b>Grupo lleno</b></small></div>
         <a class="btn btn-chico ghost fc-btn" href="${whatsapp(CONTENIDO.contacto.whatsapp, `Hola, quisiera estar en lista de espera para ${g.nombre} (${s.nombre}).`)}" target="_blank" rel="noopener">${icono('whatsapp')} Lista de espera</a>`;
   return `
-          <article class="ficha ${abre && !quedan ? 'lleno' : ''}" style="--c:${color}; --i:${n}">
+          <article class="hficha ${abre && !quedan ? 'lleno' : ''}" style="--c:${color}; --i:${n}">
             <p class="fc-hora">${icono('reloj')} ${esc(horaDelDia(g, dia))}</p>
             <h3>${esc(g.nombre)}</h3>
             <span class="fc-edad">${edadTexto(g)}</span>
@@ -86,8 +86,8 @@ function lista(s) {
               ${id === HOY ? `<em>${esc(H.hoy)}</em>` : ''}
             </div>
             <div class="sc-clases">
-              ${!gs.length ? `<p class="sc-nada">${esc(H.sinClases)}</p>`
-                : otro ? `<button type="button" class="sc-ver" data-ver-dia="${id}">${gs.length} ${gs.length === 1 ? 'clase' : 'clases'} · ${esc(H.verDia)}</button>`
+              ${!gs.length ? `<p class="sc-nada">${icono('cerrar')} ${esc(H.sinClases)}</p>`
+                : otro ? `<button type="button" class="sc-ver" data-ver-dia="${id}"><b>${gs.length}</b> ${gs.length === 1 ? 'clase' : 'clases'} <span>${esc(H.verDia)} ${icono('derecha')}</span></button>`
                 : gs.map((g) => ficha(g, s, id, r, n++)).join('')}
             </div>
           </div>`;

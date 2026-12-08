@@ -99,46 +99,6 @@
 
 .chip-accion { text-decoration: none; color: var(--ink); }
 
-.menu-grid {
-  display: grid;
-  gap: 12px;
-  grid-template-columns: repeat(2, 1fr);
-}
-
-.menu-card {
-  min-height: 168px;
-  padding: 18px 18px 64px;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.menu-card h2 { font-size: clamp(16px, 4.8vw, 30px); } /* "Modalidades" cabe en su tarjeta aun en celulares angostos */
-.menu-card p { margin: 0; font-size: 14px; }
-.menu-card .tag { align-self: flex-start; margin-top: 4px; }
-.m-horarios { grid-column: 1 / -1; }
-.m-matricular { grid-column: 1 / -1; min-height: 140px; }
-.m-matricular .tag { background: var(--lima-claro); color: var(--negro); }
-
-.menu-ic {
-  width: 52px;
-  height: 52px;
-  border-radius: 18px;
-  display: grid;
-  place-items: center;
-  background: rgba(255, 255, 255, .55);
-  margin-bottom: 6px;
-}
-
-.tono-morado .menu-ic { background: rgba(255, 255, 255, .16); }
-.menu-ic .ic { width: 28px; height: 28px; }
-
-@media (min-width: 760px) {
-  .menu-grid { grid-template-columns: repeat(4, 1fr); }
-  .m-matricular, .m-horarios { grid-column: auto; }
-  .menu-card { min-height: 220px; }
-}
-
 /* ── Modalidades ── */
 .mod-card {
   position: relative;

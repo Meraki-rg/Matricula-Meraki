@@ -371,6 +371,7 @@
 .mp-b-btn:focus-visible { outline: 2.5px solid var(--foco); outline-offset: 1px; }
 @media (max-width: 600px) {
   .mp-brujula { --lado: 84px; left: 4px; bottom: 68px; } /* encima de la barrita de botones */
+  .mp-titulo { bottom: 72px; width: 136px; } /* la cinta con el nombre de la provincia, también encima de la barrita */
   .mp-b-btn::before { content: ''; position: absolute; inset: -7px; border-radius: 50%; } /* más fácil de atinarle con el dedo */
   /* en el cel los botones van en una barrita debajo del mapa: no tapan las sedes y quedan a la mano del dedo */
   .mp-zoom-btns { position: relative; inset: auto; z-index: 3; display: flex; justify-content: center; gap: 18px; padding: 8px 0 10px; background: var(--mp-papel); border-top: 2px solid #E3D4B2; }

@@ -121,18 +121,6 @@
 .motion .sede-card:nth-child(2) .sede-card-deco img { animation-delay: -3s; }
 .motion .mod-card-img img { animation: flotar 7s ease-in-out infinite; }
 
-/* íconos del menú de sede al pasar o tocar */
-.motion .m-ubicacion:hover .menu-ic .ic,
-.motion .m-ubicacion:focus-visible .menu-ic .ic { animation: rebotar-pin .8s var(--ease-out); }
-@keyframes rebotar-pin { 30% { translate: 0 -8px; } 60% { translate: 0 2px; } }
-
-.motion .m-horarios:hover .ic-aguja { animation: aguja 1.2s var(--ease-out); transform-origin: 12px 12px; }
-@keyframes aguja { to { rotate: 360deg; } }
-
-.motion .m-modalidades:hover .menu-ic .ic { animation: girar-una 1s var(--ease-out); }
-@keyframes girar-una { 40% { rotate: 200deg; scale: 1.15; } to { rotate: 360deg; } }
-.motion .m-matricular:hover .menu-ic .ic { animation: pop .6s var(--ease-spring); }
-
 .motion .mapa-pin { animation: pin-cae 1s .4s var(--ease-spring) both; }
 @keyframes pin-cae { from { translate: 0 -60px; opacity: 0; } }
 

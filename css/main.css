@@ -22,6 +22,7 @@
 @import url("components/ubicacion.css");
 @import url("components/historia.css");
 @import url("components/mapa.css");
+@import url("components/casilleros.css");
 
 @import url("utilities/animations.css");
 @import url("utilities/helpers.css");

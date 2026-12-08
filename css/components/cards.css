@@ -97,7 +97,19 @@
 
 .sede-menu-deco img, .deco-aro { display: block; width: 100%; height: auto; }
 /* la bola de Naranjo: los colores de la academia difuminados como el hero, más intensos, girando adentro */
-.deco-bola { position: relative; display: block; width: 100%; aspect-ratio: 1; overflow: hidden; border-radius: 50%; isolation: isolate; background: #50BBB8; }
+.deco-bola { position: relative; display: block; width: 100%; aspect-ratio: 1; overflow: hidden; border: 6px solid #3A2160; border-radius: 50%; isolation: isolate; background: #50BBB8; }
+/* el brillo de plástico: el punto de luz grande, el chiquito, el reflejo de abajo y la sombrita de la orilla */
+.deco-bola::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background:
+    radial-gradient(ellipse 17% 11% at 30% 42%, #FFFFFF 60%, rgba(255, 255, 255, 0) 72%),
+    radial-gradient(circle at 44% 37%, #FFFFFF 3%, rgba(255, 255, 255, 0) 3.8%),
+    radial-gradient(ellipse 26% 9% at 62% 86%, rgba(255, 255, 255, .45), rgba(255, 255, 255, 0) 70%),
+    radial-gradient(circle at 36% 40%, rgba(255, 255, 255, .18) 0 30%, rgba(255, 255, 255, 0) 52%, rgba(40, 12, 70, .38) 100%);
+}
 .deco-bola::before {
   content: "";
   position: absolute;

@@ -91,9 +91,26 @@ export const vistaSedeMenu = {
       void mueble.offsetWidth; // para que la animación vuelva a empezar
       mueble.classList.add('despierta');
       clearTimeout(despierta);
+      clearTimeout(tBaila);
+      clearTimeout(tSalta);
       despierta = setTimeout(() => mueble.classList.remove('despierta'), 1400);
     };
     mueble?.addEventListener('click', alTocarVacio);
+
+    // la coreografía: todo arranca junto, cuando terminan los cajones con botón saltan, descansan y otra vez
+    const TODOS_JUNTOS = 2400; // espera a que las cosas terminen de caer al entrar
+    const SALTAN = 6300; // cuando ya todos terminaron su animación
+    const VUELTA = 11500; // cada cuánto arranca la coreografía (incluye el descanso)
+    let tBaila = 0;
+    let tSalta = 0;
+    const reinicia = (clase) => { mueble.classList.remove(clase); void mueble.offsetWidth; mueble.classList.add(clase); };
+    const baila = () => {
+      mueble.classList.remove('salta');
+      reinicia('baila');
+      tSalta = setTimeout(() => reinicia('salta'), SALTAN);
+      tBaila = setTimeout(baila, VUELTA);
+    };
+    if (mueble && !sinMovimiento) tBaila = setTimeout(baila, TODOS_JUNTOS);
 
     // el reloj marca la hora de verdad
     const reloj = root.querySelector('.cs-horarios .cj-dibujo');
@@ -104,6 +121,8 @@ export const vistaSedeMenu = {
       root.removeEventListener('click', alTocar);
       clearInterval(cadaSegundo);
       clearTimeout(despierta);
+      clearTimeout(tBaila);
+      clearTimeout(tSalta);
       mueble?.removeEventListener('click', alTocarVacio);
     };
   },

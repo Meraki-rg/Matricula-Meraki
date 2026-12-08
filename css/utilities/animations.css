@@ -119,9 +119,9 @@
 .motion .deco-bola::before { animation: girar-lento 7s linear infinite, bola-respira 4s ease-in-out infinite alternate; }
 @keyframes bola-respira { from { scale: .9; } to { scale: 1.15; } }
 /* el aro de San Ramón da vueltas y sus rayitas de colores giran */
-.motion .deco-aro { animation: girar-lento 70s linear infinite; }
+.motion .deco-aro { animation: girar-lento 120s linear infinite; }
 .deco-aro-rayas { transform-origin: 50px 50px; }
-.motion .deco-aro-rayas { animation: girar-lento 18s linear infinite; }
+.motion .deco-aro-rayas { animation: girar-lento 32s linear infinite; }
 @keyframes girar-lento { to { rotate: 360deg; } }
 
 .motion .sede-card-deco img { animation: flotar 7s ease-in-out infinite; }

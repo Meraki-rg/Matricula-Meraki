@@ -174,8 +174,10 @@ export const relojYMecate = () => `
     <circle class="cj-mecate-punta" cx="69" cy="113.2" r="3.2" fill="${C.morado}" ${tr(1.2)}/>
     <circle cx="50" cy="13" r="2.6" fill="#9A8F86" ${tr(1)}/>
     <g class="cj-cae" style="--d:0"><g class="rj-cuelga">
-      <path d="M50 13 L38.6 36 M50 13 L61.4 36" ${linea('#3B3540', 1.4)}/>
-      <g class="rj-cuerpo" transform="translate(50 52) scale(.78)">
+      <path d="M50 13 L46.6 41.6 M50 13 L53.4 41.6" ${linea(T, 3.4)}/>
+      <path d="M50 13 L46.6 41.6 M50 13 L53.4 41.6" ${linea(C.morado, 2)}/>
+      <path d="M50 13 L46.6 41.6 M50 13 L53.4 41.6" fill="none" stroke="${C.limaClaro}" stroke-width="1.2" stroke-dasharray="1.4 1.8"/>
+      <g class="rj-cuerpo" transform="translate(50 64) scale(.62)">
         <rect x="-6" y="-37" width="12" height="8" rx="2" fill="${C.limaClaro}" ${tr(1.6)}/>
         <rect x="-3" y="-41" width="6" height="5" rx="1.5" fill="#E6E0D6" ${tr(1.4)}/>
         <path d="M-19.4 -21 L-25.4 -27 M19.4 -21 L25.4 -27" ${linea(T, 6.4)}/><path d="M-19.4 -21 L-25.4 -27 M19.4 -21 L25.4 -27" ${linea(C.turquesa, 3.8)}/><path d="M-27.6 -29.2 L-23.2 -24.8 M27.6 -29.2 L23.2 -24.8" ${linea(T, 7.4)}/><path d="M-27.6 -29.2 L-23.2 -24.8 M27.6 -29.2 L23.2 -24.8" ${linea(C.lima, 5)}/>
@@ -187,8 +189,8 @@ export const relojYMecate = () => `
         <path d="M-11.5 -19.9 A23 23 0 0 1 11.5 -19.9" fill="none" stroke="#E2683A" stroke-width="1.4"/>
         <circle r="20" fill="#FFFFFF" ${tr(1.2)}/>
         ${Array.from({ length: 12 }, (_, i) => { const a = (i * Math.PI) / 6; const r1 = i % 3 ? 17.2 : 15.4; return `<path d="M${(Math.sin(a) * r1).toFixed(2)} ${(-Math.cos(a) * r1).toFixed(2)} L${(Math.sin(a) * 18.6).toFixed(2)} ${(-Math.cos(a) * 18.6).toFixed(2)}" ${linea(T, i % 3 ? 1 : 1.9)}/>`; }).join('')}
-        <rect x="-8.6" y="5" width="17.2" height="6.6" rx="1.6" fill="#2E2438"/>
-        <text class="rj-digital" x="0" y="10.2" text-anchor="middle" font-size="5" font-weight="800" fill="${C.limaClaro}" letter-spacing=".2">--:--</text>
+        <rect x="-14.6" y="-6.6" width="29.2" height="13.2" rx="2.8" fill="#2E2438" stroke="${C.lima}" stroke-width=".9"/>
+        <text class="rj-digital" x="0" y="3.6" text-anchor="middle" font-size="10" font-weight="800" fill="${C.limaClaro}" letter-spacing=".2">--:--</text>
         <path class="rj-hora" d="M-2 1 L0 -11 L2 1Z" fill="${T}"/>
         <path class="rj-minuto" d="M-1.4 1 L0 -16.4 L1.4 1Z" fill="${T}"/>
         <path class="rj-segundo" d="M0 5 V-17.4 M-1.4 4.4 H1.4" ${linea('#E2683A', 0.9)}/>

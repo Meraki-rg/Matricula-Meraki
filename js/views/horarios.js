@@ -64,7 +64,9 @@ function lista(s) {
   if (!grupos.length) return `<p class="vacio">${esc(H.vacio)}</p>`;
   const r = rangos(filtrarGrupos(s.id, { modalidad: filtro.modalidad }));
   const f = semana();
-  const dias = Object.entries(DIAS).filter(([id]) => !filtro.dia || id === filtro.dia);
+  // todos los días se ven siempre; con un día escogido, los demás quedan en gris y se pueden tocar
+  const todos = filtrarGrupos(s.id, { ...filtro, dia: null });
+  const dias = Object.entries(DIAS);
   let n = 0;
   return `
       <section class="semana-cal ${filtro.dia ? 'un-dia' : ''}" aria-label="${esc(H.estaSemana)}">
@@ -74,15 +76,19 @@ function lista(s) {
         </div>
         <div class="sc-dias">
           ${dias.map(([id, [, abr, nombre]]) => {
-            const gs = grupos.filter((g) => g.dias.includes(id));
+            const gs = todos.filter((g) => g.dias.includes(id));
+            const otro = filtro.dia && id !== filtro.dia;
+            const cls = [gs.length ? '' : 'vacio-dia', id === HOY ? 'es-hoy' : '', otro ? 'otro-dia' : '', filtro.dia === id ? 'elegido' : ''].join(' ');
             return `
-          <div class="sc-dia ${gs.length ? '' : 'vacio-dia'} ${id === HOY ? 'es-hoy' : ''}" role="group" aria-label="${nombre} ${f[id].getDate()}">
+          <div class="sc-dia ${cls}" role="group" aria-label="${nombre} ${f[id].getDate()}">
             <div class="sc-cab">
               <small>${abr}</small><b>${f[id].getDate()}</b>
               ${id === HOY ? `<em>${esc(H.hoy)}</em>` : ''}
             </div>
             <div class="sc-clases">
-              ${gs.length ? gs.map((g) => ficha(g, s, id, r, n++)).join('') : `<p class="sc-nada">${esc(H.sinClases)}</p>`}
+              ${!gs.length ? `<p class="sc-nada">${esc(H.sinClases)}</p>`
+                : otro ? `<button type="button" class="sc-ver" data-ver-dia="${id}">${gs.length} ${gs.length === 1 ? 'clase' : 'clases'} · ${esc(H.verDia)}</button>`
+                : gs.map((g) => ficha(g, s, id, r, n++)).join('')}
             </div>
           </div>`;
           }).join('')}
@@ -233,6 +239,15 @@ export const vistaHorarios = {
       filtro.modalidad = b.dataset.mod;
       seg.querySelectorAll('[data-mod]').forEach((x) => x.setAttribute('aria-selected', String(x === b)));
       seg.dataset.pos = MODALIDADES.findIndex((m) => m.id === filtro.modalidad);
+      refrescar(true);
+    });
+
+    // tocar otro día del calendario: se cambia a ese día
+    caja.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-ver-dia]');
+      if (!b) return;
+      filtro.dia = b.dataset.verDia;
+      guardarDia(filtro.dia);
       refrescar(true);
     });
 

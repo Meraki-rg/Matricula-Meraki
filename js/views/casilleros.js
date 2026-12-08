@@ -169,25 +169,29 @@ export const medallaYTrofeo = () => `
 // ── Horarios: el reloj deportivo (con la hora de verdad) colgado de un clavito, y su mecate ──
 export const relojYMecate = () => `
   <svg class="cj-dibujo" viewBox="0 0 100 105" aria-hidden="true">
-    <defs>${degradado('cjMecate', 30, 60, 80, 120)}</defs>
-    ${cuerda('M45 66 C39 77 35 86 41 90.5 C49 95 62 88 70 91 C78 94 70 98.6 60 97.6 C52 96.8 54 101.4 64 102.6 C72 103.6 77 103.8 78.2 107 C79.2 109.8 77.2 112 78 114.6', 'cjMecate', 4, 'cj-mecate')}
-    <circle class="cj-mecate-punta" cx="78" cy="115.4" r="3.2" fill="${C.morado}" ${tr(1.2)}/>
+    <defs>${degradado('cjMecate', 30, 90, 72, 112)}</defs>
+    ${cuerda('M62 96 C70 96 72 92.6 62 91.6 C50 90.6 32 91.4 31 94.6 C30 98 44 99.6 56 99.4 C68 99.2 74 96.4 70 94 C66 91.8 46 92 38 93.6 C30 95.4 34 100.6 50 101.6 C60 102.2 66 102.6 68 104.6 C69.6 106.8 68 109.4 69 112.4', 'cjMecate', 4, 'cj-mecate')}
+    <circle class="cj-mecate-punta" cx="69" cy="113.2" r="3.2" fill="${C.morado}" ${tr(1.2)}/>
     <circle cx="50" cy="13" r="2.6" fill="#9A8F86" ${tr(1)}/>
     <g class="cj-cae" style="--d:0"><g class="rj-cuelga">
       <path d="M50 13 L38.6 36 M50 13 L61.4 36" ${linea('#3B3540', 1.4)}/>
       <g class="rj-cuerpo" transform="translate(50 52) scale(.78)">
         <rect x="-6" y="-37" width="12" height="8" rx="2" fill="${C.limaClaro}" ${tr(1.6)}/>
         <rect x="-3" y="-41" width="6" height="5" rx="1.5" fill="#E6E0D6" ${tr(1.4)}/>
-        <path d="M-19.4 -20.2 L-23.8 -24.6 M19.4 -20.2 L23.8 -24.6" ${linea(T, 5)}/><path d="M-19.4 -20.2 L-23.8 -24.6 M19.4 -20.2 L23.8 -24.6" ${linea(C.turquesa, 2.6)}/>
-        <circle r="28" fill="${C.morado}" ${tr(2)}/>
+        <path d="M-19.4 -21 L-25.4 -27 M19.4 -21 L25.4 -27" ${linea(T, 6.4)}/><path d="M-19.4 -21 L-25.4 -27 M19.4 -21 L25.4 -27" ${linea(C.turquesa, 3.8)}/><path d="M-27.6 -29.2 L-23.2 -24.8 M27.6 -29.2 L23.2 -24.8" ${linea(T, 7.4)}/><path d="M-27.6 -29.2 L-23.2 -24.8 M27.6 -29.2 L23.2 -24.8" ${linea(C.lima, 5)}/>
+        <path d="M-27 -9 L-34.5 -6 L-34.5 6 L-27 9 M27 -9 L34.5 -6 L34.5 6 L27 9" fill="${C.morado}" ${tr(1.8)}/>
+        <path d="${Array.from({ length: 32 }, (_, i) => { const a = (i * Math.PI) / 16; const r = i % 2 ? 26.8 : 29.6; return `${i ? 'L' : 'M'}${(Math.sin(a) * r).toFixed(2)} ${(-Math.cos(a) * r).toFixed(2)}`; }).join(' ')}Z" fill="${C.morado}" ${tr(2)}/>
+        <circle r="26" fill="none" stroke="#7B4FB0" stroke-width="1.4"/>
         <circle r="23.5" fill="${C.limaClaro}" ${tr(1.4)}/>
+        ${Array.from({ length: 60 }, (_, i) => { const a = (i * Math.PI) / 30; const r1 = i % 5 ? 21.6 : 20.6; return `<path d="M${(Math.sin(a) * r1).toFixed(2)} ${(-Math.cos(a) * r1).toFixed(2)} L${(Math.sin(a) * 23).toFixed(2)} ${(-Math.cos(a) * 23).toFixed(2)}" stroke="${T}" stroke-width="${i % 5 ? .4 : .8}"/>`; }).join('')}
+        <path d="M-11.5 -19.9 A23 23 0 0 1 11.5 -19.9" fill="none" stroke="#E2683A" stroke-width="1.4"/>
         <circle r="20" fill="#FFFFFF" ${tr(1.2)}/>
         ${Array.from({ length: 12 }, (_, i) => { const a = (i * Math.PI) / 6; const r1 = i % 3 ? 17.2 : 15.4; return `<path d="M${(Math.sin(a) * r1).toFixed(2)} ${(-Math.cos(a) * r1).toFixed(2)} L${(Math.sin(a) * 18.6).toFixed(2)} ${(-Math.cos(a) * 18.6).toFixed(2)}" ${linea(T, i % 3 ? 1 : 1.9)}/>`; }).join('')}
         <rect x="-8.6" y="5" width="17.2" height="6.6" rx="1.6" fill="#2E2438"/>
         <text class="rj-digital" x="0" y="10.2" text-anchor="middle" font-size="5" font-weight="800" fill="${C.limaClaro}" letter-spacing=".2">--:--</text>
-        <path class="rj-hora" d="M0 0 V-10" ${linea(T, 2.6)}/>
-        <path class="rj-minuto" d="M0 0 V-15.6" ${linea(T, 1.7)}/>
-        <path class="rj-segundo" d="M0 3.4 V-17" ${linea('#E2683A', 0.9)}/>
+        <path class="rj-hora" d="M-2 1 L0 -11 L2 1Z" fill="${T}"/>
+        <path class="rj-minuto" d="M-1.4 1 L0 -16.4 L1.4 1Z" fill="${T}"/>
+        <path class="rj-segundo" d="M0 5 V-17.4 M-1.4 4.4 H1.4" ${linea('#E2683A', 0.9)}/>
         <circle r="2" fill="#E2683A" ${tr(0.8)}/>
         <path d="M-17 -12 A21 21 0 0 1 -6 -20.4" ${linea('#FFFFFF', 2.2)} opacity=".7"/>
       </g>
@@ -205,41 +209,22 @@ export function ponerHora(svg, ahora = new Date()) {
   if (dig) dig.textContent = `${h % 12 || 12}:${String(m).padStart(2, '0')}`;
 }
 
-// ── Las niñas en clase: sus cosas ──
+// ── Las niñas en clase: sus cosas (en cada cajón algo se mueve) ──
 const COSAS_NINA = {
-  // Sofi: su pelota (que rueda de un lado al otro sin parar) y su cinta, con la tela que se cae al piso
+  // Sofi: su cinta (con la tela que se cae al piso), su botella y un pañito tirado sin cuidado
   ninaA: `
     <svg class="cj-dibujo" viewBox="0 0 100 105" aria-hidden="true">
       <defs>${degradado('cjCinta', 0, 30, 0, 100)}
-        <radialGradient id="cjBola" cx=".36" cy=".3" r=".78"><stop offset="0" stop-color="#FFE6F0"/><stop offset=".4" stop-color="#FF7EB0"/><stop offset="1" stop-color="#D62F74"/></radialGradient>
-      </defs>
-      <ellipse class="cj-vaiven" cx="31" cy="95.6" rx="14" ry="2.2" fill="#0B3550" opacity=".25"/>
-      <g class="cj-cae" style="--d:0"><g class="cj-vaiven">
-        <g class="cj-gira">
-          <circle cx="31" cy="77" r="17.5" fill="url(#cjBola)" ${tr(1.8)}/>
-        </g>
-        <ellipse cx="25" cy="69" rx="4.2" ry="2.6" fill="#FFFFFF" opacity=".75" transform="rotate(-28 25 69)"/>
-      </g></g>
-      <g class="cj-cae" style="--d:1"><path d="M58 98 L79 27" ${linea(T, 4.6)}/><path d="M58 98 L79 27" ${linea('#FFFFFF', 2.8)}/>
-      <path d="M58.6 96 L62.6 82" ${linea(T, 5.4)}/><path d="M58.6 96 L62.6 82" ${linea(C.morado, 3.6)}/></g>
-      ${cuerda('M79 27 C70 34 88 42 78 50 C68 58 86 64 76 72 C66 80 82 86 72 92 C62 98 50 92 56 88 C62 84 74 94 66 98 C58 102 44 99 48 95', 'cjCinta', 4.2, 'cj-tela')}
-    </svg>`,
-  // Vale: sus zapatillas paradas contra el fondo, su botella y un pañito tirado sin cuidado
-  ninaB: `
-    <svg class="cj-dibujo" viewBox="0 0 100 105" aria-hidden="true">
-      <defs>
         <linearGradient id="cjPano" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFD9E6"/><stop offset="1" stop-color="#F5ABC7"/></linearGradient>
         <linearGradient id="cjPanoCae" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E993B4"/><stop offset=".35" stop-color="#F4A6C4"/><stop offset="1" stop-color="#EE9CBC"/></linearGradient>
         <linearGradient id="cjPliegue" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#C9688E" stop-opacity="0"/><stop offset=".5" stop-color="#C9688E" stop-opacity=".45"/><stop offset="1" stop-color="#C9688E" stop-opacity="0"/></linearGradient>
         <pattern id="cjFelpa" width="2.2" height="2.2" patternUnits="userSpaceOnUse"><circle cx=".6" cy=".6" r=".42" fill="#FFFFFF" opacity=".4"/><circle cx="1.7" cy="1.7" r=".36" fill="#C96A90" opacity=".1"/></pattern>
         <linearGradient id="cjBotella" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8E6BB0"/><stop offset=".3" stop-color="#DCC8E8"/><stop offset=".62" stop-color="#BC9BC7"/><stop offset="1" stop-color="#7E5AA3"/></linearGradient>
       </defs>
-      <ellipse cx="34" cy="90.6" rx="17" ry="1.8" fill="#0B3550" opacity=".25"/>
-      <g class="cj-cae" style="--d:0">
-        <image href="assets/img/zapatilla-izq.webp" x="17" y="46.5" width="16.5" height="43.5" transform="rotate(-8 25 90)"/>
-        <image href="assets/img/zapatilla-der.webp" x="33" y="47" width="18.1" height="43.5" transform="rotate(6 42 90)"/>
-      </g>
-      <g class="cj-cae" style="--d:1"><g transform="translate(2 6)">
+      <g transform="translate(100 0) scale(-1 1)"><g class="cj-cae" style="--d:2"><path d="M58 98 L79 27" ${linea(T, 4.6)}/><path d="M58 98 L79 27" ${linea('#FFFFFF', 2.8)}/>
+      <path d="M58.6 96 L62.6 82" ${linea(T, 5.4)}/><path d="M58.6 96 L62.6 82" ${linea(C.morado, 3.6)}/></g>
+      ${cuerda('M79 27 C70 34 88 42 78 50 C68 58 86 64 76 72 C66 80 82 86 72 92 C62 98 50 92 56 88 C62 84 74 94 66 98 C58 102 44 99 48 95', 'cjCinta', 4.2, 'cj-tela')}</g>
+      <g transform="translate(2 6)"><g class="cj-cae" style="--d:0"><g transform="translate(2 0)">
         <rect x="68.6" y="39.6" width="5" height="5" rx="1.5" fill="${C.limaClaro}" ${tr(1.2)}/>
         <rect x="65.6" y="43.6" width="11" height="8.4" rx="2" fill="${C.morado}" ${tr(1.4)}/>
         <path d="M68 45 V50.6 M71.1 45 V50.6 M74.2 45 V50.6" stroke="#FFFFFF" stroke-width=".8" opacity=".35"/>
@@ -248,8 +233,8 @@ const COSAS_NINA = {
         <rect x="62.6" y="68" width="17" height="8.4" fill="${C.menta}"/>
         ${corazon(71.1, 72.6, 0.65, '#FFFFFF')}
         <path d="M65 57 V80" ${linea('#FFFFFF', 1.7)} opacity=".65"/><path d="M77.6 59.6 V65.4" ${linea('#FFFFFF', 1)} opacity=".45"/>
-      </g></g>
-      <g class="cj-cae" style="--d:2">
+      </g></g></g>
+      <g transform="translate(6 0) translate(58 104) scale(.84) translate(-58 -104)"><g class="cj-cae" style="--d:1">
         <!-- el pañito: tirado en el piso del cajón, con la punta cayendo por la orilla -->
         <path d="M46 104.3 L76 104.1 Q78.2 109 77.2 115.2 Q74 113.6 71 116.2 Q67 114 63 116.6 Q59 114.4 55 116.4 Q51 114.2 48 115.6 Q46.2 110 46 104.3Z" fill="url(#cjPanoCae)"/>
         <path d="M46 104.3 L76 104.1 Q78.2 109 77.2 115.2 Q74 113.6 71 116.2 Q67 114 63 116.6 Q59 114.4 55 116.4 Q51 114.2 48 115.6 Q46.2 110 46 104.3Z" fill="url(#cjFelpa)"/>
@@ -271,7 +256,27 @@ const COSAS_NINA = {
         <path d="M33 94.4 Q37.4 90.6 44.6 91.8 Q51.4 88.2 59.4 90.6 Q67.6 88.4 74.6 90.2 Q80.8 89.4 84 92.4 Q81.8 95.2 84.6 98.2 Q85.2 101.6 83.4 104 L37 104.4 Q34.8 101.2 36.4 98.8 Q32.4 97 33 94.4Z" fill="none" ${tr(1.3)}/>
         <path d="M33 94.4 Q37.4 90.6 44.6 91.8 Q41 94.6 42.4 98.4 Q37.6 97.4 33 94.4Z" fill="#FFE8F0" ${tr(1.1)}/>
         <path d="M36 94.4 Q39.4 95.6 41.4 97.2" ${linea('#F1B5CB', .8)}/>
+        <path transform="translate(64.6 96.6) scale(.95)" d="M0 4 C-5 0 -6 -3 -4 -5 C-2.4 -6.4 -.6 -5.6 0 -4 C.6 -5.6 2.4 -6.4 4 -5 C6 -3 5 0 0 4Z" fill="#FF6FA5"/>
+        <path transform="translate(64.6 96.6) scale(.95)" d="M0 2.6 C-3.6 0 -4.4 -2.4 -3 -3.8 C-1.8 -4.8 -.5 -4.2 0 -3 C.5 -4.2 1.8 -4.8 3 -3.8 C4.4 -2.4 3.6 0 0 2.6Z" fill="none" stroke="#FFFFFF" stroke-width=".45" stroke-dasharray=".7 .5"/>
+        <path d="M46.8 104.2 L52.6 104.2 L52.2 109 L49.6 107.8 L47.2 109Z" fill="${C.lila}" ${tr(.8)}/>
+        <path d="M68.6 92.6 L69.4 94.2 L71 95 L69.4 95.8 L68.6 97.4 L67.8 95.8 L66.2 95 L67.8 94.2Z" fill="#FFFFFF" opacity=".9"/>
       </g>
+      </g>
+    </svg>`,
+  // Vale: sus zapatillas paradas contra el fondo y su pelota rosada, que rueda de un lado al otro sin parar
+  ninaB: `
+    <svg class="cj-dibujo" viewBox="0 0 100 105" aria-hidden="true">
+      <defs><radialGradient id="cjBola" cx=".36" cy=".3" r=".78"><stop offset="0" stop-color="#FFE6F0"/><stop offset=".4" stop-color="#FF7EB0"/><stop offset="1" stop-color="#D62F74"/></radialGradient></defs>
+      <ellipse cx="34" cy="90.6" rx="17" ry="1.8" fill="#0B3550" opacity=".25"/>
+      <g class="cj-cae" style="--d:0">
+        <image href="assets/img/zapatilla-izq.webp" x="17" y="46.5" width="16.5" height="43.5" transform="rotate(-8 25 90)"/>
+        <image href="assets/img/zapatilla-der.webp" x="33" y="47" width="18.1" height="43.5" transform="rotate(6 42 90)"/>
+      </g>
+      <ellipse class="cj-vaiven" cx="68" cy="97.6" rx="12" ry="2" fill="#0B3550" opacity=".25"/>
+      <g class="cj-cae" style="--d:1"><g class="cj-vaiven">
+        <circle cx="68" cy="82.4" r="15" fill="url(#cjBola)" ${tr(1.8)}/>
+        <ellipse cx="63" cy="75.6" rx="3.6" ry="2.2" fill="#FFFFFF" opacity=".75" transform="rotate(-28 63 75.6)"/>
+      </g></g>
     </svg>`,
 };
 export const cosasDeNina = (clave) => COSAS_NINA[clave];

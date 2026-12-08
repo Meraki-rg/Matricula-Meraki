@@ -211,14 +211,12 @@ const COSAS_NINA = {
   ninaA: `
     <svg class="cj-dibujo" viewBox="0 0 100 105" aria-hidden="true">
       <defs>${degradado('cjCinta', 0, 30, 0, 100)}
-        <radialGradient id="cjBola" cx=".36" cy=".3" r=".78"><stop offset="0" stop-color="#F8E8FB"/><stop offset=".45" stop-color="#C9A6D6"/><stop offset="1" stop-color="#7A529E"/></radialGradient>
-        <clipPath id="cjBolaCorte"><circle cx="31" cy="77" r="17.5"/></clipPath>
+        <radialGradient id="cjBola" cx=".36" cy=".3" r=".78"><stop offset="0" stop-color="#FFE6F0"/><stop offset=".4" stop-color="#FF7EB0"/><stop offset="1" stop-color="#D62F74"/></radialGradient>
       </defs>
       <ellipse class="cj-vaiven" cx="31" cy="95.6" rx="14" ry="2.2" fill="#0B3550" opacity=".25"/>
       <g class="cj-cae" style="--d:0"><g class="cj-vaiven">
         <g class="cj-gira">
           <circle cx="31" cy="77" r="17.5" fill="url(#cjBola)" ${tr(1.8)}/>
-          <g clip-path="url(#cjBolaCorte)" ${linea('#FFFFFF', 1.8)} opacity=".7"><path d="M12 72 Q31 63 50 74"/><path d="M12 85 Q31 77 50 87"/><path d="M24 58 Q19 77 26 96" stroke="${C.morado}" opacity=".5"/></g>
         </g>
         <ellipse cx="25" cy="69" rx="4.2" ry="2.6" fill="#FFFFFF" opacity=".75" transform="rotate(-28 25 69)"/>
       </g></g>
@@ -248,12 +246,12 @@ const COSAS_NINA = {
         <path d="M65 57 V80" ${linea('#FFFFFF', 1.7)} opacity=".65"/><path d="M77.6 59.6 V65.4" ${linea('#FFFFFF', 1)} opacity=".45"/>
       </g></g>
       <g class="cj-cae" style="--d:2">
-        <path d="M28 93.5 Q44 89 60 88.4 Q76 88 92 91.8 Q90 94 91 95.6 Q88 97.4 86 100.6 Q60 103.4 34 102.2 Q30 98 28 93.5Z" fill="#F4AFC8" ${tr(1.6)}/>
-        <path d="M82.4 89.4 Q80.6 95 77.6 102.4 M86.6 90.2 Q84.8 96 82 102" ${linea(C.lila, 1.6)}/>
-        <path d="M46 90.2 Q50.6 95 47 101.6 M62 89 Q59.6 94.6 64.4 102.4 M36 95 Q41 97 44 95.4" ${linea('#D97F9F', 1)}/>
-        <path d="M92 91.8 L95 90.6 M91 95.6 L94.6 95.6 M88.4 98.6 L91.6 100" ${linea('#E893B2', 1)}/>
-        <path d="M34 102.2 Q35.6 97.4 43.4 96.4 Q41.4 100 44.6 102.6Z" fill="#FCD6E4" ${tr(1.2)}/>
-        <path d="M34 92.4 Q46 89.4 58 89.6" ${linea('#FFFFFF', 1.1)} opacity=".55"/>
+        <path d="M40 104.4 L63 104.2 Q66.6 107 66 113 L61 111.2 L56.4 114 Q50.6 110.6 44.6 113 Q41.6 108.4 40 104.4Z" fill="#E596B3" ${tr(1.4)}/>
+        <path d="M50.6 105 Q52 108.4 50.6 111.6 M58.6 105 Q60.4 108 59.6 110.6" ${linea('#C97292', 1)}/>
+        <path d="M28 94.6 Q40 90.6 52 90.4 L60 88.6 Q72 89.6 85 91.4 Q83 96 78.6 99.8 Q70.6 103 63 104.2 L40 104.4 Q32 100.2 28 94.6Z" fill="#F7BBD1" ${tr(1.4)}/>
+        <path d="M51 91.2 Q46.6 97 41.4 103.4 M61.6 89.6 Q64.4 96 58.6 103.8 M72 90.6 Q71 95 74.6 99.4" ${linea('#E28CAB', 1)}/>
+        <path d="M77.4 90.8 Q76.4 95.6 73.4 101 M80.8 91.2 Q79.8 96 77 99.8" ${linea(C.lila, 1.5)}/>
+        <path d="M33 94 Q42 91.4 50 91.6" ${linea('#FFFFFF', 1.1)} opacity=".6"/>
       </g>
     </svg>`,
 };

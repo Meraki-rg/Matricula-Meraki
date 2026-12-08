@@ -93,13 +93,13 @@
   border: 2px solid var(--neon-centro);
   border-radius: 12px;
   box-shadow:
-    0 0 2px 1px var(--neon),
-    0 0 8px 2px rgba(var(--neon-glow), .75),
-    0 0 18px 5px rgba(var(--neon-glow), .45),
-    0 0 34px 10px rgba(var(--neon-glow), .22),
-    inset 0 0 3px 1px var(--neon),
-    inset 0 0 12px 3px rgba(var(--neon-glow), .45),
-    inset 0 0 26px 6px rgba(var(--neon-glow), .18);
+    0 0 3px 1px var(--neon),
+    0 0 10px 4px rgba(var(--neon-glow), .85),
+    0 0 24px 9px rgba(var(--neon-glow), .55),
+    0 0 46px 16px rgba(var(--neon-glow), .3),
+    inset 0 0 4px 1px var(--neon),
+    inset 0 0 16px 5px rgba(var(--neon-glow), .55),
+    inset 0 0 34px 10px rgba(var(--neon-glow), .25);
   pointer-events: none;
   transition: box-shadow .3s;
 }
@@ -107,13 +107,17 @@
 .cs-horarios .cj-dibujo { z-index: 5; }
 
 /* ── los cajones con botón se ven como botones: salidos, se hunden al tocarlos ── */
-.casillero[data-neon] .cs-hueco {
-  translate: 0 -4px;
-  box-shadow: 0 0 0 4px var(--marco), 0 7px 0 4px var(--neon-hondo), 0 14px 18px 3px rgba(0, 40, 70, .35);
-  transition: translate .2s var(--ease-spring), box-shadow .2s;
+.casillero[data-neon] .cs-hueco { transition: transform .2s var(--ease-spring); }
+a.casillero[data-neon]:hover .cs-hueco { transform: scale(1.02); }
+a.casillero[data-neon]:is(:active, .abriendo) .cs-hueco { transform: scale(.96); }
+/* cada tanto los cajones con botón crecen un poquito, todos juntos, como si se salieran del mueble */
+.motion .casillero[data-neon] .cs-hueco { animation: cs-crece 5s 2.5s ease-in-out infinite; }
+@keyframes cs-crece {
+  0%, 72%, 100% { scale: 1; translate: 0 0; }
+  80% { scale: 1.035; translate: 0 -3px; }
+  88% { scale: .995; translate: 0 0; }
+  94% { scale: 1.01; }
 }
-a.casillero[data-neon]:hover .cs-hueco { translate: 0 -7px; box-shadow: 0 0 0 4px var(--marco), 0 10px 0 4px var(--neon-hondo), 0 18px 22px 3px rgba(0, 40, 70, .35); }
-a.casillero[data-neon]:is(:active, .abriendo) .cs-hueco { translate: 0 2px; box-shadow: 0 0 0 4px var(--marco), 0 1px 0 4px var(--neon-hondo), 0 4px 8px 2px rgba(0, 40, 70, .3); }
 a.casillero[data-neon]:is(:hover, :active, .abriendo) .cs-hueco::after {
   box-shadow:
     0 0 3px 1px var(--neon),
@@ -136,20 +140,29 @@ a.casillero[data-neon]:is(:hover, :active, .abriendo) .cs-hueco::after {
   height: 36px;
   border: 3px solid #FFFFFF;
   border-radius: 50%;
-  background: var(--neon-txt);
+  overflow: hidden;
+  isolation: isolate;
+  background: var(--morado);
   color: #FFFFFF;
-  box-shadow: 0 3px 0 var(--neon-hondo), 0 0 0 0 rgba(var(--neon-glow), .7);
+  box-shadow: 0 3px 6px rgba(0, 40, 70, .35);
   transition: scale .25s var(--ease-spring);
 }
-.cs-ir .ic { width: 18px; height: 18px; }
-a.casillero:hover .cs-ir { scale: 1.15; }
-.motion .cs-ir { animation: cs-ir 2.2s calc(1.6s + var(--i) * .3s) infinite; }
-@keyframes cs-ir {
-  0% { box-shadow: 0 3px 0 var(--neon-hondo), 0 0 0 0 rgba(var(--neon-glow), .75); }
-  10% { scale: 1.14; }
-  20% { scale: 1; }
-  70%, 100% { box-shadow: 0 3px 0 var(--neon-hondo), 0 0 0 14px rgba(var(--neon-glow), 0); }
+.cs-ir::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -35%;
+  background:
+    radial-gradient(circle at 28% 30%, #C3D86F, transparent 50%),
+    radial-gradient(circle at 74% 32%, #50BBB8, transparent 50%),
+    radial-gradient(circle at 50% 78%, #9B5CC9, transparent 55%),
+    conic-gradient(#C3D86F, #50BBB8, #B084C0, #5E348B, #B084C0, #50BBB8, #C3D86F);
+  filter: blur(2.5px) saturate(1.5);
 }
+.motion .cs-ir::before { animation: cs-color 3s linear infinite; }
+@keyframes cs-color { to { rotate: 1turn; } }
+.cs-ir .ic { width: 18px; height: 18px; filter: drop-shadow(0 1px 1.5px rgba(30, 10, 50, .6)); }
+a.casillero:hover .cs-ir { scale: 1.15; }
 .motion [data-neon] .cs-hueco::after { animation: cs-neon 5s calc(var(--i) * .7s) infinite; }
 @keyframes cs-neon {
   0%, 100% { opacity: .95; }

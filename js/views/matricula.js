@@ -10,7 +10,7 @@ export const vistaMatricula = {
   titulo: ({ sede }) => (sede ? `Matrícula · Sede ${getSede(sede).nombre}` : 'Matrícula · Meraki'),
   padre: ({ sede }) => (sede ? [`#sede/${sede}`, `Sede ${getSede(sede).nombre}`] : ['#inicio', 'Inicio']),
   entrar({ sede, query }) {
-    prepararMatricula({ sede, modalidad: query.modalidad });
+    prepararMatricula({ sede, modalidad: query.modalidad, grupo: query.grupo || null, dias: query.dias ? query.dias.split(',') : null });
   },
   html({ sede }) {
     const paso = pasoActual();

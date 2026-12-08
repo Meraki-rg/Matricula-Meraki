@@ -7,6 +7,8 @@ const inicial = () => ({
   modalidad: null,
   nac: '',
   grupo: null,
+  /** Los días escogidos en Horarios para un grupo de "uno o ambos días" (null = no aplica / no se sabe). */
+  dias: null,
   datos: {},
   /** Lo que ya viene escogido desde la navegación (y por eso se salta en el asistente). */
   fijos: { sede: false, modalidad: false },
@@ -33,12 +35,14 @@ export const pasoActual = () => pasosActivos()[state.paso]?.id ?? 'exito';
  * Si la sede o modalidad preescogidas cambian (o se terminó una matrícula), empieza de cero;
  * si no, conserva el avance.
  */
-export function prepararMatricula({ sede = null, modalidad = null } = {}) {
+export function prepararMatricula({ sede = null, modalidad = null, grupo = null, dias = null } = {}) {
   const cambia =
     state.fijos.sede !== !!sede ||
     (sede && state.sede !== sede) ||
     state.fijos.modalidad !== !!modalidad ||
     (modalidad && state.modalidad !== modalidad) ||
+    (grupo && state.grupo !== grupo) ||
+    (dias && String(state.dias) !== String(dias)) ||
     pasoActual() === 'exito';
   if (!cambia) return;
   resetState();
@@ -49,6 +53,10 @@ export function prepararMatricula({ sede = null, modalidad = null } = {}) {
   if (modalidad) {
     state.modalidad = modalidad;
     state.fijos.modalidad = true;
+  }
+  if (grupo) {
+    state.grupo = grupo;
+    state.dias = dias;
   }
 }
 

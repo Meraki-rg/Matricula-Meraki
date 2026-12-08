@@ -1,9 +1,9 @@
 import { CONTENIDO } from '../../data/contenido.js';
 import { DIAS } from '../../data/grupos.js';
-import { edadTexto, filtrarGrupos, getModalidad, getSede, horarioTexto, libres, ocupados, precioTexto } from '../../services/grupos.js';
+import { edadTexto, filtrarGrupos, getModalidad, getSede, horarioTexto, libres, nombresDeDias, ocupados, precioPorDias, precioTexto } from '../../services/grupos.js';
 import { state } from '../../state/store.js';
 import { edadDe } from '../../utils/dates.js';
-import { esc, whatsapp } from '../../utils/format.js';
+import { crc, esc, whatsapp } from '../../utils/format.js';
 import { acciones } from '../components.js';
 import { icono } from '../icons.js';
 
@@ -15,7 +15,7 @@ function tarjetaGrupo(g) {
       <b>${esc(g.nombre)}</b>
       <span class="dias dias-chicos" aria-hidden="true">${Object.entries(DIAS).map(([id, [ini]]) => `<i class="${g.dias.includes(id) ? 'si' : ''}">${ini}</i>`).join('')}</span>
       <small>${icono('reloj')} ${esc(horarioTexto(g))}</small>
-      <small>${edadTexto(g)} · ${precioTexto(g)} al mes</small>
+      <small>${edadTexto(g)} · ${state.grupo === g.id && state.dias?.length && g.precios ? `${nombresDeDias(state.dias)} · ${crc(precioPorDias(g, state.dias.length))}` : precioTexto(g)} al mes</small>
       <span class="meter"><i class="${quedan ? '' : 'full'}" style="--w:${pct}%"></i></span>
       <span class="tag ${quedan ? '' : 'no'}">${quedan ? `Quedan ${quedan} de ${g.cupo}` : 'Grupo lleno'}</span>
       <span class="opt-check">${icono('check')}</span>

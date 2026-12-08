@@ -46,6 +46,7 @@ const acciones = {
       sede: state.sede,
       modalidad: state.modalidad,
       grupo: state.grupo,
+      dias: state.dias,
       nac: state.nac,
       ...state.datos,
       fecha: new Date().toLocaleString('es-CR'),
@@ -84,6 +85,7 @@ function onClick(e) {
     return seleccionar(`[data-modalidad="${modalidad}"]`);
   }
   if (grupo) {
+    if (state.grupo !== grupo) state.dias = null;
     state.grupo = grupo;
     return seleccionar(`[data-grupo="${grupo}"]`);
   }
@@ -93,8 +95,13 @@ function onClick(e) {
 function onInput(e) {
   if (e.target.id !== 'nac') return;
   state.nac = e.target.value;
-  state.grupo = null;
   const edad = edadDe(state.nac);
+  // el grupo que traía de Horarios se conserva si es de su edad
+  const g = getGrupo(state.grupo);
+  if (!g || edad == null || (g.min != null && (edad < g.min || edad > g.max))) {
+    state.grupo = null;
+    state.dias = null;
+  }
   const valida = edad != null && edad >= 0 && edad < 100;
   document.getElementById('edadTxt').innerHTML = valida ? textoEdad(edad) : '';
   document.querySelector('#app [data-a=next]').disabled = !valida;

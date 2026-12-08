@@ -137,6 +137,8 @@ export const CONTENIDO = {
     hoy: 'Hoy',
     sinClases: 'Sin clases',
     verDia: 'Ver',
+    queDias: '¿Qué días viene?',
+    opcional: 'opcional',
     estaSemana: 'Esta semana',
     conClase: 'Días con clase',
     // el menú de abajo (con una modalidad escogida): para ver lo demás de la sede

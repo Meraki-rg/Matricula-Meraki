@@ -1,6 +1,6 @@
 import { MATRICULA } from '../../config/constants.js';
 import { CONTENIDO } from '../../data/contenido.js';
-import { getGrupo, getModalidad, getSede, horarioTexto, precioTexto } from '../../services/grupos.js';
+import { getGrupo, getModalidad, getSede, horarioTexto, nombresDeDias, precioPorDias, precioTexto } from '../../services/grupos.js';
 import { ultimoRegistro } from '../../services/storage.js';
 import { crc, esc, whatsapp } from '../../utils/format.js';
 import { icono } from '../icons.js';
@@ -9,6 +9,11 @@ export function mensajeRegistro(r) {
   const g = getGrupo(r.grupo);
   const s = getSede(r.sede);
   const m = getModalidad(r.modalidad);
+  const dias = r.dias?.length && g.precios ? r.dias : null;
+  if (dias) {
+    const mensual = precioPorDias(g, dias.length);
+    return `Hola, acabo de matricular a ${r.nombre} en ${g.nombre} (${m.nombre}), sede ${s.nombre}. Días: ${nombresDeDias(dias).toLowerCase()} (${dias.length === 1 ? '1 día' : `${dias.length} días`}), ${horarioTexto(g)}. Código: ${r.cod}. Matrícula ${crc(MATRICULA)} + mensualidad ${crc(mensual)}. Total a pagar: ${crc(MATRICULA + mensual)}.`;
+  }
   return `Hola, acabo de matricular a ${r.nombre} en ${g.nombre} (${m.nombre}), ${horarioTexto(g)}, sede ${s.nombre}. Código: ${r.cod}. Matrícula ${crc(MATRICULA)} + mensualidad ${precioTexto(g)}${g.precios ? '. ¿Me confirman el monto según los días?' : `. Total a pagar: ${crc(MATRICULA + g.precio)}.`}`;
 }
 

@@ -59,5 +59,15 @@ export function enlacesMapa(s) {
 }
 
 /** "₡16 000" o, si depende de los días, "₡22 000 (1 día) o ₡28 000 (2 días)". */
+/** La mensualidad según cuántos días viene (para los grupos de "uno o ambos días"). */
+export const precioPorDias = (g, n) => (g.precios ? (g.precios[Math.min(n, g.precios.length) - 1]?.[1] ?? g.precio) : g.precio);
+
+/** "Martes y jueves". */
+export const nombresDeDias = (dias) => {
+  const n = dias.map((d) => DIAS[d][2].toLowerCase());
+  const t = n.length > 1 ? `${n.slice(0, -1).join(', ')} y ${n.at(-1)}` : n[0];
+  return t.charAt(0).toUpperCase() + t.slice(1);
+};
+
 export const precioTexto = (g) =>
   g.precios ? g.precios.map(([etq, monto]) => `${crc(monto)} (${etq})`).join(' o ') : crc(g.precio);

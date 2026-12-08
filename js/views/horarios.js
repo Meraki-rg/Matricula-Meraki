@@ -2,10 +2,10 @@ import { CONTENIDO } from '../data/contenido.js';
 import { DIAS } from '../data/grupos.js';
 import { MODALIDADES } from '../data/modalidades.js';
 import { MATRICULA } from '../config/constants.js';
-import { abierto, edadTexto, filtrarGrupos, getModalidad, getSede, libres, ocupados } from '../services/grupos.js';
+import { abierto, edadTexto, filtrarGrupos, getGrupo, getModalidad, getSede, libres, ocupados, precioPorDias } from '../services/grupos.js';
 import { crc, esc, whatsapp } from '../utils/format.js';
 import { reducirMovimiento } from '../ui/movimiento.js';
-import { diaElegido, edadElegida, guardarDia, guardarEdad, guardarModalidad, modalidadElegida } from '../services/eleccion.js';
+import { diasDeGrupo, guardarDiasDeGrupo, diaElegido, edadElegida, guardarDia, guardarEdad, guardarModalidad, modalidadElegida } from '../services/eleccion.js';
 import { colorEdad, HOY, MESES, rangoDe, rangos, semana, textoRango } from '../ui/edades.js';
 import { encabezado, guia } from './components.js';
 import { icono } from './icons.js';
@@ -31,13 +31,41 @@ const nombresDias = (g) => {
   return n.length > 1 ? `${n.slice(0, -1).join(', ')} y ${n.at(-1)}` : n[0];
 };
 
+/** Los días marcados de un grupo de "uno o ambos días": lo que ya escogió, o el día de esta casilla. */
+const diasMarcados = (g, dia) => {
+  const guardados = diasDeGrupo(g.id)?.filter((d) => g.dias.includes(d));
+  return guardados?.length ? guardados : [dia];
+};
+const escogeDias = (g) => g.o && g.dias.length > 1 && g.precios;
+const enlaceMatricula = (s, g, dias) =>
+  `#sede/${s.id}/matricula?modalidad=${g.modalidad}&grupo=${g.id}${dias ? `&dias=${dias.join(',')}` : ''}`;
+const etqDias = (n) => (n === 1 ? 'por 1 día a la semana' : `por ${n} días a la semana`);
+
+/* "¿Qué días viene?": un cuadrito por día; el de esta casilla ya viene marcado en verde y el otro es opcional. */
+function cuadritosDias(g, dia, marcados) {
+  return `
+            <fieldset class="fc-dias" data-grupo="${g.id}">
+              <legend>${esc(H.queDias)}</legend>
+              ${g.dias.map((d) => `
+              <label class="fc-dia">
+                <input type="checkbox" value="${d}" ${marcados.includes(d) ? 'checked' : ''}>
+                <span class="fc-caja" aria-hidden="true">${icono('check')}</span>
+                <span class="fc-dia-txt"><b>${DIAS[d][2]}</b><small>${esc(horaDelDia(g, d))}${d === dia ? '' : ` · ${esc(H.opcional)}`}</small></span>
+              </label>`).join('')}
+            </fieldset>`;
+}
+
 function ficha(g, s, dia, r, n) {
   const k = r.findIndex(([a, b]) => a === g.min && b === g.max);
   const color = k < 0 ? '#8A68B8' : colorEdad(r, k);
   const abre = abierto(g);
   const quedan = libres(g);
   const pct = Math.min(100, Math.round((ocupados(g) / g.cupo) * 100));
-  const precios = g.precios
+  const conDias = escogeDias(g) && abierto(g) && libres(g) > 0;
+  const marcados = conDias ? diasMarcados(g, dia) : null;
+  const precios = conDias
+    ? `<p class="fc-precio"><b data-monto>${crc(precioPorDias(g, marcados.length))}</b></p><small data-etq>al mes · ${etqDias(marcados.length)}</small>`
+    : g.precios
     ? `<ul class="fc-precios">${g.precios.map(([etq, monto]) => `<li><span>${esc(etq)}</span><b>${crc(monto)}</b></li>`).join('')}</ul>`
     : `<p class="fc-precio"><b>${crc(g.precio)}</b></p>`;
   const accion = !abre
@@ -45,7 +73,8 @@ function ficha(g, s, dia, r, n) {
         <a class="btn btn-chico ghost fc-btn" href="${whatsapp(CONTENIDO.contacto.whatsapp, `Hola, quisiera información del ${g.nombre} competitivo en la sede de ${s.nombre}.`)}" target="_blank" rel="noopener">${icono('whatsapp')} Consultar</a>`
     : quedan
       ? `<div class="fc-cupos"><span class="meter"><i style="--w:${pct}%"></i></span><small>Quedan <b>${quedan}</b> de ${g.cupo} cupos</small></div>
-        <a class="btn btn-chico fc-btn" href="#sede/${s.id}/matricula?modalidad=${g.modalidad}">Matricular ${icono('derecha')}</a>`
+        ${conDias ? cuadritosDias(g, dia, marcados) : ''}
+        <a class="btn btn-chico fc-btn" data-matricular="${g.id}" href="${enlaceMatricula(s, g, marcados)}">Matricular ${icono('derecha')}</a>`
       : `<div class="fc-cupos"><span class="meter"><i class="full" style="--w:100%"></i></span><small><b>Grupo lleno</b></small></div>
         <a class="btn btn-chico ghost fc-btn" href="${whatsapp(CONTENIDO.contacto.whatsapp, `Hola, quisiera estar en lista de espera para ${g.nombre} (${s.nombre}).`)}" target="_blank" rel="noopener">${icono('whatsapp')} Lista de espera</a>`;
   return `
@@ -53,8 +82,8 @@ function ficha(g, s, dia, r, n) {
             <p class="fc-hora">${icono('reloj')} ${esc(horaDelDia(g, dia))}</p>
             <h3>${esc(g.nombre)}</h3>
             <span class="fc-edad">${edadTexto(g)}</span>
-            ${g.o && g.dias.length > 1 ? `<p class="fc-o">Puede venir ${nombresDias(g)}, o solo uno</p>` : ''}
-            <div class="fc-plata">${precios}<small>al mes</small></div>
+            ${g.o && g.dias.length > 1 && !conDias ? `<p class="fc-o">Puede venir ${nombresDias(g)}, o solo uno</p>` : ''}
+            <div class="fc-plata">${precios}${conDias ? '' : '<small>al mes</small>'}</div>
             ${accion}
           </article>`;
 }
@@ -242,6 +271,27 @@ export const vistaHorarios = {
       refrescar(true);
     });
 
+    // los cuadritos de los días: al menos uno marcado; se recuerda y cambia el precio y el enlace a la matrícula
+    caja.addEventListener('change', (e) => {
+      const caja1 = e.target.closest('.fc-dias');
+      if (!caja1) return;
+      const g = getGrupo(caja1.dataset.grupo);
+      let dias = [...caja1.querySelectorAll('input:checked')].map((i) => i.value);
+      if (!dias.length) { e.target.checked = true; dias = [e.target.value]; }
+      dias = g.dias.filter((d) => dias.includes(d));
+      guardarDiasDeGrupo(g.id, dias);
+      // el mismo grupo sale en la casilla de cada uno de sus días: se actualizan todas
+      for (const fs of caja.querySelectorAll(`.fc-dias[data-grupo="${g.id}"]`)) {
+        fs.querySelectorAll('input').forEach((i) => { i.checked = dias.includes(i.value); });
+        const f = fs.closest('.hficha');
+        const monto = f.querySelector('[data-monto]');
+        const nuevo = precioPorDias(g, dias.length);
+        if (Number(monto.textContent.replace(/\D/g, '')) !== nuevo) contarMonto(monto, nuevo);
+        f.querySelector('[data-etq]').textContent = `al mes · ${etqDias(dias.length)}`;
+        f.querySelector('[data-matricular]').href = enlaceMatricula(s, g, dias);
+      }
+    });
+
     // tocar otro día del calendario: se cambia a ese día
     caja.addEventListener('click', (e) => {
       const b = e.target.closest('[data-ver-dia]');
@@ -262,3 +312,19 @@ export const vistaHorarios = {
     return () => { if (menu?.open) menu.close(); };
   },
 };
+
+/** Anima un monto de colones desde el valor actual hasta el nuevo. */
+function contarMonto(el, fin) {
+  const ini = Number(el.textContent.replace(/\D/g, '')) || 0;
+  el.classList.remove('salta');
+  void el.offsetWidth;
+  el.classList.add('salta');
+  if (reducirMovimiento()) { el.textContent = crc(fin); return; }
+  const t0 = performance.now();
+  const paso = (t) => {
+    const p = Math.min(1, (t - t0) / 450);
+    el.textContent = crc(Math.round((ini + (fin - ini) * (1 - (1 - p) ** 3)) / 100) * 100);
+    if (p < 1) requestAnimationFrame(paso);
+  };
+  requestAnimationFrame(paso);
+}

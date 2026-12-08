@@ -423,3 +423,55 @@
 .motion .sc-ver span .ic { animation: ver-empuja 1.6s ease-in-out infinite; }
 @keyframes ver-empuja { 0%, 60%, 100% { translate: 0 0; } 30% { translate: 3px 0; } }
 .sc-nada { background: #FCE2E2; box-shadow: inset 0 0 0 2px #EF9A9A; color: #B71C1C; }
+
+/* "¿Qué días viene?": cuadritos de check; el marcado se pone verde */
+.fc-dias { display: grid; gap: 8px; margin: 0; padding: 0; border: 0; min-width: 0; }
+.fc-dias legend { margin-bottom: 8px; padding: 0; font-size: 14px; font-weight: 800; color: var(--ink); }
+.fc-dia {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 52px;
+  padding: 8px 12px;
+  border-radius: 14px;
+  background: var(--blanco);
+  box-shadow: inset 0 0 0 2px #E4E0E1;
+  cursor: pointer;
+  transition: background .2s, box-shadow .2s;
+  -webkit-tap-highlight-color: transparent;
+}
+.fc-dia input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.fc-caja {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  background: var(--blanco);
+  box-shadow: inset 0 0 0 2px #BDB7B8;
+  color: transparent;
+  transition: background .2s, box-shadow .2s, scale .25s var(--ease-spring);
+}
+.fc-caja .ic { width: 18px; height: 18px; stroke-width: 3.2; }
+.fc-dia-txt { display: grid; min-width: 0; line-height: 1.25; }
+.fc-dia-txt b { font-size: 15px; }
+.fc-dia-txt small { font-size: 13px; color: var(--mute); }
+.fc-dia:hover { box-shadow: inset 0 0 0 2px #8DB31F; }
+.fc-dia:has(input:checked) { background: #F1F7DF; box-shadow: inset 0 0 0 2px #8DB31F; }
+.fc-dia input:checked + .fc-caja { background: #7FA318; box-shadow: none; color: var(--blanco); scale: 1.08; }
+.motion .fc-dia input:checked + .fc-caja .ic { animation: caja-check .35s var(--ease-spring); }
+@keyframes caja-check { from { scale: 0; rotate: -20deg; } }
+.fc-dia:has(input:focus-visible) { outline: 3px solid var(--foco); outline-offset: 2px; }
+.fc-precio [data-monto].salta { display: inline-block; animation: monto-salta .4s var(--ease-spring); }
+@keyframes monto-salta { 40% { scale: 1.12; color: #5F8A12; } }
+.fc-plata [data-etq] { flex-basis: 100%; color: var(--mute); font-size: 13px; }
+@media (min-width: 1100px) {
+  .fc-dia { gap: 8px; padding: 8px; }
+  .fc-dia-txt b { font-size: 14px; }
+  .fc-dia-txt small { font-size: 12px; }
+}
+.fc-dias .fc-dia { margin: 0; font-weight: 400; }
+.fc-dias legend { font-family: inherit; font-size: 14px; font-weight: 800; color: var(--ink); }
+.fc-dia input { min-height: 0; padding: 0; }

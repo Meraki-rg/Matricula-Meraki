@@ -41,3 +41,16 @@ export const guardarEdad = (n) => escribir(CLAVE_EDAD, n);
 export const edadElegida = () => { const v = leer(CLAVE_EDAD); return v == null || v === '' ? null : Number(v); };
 export const guardarDia = (d) => escribir(CLAVE_DIA, d);
 export const diaElegido = () => leer(CLAVE_DIA) || null;
+
+// Los días que escogió para un grupo de "uno o ambos días" (competitiva), para llevarlos a la matrícula.
+const CLAVE_DIAS = 'meraki-dias-grupo';
+export function diasDeGrupo(grupo) {
+  try { return JSON.parse(sessionStorage.getItem(CLAVE_DIAS) || '{}')[grupo] ?? null; } catch { return null; }
+}
+export function guardarDiasDeGrupo(grupo, dias) {
+  try {
+    const todo = JSON.parse(sessionStorage.getItem(CLAVE_DIAS) || '{}');
+    todo[grupo] = dias;
+    sessionStorage.setItem(CLAVE_DIAS, JSON.stringify(todo));
+  } catch { /* sin almacenamiento */ }
+}

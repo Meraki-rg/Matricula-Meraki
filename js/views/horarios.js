@@ -6,7 +6,7 @@ import { abierto, edadTexto, filtrarGrupos, getModalidad, getSede, horaTexto, li
 import { crc, esc, whatsapp } from '../utils/format.js';
 import { reducirMovimiento } from '../ui/movimiento.js';
 import { guardarModalidad, modalidadElegida } from '../services/eleccion.js';
-import { encabezado, guia } from './components.js';
+import { encabezado, guia, img } from './components.js';
 import { icono } from './icons.js';
 
 const H = CONTENIDO.horarios;
@@ -75,10 +75,13 @@ function tarjetaNivel(g, s, n) {
 }
 
 const diasLista = (g) => `
-      <ul class="dias" aria-label="Días">
-        ${Object.entries(DIAS).map(([id, [ini, , nombre]]) =>
-          `<li class="${g.dias.includes(id) ? 'si' : ''} ${id === HOY ? 'hoy-dia' : ''}" title="${nombre}"><span aria-hidden="true">${ini}</span><span class="sr">${g.dias.includes(id) ? nombre : ''}</span></li>`).join('')}
-      </ul>`;
+      <div class="cal-mini">
+        <span class="cal-mini-top" aria-hidden="true"><i></i><i></i></span>
+        <ul class="dias dias-cal" aria-label="Días">
+          ${(() => { const f = semana(); return Object.entries(DIAS).map(([id, [ini, , nombre]]) =>
+            `<li class="${g.dias.includes(id) ? 'si' : ''} ${id === HOY ? 'hoy-dia' : ''}" title="${nombre}"><small aria-hidden="true">${ini}</small><b aria-hidden="true">${f[id].getDate()}</b><span class="sr">${g.dias.includes(id) ? nombre : ''}</span></li>`).join(''); })()}
+        </ul>
+      </div>`;
 
 function lista(s) {
   const grupos = filtrarGrupos(s.id, filtro);
@@ -90,26 +93,77 @@ function lista(s) {
 const pieLista = () => `
   <p class="nota-precios">${icono('check')} <span>Matrícula <b>${crc(MATRICULA)}</b> · ${esc(CONTENIDO.precios.iva)}${filtro.modalidad === 'competitiva' ? ` · ${esc(H.niveles)}` : ''}</span></p>`;
 
-function filtros(s) {
-  const deModalidad = filtrarGrupos(s.id, { modalidad: filtro.modalidad });
-  const diasCon = new Set(deModalidad.flatMap((g) => g.dias));
+/*
+ * Las edades, como columnas altas de colores (una por cada rango de edad, con Kiki creciendo de una a
+ * otra): se toca la edad de la niña y su columna se agranda. Y los días, como la hoja de un calendario
+ * con las fechas de esta semana.
+ */
+const COLORES_EDAD = ['#8DB31F', '#50BBB8', '#8A68B8', '#5E348B'];
+// con menos columnas, colores bien distintos entre sí
+const PALETA_EDAD = { 1: [1], 2: [1, 3], 3: [0, 1, 3], 4: [0, 1, 2, 3] };
+const KIKIS = ['kiki-aro', 'kiki-saludo'];
+
+function edades(s) {
+  const r = rangos(filtrarGrupos(s.id, { modalidad: filtro.modalidad }));
+  if (!r.length) return '';
   return `
-    <div class="filtro-fila" role="group" aria-label="Edad">
-      <span class="filtro-label">Edad</span>
-      <div class="chips">
-        <button class="chip" type="button" data-edad="" aria-pressed="${filtro.edad == null}">Todas</button>
-        ${rangos(deModalidad).map(([a, b]) =>
-          `<button class="chip" type="button" data-edad="${a}" aria-pressed="${filtro.edad === a}">${rangoTexto(a, b)}</button>`).join('')}
+    <div class="edades" role="group" aria-labelledby="t-edades">
+      <div class="edades-cab">
+        <p class="edades-titulo" id="t-edades">${esc(H.edadTitulo)}</p>
+        <button class="chip" type="button" data-edad="" aria-pressed="${filtro.edad == null}">${esc(H.edadTodas)}</button>
       </div>
-    </div>
-    <div class="filtro-fila" role="group" aria-label="Día">
-      <span class="filtro-label">Día</span>
-      <div class="semana">
-        ${Object.entries(DIAS).map(([id, [ini, abr, nombre]]) =>
-          `<button class="dia" type="button" data-dia="${id}" aria-pressed="${filtro.dia === id}" aria-label="${nombre}" ${diasCon.has(id) ? '' : 'disabled'}>
-            <b>${ini}</b><small>${abr}</small>${diasCon.has(id) ? '<i></i>' : ''}
-          </button>`).join('')}
+      <div class="edades-cols">
+        ${r.map(([a, b], k) => `
+        <button class="edad-col" type="button" data-edad="${a}" aria-pressed="${filtro.edad === a}" aria-label="${esc(rangoTexto(a, b))} años"
+          style="--c:${COLORES_EDAD[(PALETA_EDAD[r.length] ?? [0, 1, 2, 3])[k % 4]]}; --k:${k}; --tam:${(0.62 + (0.38 * k) / Math.max(1, r.length - 1)).toFixed(2)}">
+          <span class="ec-num">${b >= 99 ? `${a}+` : `${a}-${b}`}</span>
+          <span class="ec-anos">años</span>
+          <img class="ec-kiki ${k % 2 ? 'ec-espejo' : ''}" src="${img(KIKIS[k % 2])}" alt="" width="240" height="599" loading="lazy" decoding="async">
+        </button>`).join('')}
       </div>
+    </div>`;
+}
+
+/** Las fechas de esta semana (de lunes a sábado; el domingo ya muestra la semana que viene). */
+const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+function semana() {
+  const hoy = new Date();
+  const lunes = new Date(hoy);
+  lunes.setDate(hoy.getDate() + (hoy.getDay() === 0 ? 1 : 1 - hoy.getDay()));
+  return Object.fromEntries(Object.keys(DIAS).map((id, i) => {
+    const f = new Date(lunes);
+    f.setDate(lunes.getDate() + i);
+    return [id, f];
+  }));
+}
+
+function calendario(s) {
+  const diasCon = new Set(filtrarGrupos(s.id, { modalidad: filtro.modalidad }).flatMap((g) => g.dias));
+  const fechas = semana();
+  const mes = MESES[fechas.lun.getMonth()];
+  return `
+    <div class="cal" role="group" aria-label="${esc(H.diaTitulo)}">
+      <div class="cal-top">
+        <span class="cal-aro" aria-hidden="true"></span><span class="cal-aro" aria-hidden="true"></span>
+        <b>${mes}</b><small>${esc(H.estaSemana)}</small>
+      </div>
+      <div class="cal-dias">
+        ${Object.entries(DIAS).map(([id, [, abr, nombre]]) => `
+        <button class="cal-dia ${id === HOY ? 'es-hoy' : ''}" type="button" data-dia="${id}" aria-pressed="${filtro.dia === id}"
+          aria-label="${nombre} ${fechas[id].getDate()}${diasCon.has(id) ? '' : ', sin clases'}" ${diasCon.has(id) ? '' : 'disabled'}>
+          <small>${abr}</small><b>${fechas[id].getDate()}</b>${diasCon.has(id) ? '<i></i>' : ''}
+        </button>`).join('')}
+      </div>
+      <p class="cal-pie"><i></i> ${esc(H.conClase)}</p>
+    </div>`;
+}
+
+function filtros(s) {
+  return `
+    ${edades(s)}
+    <div class="filtro-fila">
+      <span class="filtro-label">${esc(H.diaTitulo)}</span>
+      ${calendario(s)}
     </div>`;
 }
 
@@ -136,7 +190,7 @@ function menuSede(s, m) {
             <button class="ms-cerrar" type="button" aria-label="${esc(H.cerrar)}" data-menu-cerrar>${icono('cerrar')}</button>
           </header>
           <ul class="ms-lista">
-            ${op(`#sede/${s.id}/modalidades?ver=${modalidadElegida() ?? m.id}`, 'aparatos', H.menuModalidades, 0)}
+            ${op(`#sede/${s.id}/modalidades`, 'aparatos', H.menuModalidades, 0)}
             ${op(`#sede/${s.id}/ubicacion`, 'pin', H.menuUbicacion, 1)}
             ${op(`#sede/${s.id}/horarios?modalidad=${m.id}`, 'calendario', H.menuTodos, 2)}
           </ul>
@@ -241,13 +295,26 @@ export const vistaHorarios = {
       contarMonto(seg.parentElement.querySelector('[data-monto]'), Number(b.dataset.precio));
     });
 
+    // edad y día: solo se marcan (sin volver a pintar los filtros, así las columnas crecen con su transición)
     cajaFiltros.addEventListener('click', (e) => {
       const edad = e.target.closest('[data-edad]');
       const dia = e.target.closest('[data-dia]');
-      if (edad) filtro.edad = edad.dataset.edad === '' ? null : Number(edad.dataset.edad);
-      else if (dia) filtro.dia = filtro.dia === dia.dataset.dia ? null : dia.dataset.dia;
-      else return;
-      refrescar(true);
+      if (edad) {
+        const n = edad.dataset.edad === '' ? null : Number(edad.dataset.edad);
+        filtro.edad = filtro.edad === n ? null : n; // tocar la misma columna otra vez: todas las edades
+        cajaFiltros.querySelectorAll('[data-edad]').forEach((b) =>
+          b.setAttribute('aria-pressed', String(b.dataset.edad === '' ? filtro.edad == null : Number(b.dataset.edad) === filtro.edad)));
+        if (n != null && filtro.edad === n && !reducirMovimiento()) {
+          const kiki = edad.querySelector('.ec-kiki');
+          kiki?.classList.remove('brinca');
+          void kiki?.offsetWidth;
+          kiki?.classList.add('brinca');
+        }
+      } else if (dia) {
+        filtro.dia = filtro.dia === dia.dataset.dia ? null : dia.dataset.dia;
+        cajaFiltros.querySelectorAll('[data-dia]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.dia === filtro.dia)));
+      } else return;
+      refrescar(false);
     });
 
     return () => { if (menu?.open) menu.close(); };

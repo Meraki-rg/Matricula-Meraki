@@ -98,3 +98,169 @@
 
 .nota-precios .ic { flex: none; color: var(--turquesa-texto); }
 .total b small { font: 400 14px var(--font-body); color: var(--mute); }
+
+/* ── las edades: columnas altas de colores, con Kiki creciendo de una a otra ── */
+.edades { max-width: 640px; margin: 0 0 6px; }
+.edades-cab { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
+.edades-titulo { margin: 0; font-family: var(--font-display); font-size: 22px; }
+.edades-cols { display: flex; height: clamp(220px, 58vw, 320px); padding-left: 22px; }
+.edad-col {
+  --tam: 1;
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  margin-left: -22px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 16px 6px 0 30px;
+  container-type: inline-size; /* el número se ajusta al ancho de su columna */
+  border: 0;
+  border-radius: 56px 56px 20px 20px;
+  background:
+    radial-gradient(120% 60% at 30% 0%, rgba(255, 255, 255, .28), transparent 60%),
+    var(--c);
+  color: #FFFFFF;
+  text-align: left;
+  font: inherit;
+  overflow: hidden;
+  cursor: pointer;
+  box-shadow: -10px 0 18px -10px rgba(42, 38, 39, .45);
+  transition: flex-grow .55s var(--ease-spring), filter .35s, translate .35s var(--ease-spring);
+  -webkit-tap-highlight-color: transparent;
+}
+.edad-col:first-child { box-shadow: none; }
+.ec-num {
+  font-family: var(--font-display);
+  font-size: clamp(17px, 25cqi, 54px);
+  line-height: .9;
+  letter-spacing: -.02em;
+  white-space: nowrap;
+  color: rgba(255, 255, 255, .94);
+  text-shadow: 0 2px 0 rgba(0, 0, 0, .12);
+}
+.ec-anos { margin-top: 2px; font-weight: 700; font-size: clamp(12px, 15cqi, 18px); opacity: .9; }
+.ec-kiki {
+  position: absolute;
+  left: calc(50% + 11px);
+  bottom: -6px;
+  width: auto;
+  height: calc(64% * var(--tam));
+  max-width: none;
+  translate: -50% 0;
+  transform-origin: 50% 100%;
+  filter: drop-shadow(0 6px 8px rgba(0, 0, 0, .18));
+  transition: scale .5s var(--ease-spring), translate .5s var(--ease-spring);
+  pointer-events: none;
+}
+.ec-espejo { scale: -1 1; }
+.edad-col:hover { translate: 0 -4px; }
+.edad-col:focus-visible { outline: 3px solid var(--foco); outline-offset: 3px; z-index: 2; }
+@media (hover: hover) { .edades-cols:not(:has([aria-pressed=true])) .edad-col:hover { flex-grow: 1.35; } }
+.edad-col[aria-pressed=true] { flex-grow: 2; }
+.edad-col[aria-pressed=true] .ec-kiki { scale: 1.12; }
+.edad-col[aria-pressed=true] .ec-espejo { scale: -1.12 1.12; }
+.edades-cols:has([aria-pressed=true]) .edad-col:not([aria-pressed=true]) { filter: saturate(.55) brightness(1.08); }
+.edades-cols:has([aria-pressed=true]) .edad-col:not([aria-pressed=true]) .ec-kiki { scale: .9; }
+.edades-cols:has([aria-pressed=true]) .edad-col:not([aria-pressed=true]) .ec-espejo { scale: -.9 .9; }
+.motion .edad-col { animation: ec-sube .7s calc(.1s + var(--k) * .09s) var(--ease-spring) backwards; }
+@keyframes ec-sube { from { translate: 0 50px; opacity: 0; } to { translate: 0 0; opacity: 1; } }
+.motion .ec-kiki.brinca { animation: ec-brinca .7s var(--ease-spring); }
+@keyframes ec-brinca { 0% { translate: -50% 0; } 35% { translate: -50% -22px; } 65% { translate: -50% 0; } 82% { translate: -50% -6px; } 100% { translate: -50% 0; } }
+
+/* ── los días: la hoja de un calendario con las fechas de esta semana ── */
+.cal {
+  position: relative;
+  max-width: 480px;
+  margin-top: 8px;
+  border-radius: 20px;
+  background: var(--card);
+  box-shadow: var(--sombra);
+}
+.cal-top {
+  position: relative;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 18px 18px 12px;
+  border-radius: 20px 20px 0 0;
+  background: linear-gradient(180deg, #6E43A0, var(--morado));
+  color: var(--blanco);
+}
+.cal-top b { font-family: var(--font-display); font-size: 22px; text-transform: capitalize; }
+.cal-top small { font-size: 13px; font-weight: 700; opacity: .85; }
+/* los aros del calendario de pared */
+.cal-aro {
+  position: absolute;
+  top: -9px;
+  width: 10px;
+  height: 22px;
+  border-radius: 6px;
+  background: linear-gradient(90deg, #8E8A8B, #E9E6E7 45%, #9B9798);
+  box-shadow: 0 2px 2px rgba(0, 0, 0, .2);
+}
+.cal-aro:first-child { left: 26%; }
+.cal-aro:nth-child(2) { right: 26%; }
+.cal-dias { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; padding: 10px; }
+.cal-dia {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 0;
+  min-height: 70px;
+  padding: 8px 0 14px;
+  border: 0;
+  border-radius: 14px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+  box-shadow: inset 0 0 0 1px var(--line);
+  transition: background .2s, box-shadow .2s, scale .2s var(--ease-spring);
+}
+.cal-dia small { font-size: 12px; font-weight: 700; color: var(--mute); text-transform: uppercase; letter-spacing: .04em; }
+.cal-dia b { font-family: var(--font-display); font-size: 24px; line-height: 1.1; }
+.cal-dia i { position: absolute; bottom: 7px; width: 7px; height: 7px; border-radius: 50%; background: var(--turquesa); }
+.cal-dia:hover:not(:disabled) { box-shadow: inset 0 0 0 2px var(--turquesa); }
+.cal-dia:active:not(:disabled) { scale: .94; }
+.cal-dia[aria-pressed=true] { background: var(--turquesa); box-shadow: 0 4px 0 #2F8E8B; }
+.cal-dia[aria-pressed=true] small { color: var(--negro); }
+.cal-dia[aria-pressed=true] i { background: var(--blanco); }
+.cal-dia:disabled { cursor: not-allowed; color: #BDB8B9; background: repeating-linear-gradient(135deg, transparent 0 6px, rgba(42, 38, 39, .04) 6px 8px); }
+.cal-dia:disabled small { color: #CBC6C7; }
+/* hoy: el número encerrado en un circulito, como marcado con lapicero */
+.cal-dia.es-hoy b { position: relative; }
+.cal-dia.es-hoy b::after {
+  content: "";
+  position: absolute;
+  inset: -2px -8px;
+  border: 2.5px solid var(--lima-texto);
+  border-radius: 50% 46% 52% 48%;
+  rotate: -8deg;
+}
+.cal-pie { display: flex; align-items: center; gap: 6px; margin: 0; padding: 0 16px 12px; font-size: 13px; color: var(--mute); }
+.cal-pie i { width: 7px; height: 7px; border-radius: 50%; background: var(--turquesa); }
+
+/* el mini calendario de cada grupo: los días con clase, marcados */
+.cal-mini { position: relative; justify-self: start; padding: 8px 8px 8px; border-radius: 14px; background: var(--gris-claro); }
+.cal-mini-top { position: absolute; left: 0; right: 0; top: 0; height: 6px; border-radius: 14px 14px 0 0; background: var(--morado); }
+.cal-mini-top i { position: absolute; top: -4px; width: 5px; height: 10px; border-radius: 3px; background: linear-gradient(90deg, #8E8A8B, #E9E6E7 45%, #9B9798); }
+.cal-mini-top i:first-child { left: 28%; }
+.cal-mini-top i:last-child { right: 28%; }
+.dias-cal { gap: 3px; margin-top: 4px; }
+.dias-cal li {
+  width: 36px;
+  height: auto;
+  padding: 3px 0 4px;
+  border-radius: 10px;
+  display: grid;
+  gap: 0;
+  background: var(--blanco);
+  line-height: 1.1;
+}
+.dias-cal li small { font-size: 10px; font-weight: 700; color: var(--mute); }
+.dias-cal li b { font-family: var(--font-display); font-size: 15px; }
+.dias-cal li.si { background: var(--turquesa); color: var(--negro); box-shadow: 0 2px 0 #2F8E8B; }
+.dias-cal li.si small { color: rgba(0, 0, 0, .6); }
+.dias-cal .hoy-dia { outline: 2px solid var(--lima-texto); outline-offset: 1px; }

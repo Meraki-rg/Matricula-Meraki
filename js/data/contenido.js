@@ -104,6 +104,11 @@ export const CONTENIDO = {
     texto: 'Escoja la modalidad y, si quiere, filtre por edad o por día.',
     textoSolo: 'Filtre por edad o por día, si quiere.',
     todas: 'Ver todas las modalidades',
+    edadTitulo: 'Escoja la edad', // en la letra de títulos (sin tildes ni ¿)
+    edadTodas: 'Todas las edades',
+    diaTitulo: '¿Qué día le queda mejor?',
+    estaSemana: 'Esta semana',
+    conClase: 'Días con clase',
     // el menú de abajo (con una modalidad escogida): para ver lo demás de la sede
     menu: 'Más de la sede',
     menuTitulo: 'Sede {sede}',

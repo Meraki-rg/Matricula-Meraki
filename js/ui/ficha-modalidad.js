@@ -80,7 +80,7 @@ const card = (clave, lista, extra = '') => `
 /** La ficha completa de la modalidad (va dentro de la hoja, debajo de la escena de Kiki). */
 export function fichaHTML(m, sede) {
   const t = m.tarjetas;
-  const horarios = sede ? `#sede/${sede.id}/horarios?modalidad=${m.id}&solo=1` : `#sedes?horarios=${m.id}`;
+  const horarios = sede ? `#sede/${sede.id}/horarios?modalidad=${m.id}&solo=1` : `#modalidad/${m.id}`; // sin sede: la escoge
   const matricula = sede ? `#sede/${sede.id}/matricula?modalidad=${m.id}` : '#sedes';
   const otra = MODALIDADES.find((x) => x.id !== m.id); // para "Ver Competitiva" / "Ver Recreativa"
   return `
@@ -158,7 +158,7 @@ export function fichaHTML(m, sede) {
     <div class="f-cierre f-aparece">
       <p class="f-cierre-txt">${esc(sede ? TXT.cierre : TXT.cierreSinSede)}</p>
       <div class="f-cierre-btns">
-        <a class="btn f-btn-horarios" href="${horarios}">${sede ? `${icono('reloj')} ${esc(TXT.verHorarios)} · ${esc(m.horarios)}` : `${icono('pin')} ${esc(TXT.verSedes)} ${icono('derecha')}`}</a>
+        <a class="btn f-btn-horarios ${sede ? '' : 'f-btn-elegir'}" href="${horarios}">${sede ? `${icono('reloj')} ${esc(TXT.verHorarios)} · ${esc(m.horarios)}` : `${icono('check')} ${esc(TXT.quedarme.replace('{modalidad}', m.nombre))}`}</a>
         ${otra ? `<button class="btn f-btn-otra f-otra-${otra.id}" type="button" data-otra="${otra.id}"><span class="f-bolita" aria-hidden="true">${bolaHTML(GROSOR_MINI)}</span> ${esc(TXT.verOtra)} ${esc(otra.nombre)}</button>` : ''}
       </div>
       ${sede ? `<a class="btn ghost btn-chico" href="${matricula}">Matricular ${icono('derecha')}</a>` : ''}

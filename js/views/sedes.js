@@ -13,10 +13,10 @@ export const vistaSedes = {
   padre: () => ['#inicio', 'Inicio'],
   html: ({ query = {} } = {}) => {
     const horarios = getModalidad(query.horarios) ? query.horarios : null;
-    const cab = horarios ? { ...CONTENIDO.sedes, texto: CONTENIDO.sedes.textoHorarios } : CONTENIDO.sedes;
+    const cab = horarios ? { ...CONTENIDO.sedes, texto: CONTENIDO.sedes.textoHorarios.replace('{horarios}', getModalidad(horarios).horarios) } : CONTENIDO.sedes;
     return `
     <div class="pagina">
-      ${horarios ? '' : guia('sedes')}
+      ${guia('sedes')}
       ${encabezado(cab)}
       ${mapaHTML(SEDES, (s) => destino(s, horarios))}
     </div>`;

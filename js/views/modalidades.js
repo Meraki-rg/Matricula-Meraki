@@ -1,6 +1,7 @@
 import { CONTENIDO } from '../data/contenido.js';
 import { MODALIDADES } from '../data/modalidades.js';
-import { getSede } from '../services/grupos.js';
+import { modalidadElegida } from '../services/eleccion.js';
+import { getModalidad, getSede } from '../services/grupos.js';
 import { crearHistoria, historiaHTML, TONO } from '../ui/historia-modalidad.js';
 import { reducirMovimiento } from '../ui/movimiento.js';
 import { esc } from '../utils/format.js';
@@ -8,6 +9,20 @@ import { encabezado, guia } from './components.js';
 import { icono } from './icons.js';
 
 const T = CONTENIDO.modalidades;
+
+/** Al final de la página: qué sigue (escoger una modalidad, o si ya la escogió, la sede). */
+function siguiente() {
+  const m = getModalidad(modalidadElegida());
+  if (!m) return `
+        <section class="siguiente" data-reveal>
+          <p>${icono('mano')} ${esc(T.historia.siguiente)}</p>
+        </section>`;
+  return `
+        <section class="siguiente" data-reveal>
+          <p>${esc(T.historia.siguienteElegida.replace('{modalidad}', m.nombre))}</p>
+          <a class="btn" href="#sedes?horarios=${m.id}">${icono('pin')} ${esc(T.historia.siguienteBoton)} ${icono('derecha')}</a>
+        </section>`;
+}
 
 /** "¿No sabe cuál escoger?": un botón cápsula que abre las 3 preguntas. */
 function quiz() {
@@ -43,11 +58,7 @@ export const vistaModalidades = {
         ${s ? '' : guia('modalidades')}
         ${encabezado({ kicker: s ? `Sede ${s.nombre}` : 'Meraki', titulo: T.titulo, texto: T.texto })}
         ${historiaHTML(quiz())}
-        ${s ? '' : `
-        <section class="siguiente" data-reveal>
-          <p>${esc(T.historia.siguiente)}</p>
-          <a class="btn" href="#sedes">${esc(T.historia.siguienteBoton)} ${icono('derecha')}</a>
-        </section>`}
+        ${s ? '' : siguiente()}
       </div>`;
   },
   montar(root, { sede, query = {} } = {}) {

@@ -5,7 +5,8 @@ import { MATRICULA } from '../config/constants.js';
 import { abierto, edadTexto, filtrarGrupos, getModalidad, getSede, horaTexto, libres, ocupados, rangoTexto } from '../services/grupos.js';
 import { crc, esc, whatsapp } from '../utils/format.js';
 import { reducirMovimiento } from '../ui/movimiento.js';
-import { encabezado } from './components.js';
+import { modalidadElegida } from '../services/eleccion.js';
+import { encabezado, guia } from './components.js';
 import { icono } from './icons.js';
 
 const H = CONTENIDO.horarios;
@@ -112,13 +113,45 @@ function filtros(s) {
     </div>`;
 }
 
+/*
+ * El menú de la sede (cuando ya hay una modalidad escogida): un botón a la par de la modalidad que abre
+ * una hoja desde abajo (en compu, una tarjeta al centro) con Modalidades, Ubicación y Todos los horarios.
+ */
+function menuSede(s, m) {
+  const op = (href, ic, [titulo, texto], k) => `
+          <li style="--k:${k}"><a class="ms-op" href="${href}">
+            <span class="ms-ic">${icono(ic)}</span>
+            <span class="ms-txt"><b>${esc(titulo)}</b><small>${esc(texto)}</small></span>
+            ${icono('derecha')}
+          </a></li>`;
+  return `
+      <button class="btn ghost btn-chico ms-abrir" type="button" aria-haspopup="dialog" aria-controls="menuSede" data-menu-abrir>
+        ${icono('menu')} ${esc(H.menu)}
+      </button>
+      <dialog class="menu-sede" id="menuSede" aria-labelledby="t-menu-sede">
+        <div class="ms-hoja">
+          <span class="ms-asa" aria-hidden="true"></span>
+          <header class="ms-cab">
+            <h2 id="t-menu-sede">${esc(H.menuTitulo.replace('{sede}', s.nombre))}</h2>
+            <button class="ms-cerrar" type="button" aria-label="${esc(H.cerrar)}" data-menu-cerrar>${icono('cerrar')}</button>
+          </header>
+          <ul class="ms-lista">
+            ${op(`#sede/${s.id}/modalidades`, 'aparatos', H.menuModalidades, 0)}
+            ${op(`#sede/${s.id}/ubicacion`, 'pin', H.menuUbicacion, 1)}
+            ${op(`#sede/${s.id}/horarios?modalidad=${m.id}`, 'calendario', H.menuTodos, 2)}
+          </ul>
+        </div>
+      </dialog>`;
+}
+
 export const vistaHorarios = {
   id: 'horarios',
   nivel: 3,
   titulo: ({ sede }) => `Horarios · Sede ${getSede(sede).nombre}`,
   padre: ({ sede }) => [`#sede/${sede}`, `Sede ${getSede(sede).nombre}`],
   entrar({ query }) {
-    if (getModalidad(query.modalidad)) filtro.modalidad = query.modalidad;
+    const m = getModalidad(query.modalidad) ? query.modalidad : modalidadElegida();
+    if (m) filtro.modalidad = m;
     // ?solo=1 (desde la hoja de una modalidad): solo los horarios de esa modalidad, sin cambiar a la otra
     filtro.solo = Boolean(query.solo) && Boolean(getModalidad(query.modalidad));
     filtro.edad = null;
@@ -133,9 +166,10 @@ export const vistaHorarios = {
         <span class="tono-${m.color}" aria-current="true">${esc(m.horarios)}</span>
         <i class="seg-pastilla" aria-hidden="true"></i>
       </div>
-      <a class="link-todas" href="#sede/${s.id}/horarios?modalidad=${m.id}">${esc(H.todas)}</a>`;
+      ${menuSede(s, m)}`;
       return `
       <div class="pagina">
+        ${guia('horarios')}
         ${encabezado({ kicker: `Sede ${s.nombre}`, titulo: `${H.titulo} · ${m.horarios}`, texto: H.textoSolo, extra: solo })}
         <div class="filtros" data-filtros>${filtros(s)}</div>
         <div class="grupos" data-lista aria-live="polite">${lista(s)}</div>
@@ -149,6 +183,7 @@ export const vistaHorarios = {
       </div>`;
     return `
       <div class="pagina">
+        ${guia('horarios')}
         ${encabezado({ kicker: `Sede ${s.nombre}`, titulo: H.titulo, texto: H.texto, extra: seg })}
         <div class="filtros" data-filtros>${filtros(s)}</div>
         <div class="grupos" data-lista aria-live="polite">${lista(s)}</div>
@@ -160,6 +195,20 @@ export const vistaHorarios = {
     const caja = root.querySelector('[data-lista]');
     const cajaFiltros = root.querySelector('[data-filtros]');
     if (!filtro.solo) seg.dataset.pos = MODALIDADES.findIndex((m) => m.id === filtro.modalidad);
+
+    // el menú de la sede: se abre como hoja; se cierra con la X, tocando afuera, con Esc o al escoger
+    const menu = root.querySelector('.menu-sede');
+    const cerrarMenu = () => {
+      if (!menu?.open) return;
+      if (reducirMovimiento()) { menu.close(); return; }
+      menu.classList.add('cerrando');
+      setTimeout(() => { menu.classList.remove('cerrando'); menu.close(); }, 220);
+    };
+    root.querySelector('[data-menu-abrir]')?.addEventListener('click', () => menu.showModal());
+    menu?.addEventListener('click', (e) => {
+      if (e.target === menu || e.target.closest('[data-menu-cerrar]')) cerrarMenu();
+    });
+    menu?.addEventListener('cancel', (e) => { e.preventDefault(); cerrarMenu(); });
 
     const refrescar = (tambienFiltros) => {
       if (tambienFiltros) cajaFiltros.innerHTML = filtros(s);
@@ -199,6 +248,8 @@ export const vistaHorarios = {
       else return;
       refrescar(true);
     });
+
+    return () => { if (menu?.open) menu.close(); };
   },
 };
 

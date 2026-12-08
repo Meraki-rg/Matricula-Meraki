@@ -1,4 +1,5 @@
 import { CONTENIDO } from '../data/contenido.js';
+import { modalidadElegida } from '../services/eleccion.js';
 import { pasosActivos, state } from '../state/store.js';
 import { esc, palabras } from '../utils/format.js';
 import { icono } from './icons.js';
@@ -41,19 +42,30 @@ const CLAVE_CAMINO = 'meraki-camino';
 export function guardarCamino(c) {
   try { sessionStorage.setItem(CLAVE_CAMINO, c); } catch { /* sin almacenamiento */ }
 }
-const caminoActual = () => { try { return sessionStorage.getItem(CLAVE_CAMINO); } catch { return null; } };
+export const caminoActual = () => { try { return sessionStorage.getItem(CLAVE_CAMINO); } catch { return null; } };
 
-/** Los pasos del recorrido con el actual marcado (donde: modalidades, sedes o sede). Vacío si no aplica. */
+/** A dónde lleva cada paso ya hecho (con la modalidad escogida, si hay). */
+function enlacePaso(id) {
+  const m = modalidadElegida();
+  if (id === 'modalidades') return '#modalidades';
+  const equipo = caminoActual() === 'equipo';
+  if (id === 'elegida') return m ? `#modalidad/${m}` : equipo ? '#modalidad' : '#modalidades';
+  if (id === 'sedes') return m && !equipo ? `#sedes?horarios=${m}` : '#sedes';
+  return null;
+}
+
+/** Los pasos del recorrido con el actual marcado (donde: modalidades, elegida, sedes, sede, horarios…). Vacío si no aplica. */
 export function guia(donde) {
   const G = CONTENIDO.guia;
-  const pasos = G[caminoActual()];
+  const pasos = G[caminoActual()]?.map(([id, label]) => [id, label, enlacePaso(id)]);
   const i = pasos?.findIndex(([id]) => id === donde) ?? -1;
   if (i < 0) return '';
   return `
     <nav class="guia" aria-label="${esc(G.nombre)}: paso ${i + 1} de ${pasos.length}">
       <ol>
         ${pasos.map(([, label, href], k) => {
-          if (k < i) return `<li class="hecho"><a href="${href}"><b>${icono('check')}</b><span>${esc(label)}</span></a></li>`;
+          if (k < i && href) return `<li class="hecho"><a href="${href}"><b>${icono('check')}</b><span>${esc(label)}</span></a></li>`;
+          if (k < i) return `<li class="hecho"><b>${icono('check')}</b><span>${esc(label)}</span></li>`;
           return `<li class="${k === i ? 'aqui' : ''}" ${k === i ? 'aria-current="step"' : ''}><b>${k + 1}</b><span>${esc(label)}</span></li>`;
         }).join('')}
       </ol>

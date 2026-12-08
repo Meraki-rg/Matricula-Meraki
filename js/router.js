@@ -1,7 +1,8 @@
-import { getSede } from './services/grupos.js';
+import { getModalidad, getSede } from './services/grupos.js';
 import { reducirMovimiento } from './ui/movimiento.js';
 import { revelar } from './ui/revelar.js';
 import { vistaCupos } from './views/cupos.js';
+import { vistaElegida } from './views/elegida.js';
 import { vistaHorarios } from './views/horarios.js';
 import { vistaInicio } from './views/inicio.js';
 import { vistaMatricula } from './views/matricula.js';
@@ -22,6 +23,8 @@ import { icono } from './views/icons.js';
  *   #sede/:id/modalidades
  *   #sede/:id/matricula[?modalidad=] → matrícula con sede (y modalidad) preescogidas
  *   #modalidades                  → modalidades sin sede
+ *   #modalidad                    → escoger la modalidad (primer paso de quien ya es parte de Meraki)
+ *   #modalidad/:id                → "¡Excelente elección!": guarda la modalidad escogida y guía al siguiente paso
  *   #matricula                    → matrícula desde cero
  *   #cupos                        → vista interna de cupos
  */
@@ -71,7 +74,7 @@ function resolver(hash = location.hash) {
   const [ruta, qs = ''] = hash.replace(/^#\/?/, '').split('?');
   const [a, b, c] = ruta.split('/').filter(Boolean);
   const query = Object.fromEntries(new URLSearchParams(qs));
-  const r = (vista, sede = null) => ({ vista, params: { sede, query }, clave: `${vista.id}:${sede ?? ''}` });
+  const r = (vista, sede = null, modalidad = null) => ({ vista, params: { sede, modalidad, query }, clave: `${vista.id}:${sede ?? ''}:${modalidad ?? ''}` });
 
   if (a === 'sedes') return r(vistaSedes);
   if (a === 'sede' && getSede(b)) {
@@ -79,6 +82,7 @@ function resolver(hash = location.hash) {
     if (SUB_SEDE[c]) return r(SUB_SEDE[c], b);
   }
   if (a === 'modalidades') return r(vistaModalidades);
+  if (a === 'modalidad' && (!b || getModalidad(b))) return r(vistaElegida, null, b ?? null);
   if (a === 'matricula') return r(vistaMatricula);
   if (a === 'cupos') return r(vistaCupos);
   return r(vistaInicio);

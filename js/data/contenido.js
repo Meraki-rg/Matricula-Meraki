@@ -23,23 +23,51 @@ export const CONTENIDO = {
     titulo: '¡Los esperamos para empezar esta aventura gimnástica!',
     texto: 'Muchas gracias por su interés en nuestra academia. Para guiarle por el camino correcto, cuéntenos:',
     pregunta: '¿Ya forma parte de la familia Meraki?',
-    ctaPrincipal: 'Ya soy parte del equipo', // → escoger sede → menú de la sede
+    ctaPrincipal: 'Ya soy parte del equipo', // → escoger modalidad → escoger sede → menú de la sede
     ctaSecundario: 'Es mi primera vez', // → conocer las modalidades → escoger sede → menú de la sede
     pistaMouse: 'Mueva el mouse: la cinta le sigue',
   },
 
   // El recorrido que se muestra arriba de cada pantalla, según lo que se contestó en el inicio
+  // (los enlaces de cada paso se arman en components.js, con la modalidad que escogió)
   guia: {
     nombre: 'Su recorrido',
-    nuevo: [['modalidades', 'Modalidades', '#modalidades'], ['sedes', 'Sede', '#sedes'], ['sede', 'Matrícula']],
-    equipo: [['sedes', 'Sede', '#sedes'], ['sede', 'Matrícula']],
+    nuevo: [['modalidades', 'Conocer'], ['elegida', 'Elegir'], ['sedes', 'Sede'], ['horarios', 'Horario'], ['matricula', 'Matrícula']],
+    equipo: [['elegida', 'Modalidad'], ['sedes', 'Sede'], ['sede', 'Menú'], ['matricula', 'Matrícula']],
+  },
+
+  // "¡Excelente elección!": la página que confirma la modalidad escogida
+  elegida: {
+    kicker: 'Su modalidad',
+    titulo: '¡Excelente elección!',
+    texto: 'Ya guardamos su modalidad. Ahora le ayudamos a encontrar su lugar y su horario.',
+    tiempo: 'Tiempo',
+    ideal: 'Ideal para',
+    actividades: 'Actividades',
+    guardada: 'Guardada en este dispositivo',
+    sigueKicker: 'Su siguiente paso',
+    sigueTitulo: 'Vamos a encontrar su espacio',
+    paso1: 'Escoja la sede que le quede mejor',
+    paso2: 'Vea los horarios de {horarios} y escoja el suyo',
+    paso3: 'Matricule en menos de 3 minutos',
+    boton: 'Escoger mi sede',
+    cambiar: '¿Lo pensó mejor? Ver {otra}',
+    cambiarEquipo: 'Escoger otra modalidad',
+    paso2Equipo: 'En el menú de su sede vea horarios, ubicación y más',
+    // quien ya es parte de Meraki: escoge su modalidad antes de ir a la sede
+    escogerKicker: '¡Qué gusto verle de nuevo!',
+    escogerTitulo: '¿Cuál es su modalidad?',
+    escogerTexto: 'Escójala y le llevamos directo a lo de su sede.',
+    actual: 'La que escogió antes',
+    consultaTexto: '¿No está segura de cuál es? Repase las dos antes de escoger.',
+    consultar: 'Consultar modalidades',
   },
 
   sedes: {
     kicker: 'Meraki',
     titulo: 'Escoja su sede',
     texto: 'Tenemos dos sedes. Toque la suya para ver ubicación, modalidades, horarios y matrícula.',
-    textoHorarios: 'Toque su sede para ver los horarios de esta modalidad.',
+    textoHorarios: 'Toque su sede y le mostramos los horarios de {horarios}.',
   },
 
   menuSede: {
@@ -66,6 +94,13 @@ export const CONTENIDO = {
     texto: 'Escoja la modalidad y, si quiere, filtre por edad o por día.',
     textoSolo: 'Filtre por edad o por día, si quiere.',
     todas: 'Ver todas las modalidades',
+    // el menú de abajo (con una modalidad escogida): para ver lo demás de la sede
+    menu: 'Más de la sede',
+    menuTitulo: 'Sede {sede}',
+    menuModalidades: ['Modalidades', 'Recreativa y competitiva'],
+    menuUbicacion: ['Ubicación', 'Mapa y cómo llegar'],
+    menuTodos: ['Todos los horarios', 'De las dos modalidades'],
+    cerrar: 'Cerrar',
     vacio: 'No hay grupos con esos filtros. Pruebe con otra edad u otro día.',
     nivel: 'Nivel asignado por la entrenadora',
     niveles: 'Todas inician en el Nivel 1',
@@ -79,7 +114,8 @@ export const CONTENIDO = {
       titulo: 'Elige tu camino',
       texto: 'Toque una modalidad para conocerla.',
       // al final de la página: el siguiente paso del recorrido
-      siguiente: '¿Ya tiene una idea de cuál camino le gusta? El siguiente paso es escoger su sede.',
+      siguiente: 'Toque la modalidad que más le guste y, al final de su ficha, escójala como la suya.',
+      siguienteElegida: 'Ya escogió {modalidad}. ¡Sigamos con la sede!', // si ya había escogido una
       siguienteBoton: 'Escoger sede',
       // la hoja de cada modalidad (como el Canva de la academia)
       gimnasia: 'Gimnasia rítmica',
@@ -93,8 +129,8 @@ export const CONTENIDO = {
       cierre: 'Descubra los horarios que tenemos para esta modalidad', // con sede
       verHorarios: 'Ver horarios', // con sede: va directo a los horarios de esta modalidad en esa sede
       verOtra: 'Ver', // a la par de "Ver sedes": "Ver Competitiva" o "Ver Recreativa"
-      verSedes: 'Ver sedes', // sin sede: lleva a escoger la sede (y de ahí a sus horarios de esta modalidad)
-      cierreSinSede: 'Elija la sede de su preferencia y descubra los horarios que tenemos para usted', // sin sede, antes de "Ver sedes"
+      quedarme: '¡Me quedo con {modalidad}!', // sin sede: la escoge como su modalidad (y sigue a escoger la sede)
+      cierreSinSede: '¿Es la suya? Escójala y le ayudamos con el siguiente paso', // sin sede, antes de "¡Me quedo con…!"
     },
     quiz: {
       titulo: '¿No sabe cuál escoger?',

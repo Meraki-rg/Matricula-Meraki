@@ -62,7 +62,7 @@ function hero(intro) {
         <p class="hero-lead">${esc(i.texto)}</p>
         <p class="hero-pregunta" id="hero-pregunta">${esc(i.pregunta)}</p>
         <div class="hero-ctas" role="group" aria-labelledby="hero-pregunta">
-          <a class="btn btn-grande" href="#sedes?camino=equipo" data-magnet>${esc(i.ctaPrincipal)} ${icono('derecha')}</a>
+          <a class="btn btn-grande" href="#modalidad?camino=equipo" data-magnet>${esc(i.ctaPrincipal)} ${icono('derecha')}</a>
           <a class="btn btn-verde" href="#modalidades?camino=nuevo">${esc(i.ctaSecundario)} ${icono('derecha')}</a>
         </div>
         ${conMouse() ? `<p class="hero-pista">${icono('mano')} <span>${esc(i.pistaMouse)}</span></p>` : ''}

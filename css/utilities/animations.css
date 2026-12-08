@@ -115,9 +115,9 @@
 
 /* ── Decoraciones vivas ───────────────────────────────────────────────────── */
 .motion .sede-menu-deco img { animation: girar-lento 40s linear infinite; }
-/* la pelota de Naranjo late como un corazón */
-.motion .sede-menu-deco[data-aparato="pelota"] img { animation: latir 1.6s ease-in-out infinite; }
-@keyframes latir { 0%, 45%, 100% { scale: 1; } 12% { scale: 1.08; } 22% { scale: .98; } 32% { scale: 1.05; } }
+/* la bola de Naranjo se queda quieta; lo que se mueve son sus colores, como el hero pero más rápido */
+.motion .deco-bola::before { animation: girar-lento 7s linear infinite, bola-respira 4s ease-in-out infinite alternate; }
+@keyframes bola-respira { from { scale: .9; } to { scale: 1.15; } }
 /* el aro de San Ramón da vueltas y sus rayitas de colores giran */
 .motion .deco-aro { animation: girar-lento 70s linear infinite; }
 .deco-aro-rayas { transform-origin: 50px 50px; }

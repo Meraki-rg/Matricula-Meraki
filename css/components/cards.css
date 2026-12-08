@@ -96,6 +96,20 @@
 }
 
 .sede-menu-deco img, .deco-aro { display: block; width: 100%; height: auto; }
+/* la bola de Naranjo: los colores de la academia difuminados como el hero, más intensos, girando adentro */
+.deco-bola { position: relative; display: block; width: 100%; aspect-ratio: 1; overflow: hidden; border-radius: 50%; isolation: isolate; background: #50BBB8; }
+.deco-bola::before {
+  content: "";
+  position: absolute;
+  inset: -30%;
+  background:
+    radial-gradient(circle at 30% 30%, #C3D86F, transparent 45%),
+    radial-gradient(circle at 72% 34%, #50BBB8, transparent 45%),
+    radial-gradient(circle at 50% 74%, #8E52C4, transparent 50%),
+    radial-gradient(circle at 38% 62%, #5E348B, transparent 35%),
+    conic-gradient(#C3D86F, #50BBB8, #B084C0, #5E348B, #B084C0, #50BBB8, #C3D86F);
+  filter: blur(18px) saturate(1.6);
+}
 
 .chip-accion { text-decoration: none; color: var(--ink); }
 

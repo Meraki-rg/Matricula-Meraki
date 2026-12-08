@@ -140,36 +140,19 @@ a.casillero[data-neon]:is(:hover, :active, .abriendo) .cs-hueco::after {
   height: 36px;
   border: 3px solid #FFFFFF;
   border-radius: 50%;
-  overflow: hidden;
-  isolation: isolate;
-  background: var(--morado);
+  background: var(--neon-txt);
   color: #FFFFFF;
-  box-shadow: 0 3px 6px rgba(0, 40, 70, .35);
+  box-shadow: 0 3px 0 var(--neon-hondo), 0 0 0 0 rgba(var(--neon-glow), .7);
   transition: scale .25s var(--ease-spring);
 }
-.cs-ir::before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  inset: -35%;
-  background:
-    radial-gradient(circle at 28% 30%, #C3D86F, transparent 50%),
-    radial-gradient(circle at 74% 32%, #50BBB8, transparent 50%),
-    radial-gradient(circle at 50% 78%, #9B5CC9, transparent 55%),
-    conic-gradient(#C3D86F, #50BBB8, #B084C0, #5E348B, #B084C0, #50BBB8, #C3D86F);
-  filter: blur(2.5px) saturate(1.5);
-}
-.motion .cs-ir::before { animation: cs-color 3s linear infinite; }
-@keyframes cs-color { to { rotate: 1turn; } }
-.cs-ir .ic { width: 18px; height: 18px; filter: drop-shadow(0 1px 1.5px rgba(30, 10, 50, .6)); }
+.cs-ir .ic { width: 18px; height: 18px; }
 a.casillero:hover .cs-ir { scale: 1.15; }
-.motion [data-neon] .cs-hueco::after { animation: cs-neon 5s calc(var(--i) * .7s) infinite; }
-@keyframes cs-neon {
-  0%, 100% { opacity: .95; }
-  40% { opacity: .95; }
-  42% { opacity: .25; } 44% { opacity: .9; } 46% { opacity: .2; } 50% { opacity: 1; }
-  70% { opacity: .7; }
-  85% { opacity: 1; }
+.motion .cs-ir { animation: cs-ir 2.5s 2.5s infinite; }
+@keyframes cs-ir {
+  0% { box-shadow: 0 3px 0 var(--neon-hondo), 0 0 0 0 rgba(var(--neon-glow), .75); }
+  10% { scale: 1.14; }
+  20% { scale: 1; }
+  70%, 100% { box-shadow: 0 3px 0 var(--neon-hondo), 0 0 0 14px rgba(var(--neon-glow), 0); }
 }
 .cs-nina { cursor: pointer; }
 .cs-horarios { z-index: 1; } /* el mecate que cuelga queda por delante */
@@ -180,7 +163,7 @@ a.casillero:hover .cs-ir { scale: 1.15; }
   12%, 70% { opacity: 1; box-shadow: 0 0 4px 2px var(--neon), 0 0 14px 5px rgba(var(--neon-glow), .9), 0 0 32px 12px rgba(var(--neon-glow), .55), 0 0 56px 18px rgba(var(--neon-glow), .3), inset 0 0 18px 5px rgba(var(--neon-glow), .6); }
   100% { opacity: .95; }
 }
-.casilleros.despierta [data-neon] :is(.mf-escena, .cj-dibujo, .cs-matricula) { animation: cs-brinco .8s calc(var(--i) * .06s) both; }
+.casilleros.despierta [data-neon] :is(.mf-escena, .cj-dibujo, .cs-matricula) { animation: cs-brinco .8s both; }
 @keyframes cs-brinco {
   0%, 100% { transform: translateY(0); }
   15% { transform: translateY(2px) scale(1.03, .96); }

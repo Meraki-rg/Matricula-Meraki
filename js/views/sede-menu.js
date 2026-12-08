@@ -46,7 +46,7 @@ export const vistaSedeMenu = {
     const cambiar = `<a class="chip chip-accion" href="#sedes">${icono('cambiar')} ${esc(M.cambiar)}</a>`;
     return `
       <div class="pagina sede-menu tono-${s.color}">
-        <span class="sede-menu-deco" data-aparato="${s.aparato}" aria-hidden="true">${s.aparato === 'aro' ? aroDeco() : imagen(s.aparato, { lazy: false })}</span>
+        <span class="sede-menu-deco" data-aparato="${s.aparato}" aria-hidden="true">${s.aparato === 'aro' ? aroDeco() : s.aparato === 'pelota' ? '<span class="deco-bola"></span>' : imagen(s.aparato, { lazy: false })}</span>
         ${guia('sede')}
         ${encabezado({ kicker: M.kicker, titulo: s.nombre, texto: M.texto, extra: cambiar })}
         <!-- el mueble de madera pintada: cada opción es un cajón; los de las niñas en clase solo adornan;

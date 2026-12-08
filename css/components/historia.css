@@ -285,6 +285,9 @@
 
 /* ── la hoja (sheet) que sube desde abajo con la escena y la ficha ── */
 html:has(.hoja[open]) { overflow: hidden; }
+/* la hoja sola (desde el menú de Horarios): la sección no se ve, solo su hoja cuando se abre */
+.hoja-sola { position: absolute; width: 0; height: 0; overflow: hidden; }
+.hoja-sola .historia > :not(.hoja) { display: none; }
 .hoja {
   position: fixed;
   inset: auto 0 0;

@@ -90,3 +90,37 @@ legend {
 }
 
 .edad-txt { font-size: 20px; font-weight: 700; color: var(--mute); }
+
+/* ── los datos de la matrícula ── */
+.ayuda { display: block; margin: -2px 0 6px; font-size: 13px; color: var(--mute); }
+legend small { font: 400 14px var(--font-body); color: var(--mute); }
+legend.mini { font: 700 16px var(--font-body); color: var(--ink); margin: 18px 0 8px; }
+select { appearance: auto; }
+
+/* opciones como pastillas (radio o checkbox escondidos adentro) */
+.pastillas-ops { display: flex; flex-wrap: wrap; gap: 8px; }
+.pastilla { margin: 0; font-weight: 700; cursor: pointer; }
+.pastilla input { position: absolute; opacity: 0; width: 1px; height: 1px; min-height: 0; pointer-events: none; }
+.pastilla span {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 8px 18px;
+  border: 2px solid var(--line);
+  border-radius: 99px;
+  background: var(--gris-claro);
+  transition: background .2s, border-color .2s, color .2s;
+}
+.pastilla:hover span { border-color: #C5C2C2; }
+.pastilla input:checked + span { background: var(--morado); border-color: var(--morado); color: var(--blanco); }
+.pastilla input:checked + span::before { content: "✓"; margin-right: 6px; }
+.pastilla input:focus-visible + span { outline: 3px solid var(--foco); outline-offset: 2px; }
+
+.compromisos .chk { margin-top: 12px; }
+.marcar-todos { margin: 0 0 4px; }
+.fotos-permiso { margin-top: 22px; padding: 16px 18px; border-radius: 18px; background: var(--gris-claro); }
+.fotos-permiso p { margin: 0 0 6px; }
+.fotos-permiso legend.mini { margin-top: 10px; }
+
+/* la trampa para robots: fuera de la vista */
+.trampa { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }

@@ -17,6 +17,8 @@ export function mensajeRegistro(r) {
   return `Hola, acabo de matricular a ${r.nombre} en ${g.nombre} (${m.nombre}), ${horarioTexto(g)}, sede ${s.nombre}. Código: ${r.cod}. Matrícula ${crc(MATRICULA)} + mensualidad ${precioTexto(g)}${g.precios ? '. ¿Me confirman el monto según los días?' : `. Total a pagar: ${crc(MATRICULA + g.precio)}.`}`;
 }
 
+const F = CONTENIDO.formulario;
+
 export function pasoExito() {
   const r = ultimoRegistro();
   const msg = mensajeRegistro(r);
@@ -25,12 +27,14 @@ export function pasoExito() {
     <div class="ok">
       <div class="badge">${icono('check')}</div>
       <h2 tabindex="-1">¡Matrícula recibida!</h2>
-      <p class="lead">Código <b>${esc(r.cod)}</b>. Envíe este mensaje por WhatsApp junto con el comprobante de pago.</p>
+      <p class="lead">Código <b>${esc(r.cod)}</b>. Envíe este mensaje por WhatsApp junto con el comprobante de pago (SINPE móvil o transferencia).</p>
     </div>
+    ${r.enviada === false ? `<p class="aviso" role="alert">${esc(F.noEnviada)}</p>` : ''}
     <pre id="msg">${esc(msg)}</pre>
     <div class="acts acts-exito">
       <a class="btn btn-whatsapp" href="${whatsapp(CONTENIDO.contacto.whatsapp, msg)}" target="_blank" rel="noopener">${icono('whatsapp')} Enviar por WhatsApp</a>
       <button class="btn ghost" data-a="copiar">Copiar mensaje</button>
+      <a class="btn ghost" href="${esc(F.hojaAceptacion)}" target="_blank" rel="noopener">${icono('derecha')} ${esc(F.hojaAceptacionTexto)}</a>
       <button class="btn ghost" data-a="nueva">Matricular a otra persona</button>
     </div>`;
 }

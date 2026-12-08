@@ -13,10 +13,9 @@ const M = CONTENIDO.menuSede;
 const placa = (texto) => `<span class="cs-placa"><i class="cs-tornillo"></i><b>${texto}</b><i class="cs-tornillo"></i></span>`;
 
 /** Un cajón abierto (sin puerta): su nombre arriba y, adentro, lo suyo. */
-/** A dónde lleva cada cajón: con modalidad escogida, Modalidades abre su hoja y Horarios va solo a los suyos. */
+/** A dónde lleva cada cajón: Modalidades, siempre a la sección completa; con modalidad escogida, Horarios va solo a los suyos. */
 const destino = (s, clave) => {
   const m = modalidadElegida();
-  if (m && clave === 'modalidades') return `#sede/${s.id}/modalidades?ver=${m}`;
   if (m && clave === 'horarios') return `#sede/${s.id}/horarios?modalidad=${m}&solo=1`;
   return `#sede/${s.id}/${clave}`;
 };

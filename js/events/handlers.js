@@ -4,7 +4,9 @@ import { nuevaMatricula, pasoActual, pasosActivos, state } from '../state/store.
 import { edadDe } from '../utils/dates.js';
 import { render } from '../router.js';
 import { textoEdad } from '../views/steps/edad.js';
-import { leerDatos, validarDatos } from '../views/steps/datos.js';
+import { contacto, leerDatos, validarDatos } from '../views/steps/datos.js';
+import { CONTENIDO } from '../data/contenido.js';
+import { enviarMatricula, filaDeMatricula } from '../services/envio.js';
 
 const mostrarError = (msg) => {
   document.getElementById('err').textContent = msg;
@@ -25,7 +27,7 @@ function seleccionar(selector) {
 
 const acciones = {
   back() {
-    if (pasoActual() === 'datos') leerDatos();
+    if (['atleta', 'familia', 'reglamento'].includes(pasoActual())) leerDatos();
     irAPaso(state.paso - 1, 'atras');
   },
   next() {
@@ -33,25 +35,36 @@ const acciones = {
   },
   datos() {
     leerDatos();
-    const error = validarDatos(state.datos);
+    const error = validarDatos(pasoActual(), state.datos);
     if (error) return mostrarError(error);
     irAPaso(state.paso + 1, 'adelante');
   },
-  fin() {
+  async fin(boton) {
     if (!libres(getGrupo(state.grupo))) {
       return mostrarError('Este grupo se llenó. Vuelva atrás y escoja otro.');
     }
-    agregarRegistro({
+    if (boton.disabled) return;
+    const { _trampa, ...datos } = state.datos;
+    const registro = {
       cod: 'M-' + String(Date.now()).slice(-5),
       sede: state.sede,
       modalidad: state.modalidad,
       grupo: state.grupo,
       dias: state.dias,
       nac: state.nac,
-      ...state.datos,
+      ...datos,
+      ...contacto(datos),
       fecha: new Date().toLocaleString('es-CR'),
-    });
+    };
+    // a la hoja de cálculo de la academia (si está configurada); se guarda también en este navegador
+    boton.disabled = true;
+    boton.textContent = CONTENIDO.formulario.enviando;
+    registro.enviada = await enviarMatricula({ ...filaDeMatricula(registro), _trampa });
+    agregarRegistro(registro);
     irAPaso(pasosActivos().length, 'adelante');
+  },
+  todos() {
+    document.querySelectorAll('#app [name=compromisos]').forEach((c) => { c.checked = true; });
   },
   nueva() {
     nuevaMatricula();

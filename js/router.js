@@ -175,7 +175,7 @@ function festejarMenu() {
     capa.setAttribute('aria-hidden', 'true');
     capa.innerHTML = `
       <div class="mf-fondo"></div>
-      <div class="mf-texto"><b>${B.desbloqueo}</b><span>${B.desbloqueoTexto}</span></div>
+      <div class="mf-texto"><b>${B.desbloqueo}</b><span>${B.desbloqueoTexto}</span><small>${B.desbloqueoSeguir}</small></div>
       <span class="btn btn-chico bar-menu mf-boton">${icono('menu')}<span>${B.menu}</span></span>`;
     const boton = capa.querySelector('.mf-boton');
     Object.assign(boton.style, { left: `${r.left}px`, top: `${r.top}px`, width: `${r.width}px`, height: `${r.height}px` });
@@ -187,23 +187,30 @@ function festejarMenu() {
     const dy = innerHeight * 0.56 - (r.top + r.height / 2);
     const S = Math.min((innerWidth * 0.72) / r.width, 4.2);
     const centro = `translate(${dx}px, ${dy}px)`;
-    const total = 2600;
-    boton.animate([
-      { transform: `${centro} scale(0)`, offset: 0 },
-      { transform: `${centro} scale(${S * 1.12})`, offset: 0.14, easing: 'ease-in-out' },
-      { transform: `${centro} scale(${S * 0.96})`, offset: 0.2 },
-      { transform: `${centro} scale(${S})`, offset: 0.25 },
-      { transform: `${centro} scale(${S})`, offset: 0.58, easing: 'cubic-bezier(.6, 0, .3, 1)' },
-      { transform: 'translate(0, 0) scale(1)', offset: 1 },
-    ], { duration: total, fill: 'forwards' });
-    capa.querySelector('.mf-fondo').animate(
-      [{ opacity: 0 }, { opacity: 1, offset: 0.12 }, { opacity: 1, offset: 0.6 }, { opacity: 0 }],
-      { duration: total, fill: 'forwards' });
-    capa.querySelector('.mf-texto').animate(
-      [{ opacity: 0, transform: 'translateY(16px)' }, { opacity: 0, offset: 0.12 }, { opacity: 1, transform: 'none', offset: 0.24 }, { opacity: 1, offset: 0.52 }, { opacity: 0, transform: 'translateY(-10px)', offset: 0.62 }, { opacity: 0 }],
-      { duration: total, fill: 'forwards' });
+    // se queda grandote al centro casi 4 segundos para que dé tiempo de leer (tocar la pantalla lo adelanta)
+    const total = 6000;
+    const anims = [
+      boton.animate([
+        { transform: `${centro} scale(0)`, offset: 0 },
+        { transform: `${centro} scale(${S * 1.12})`, offset: 0.07, easing: 'ease-in-out' },
+        { transform: `${centro} scale(${S * 0.96})`, offset: 0.1 },
+        { transform: `${centro} scale(${S})`, offset: 0.12 },
+        { transform: `${centro} scale(${S})`, offset: 0.8, easing: 'cubic-bezier(.6, 0, .3, 1)' },
+        { transform: 'translate(0, 0) scale(1)', offset: 1 },
+      ], { duration: total, fill: 'forwards' }),
+      capa.querySelector('.mf-fondo').animate(
+        [{ opacity: 0 }, { opacity: 1, offset: 0.06 }, { opacity: 1, offset: 0.8 }, { opacity: 0 }],
+        { duration: total, fill: 'forwards' }),
+      capa.querySelector('.mf-texto').animate(
+        [{ opacity: 0, transform: 'translateY(16px)' }, { opacity: 0, offset: 0.06 }, { opacity: 1, transform: 'none', offset: 0.12 }, { opacity: 1, offset: 0.77 }, { opacity: 0, transform: 'translateY(-10px)', offset: 0.83 }, { opacity: 0 }],
+        { duration: total, fill: 'forwards' }),
+    ];
+    // tocar en cualquier lado: pasa de una a cuando se encoge hacia su lugar
+    capa.addEventListener('pointerdown', () => {
+      for (const a of anims) if (a.currentTime < total * 0.77) a.currentTime = total * 0.77;
+    }, { once: true });
 
-    setTimeout(() => {
+    anims[0].finished.catch(() => {}).then(() => {
       ctaBar.style.visibility = '';
       capa.remove();
       if (festejo === capa) festejo = null;
@@ -215,7 +222,7 @@ function festejarMenu() {
         { transform: 'translateY(-6px) scale(1.02)', offset: 0.7 },
         { transform: 'translateY(0) scale(1)' },
       ], { duration: 700, easing: 'ease-out' });
-    }, total);
+    });
   }, 700);
 }
 

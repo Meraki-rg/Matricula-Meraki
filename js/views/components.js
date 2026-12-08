@@ -1,3 +1,4 @@
+import { HOJA_URL } from '../config/constants.js';
 import { CONTENIDO } from '../data/contenido.js';
 import { modalidadElegida, sedeElegida } from '../services/eleccion.js';
 import { pasosActivos, state } from '../state/store.js';
@@ -110,4 +111,4 @@ export const acciones = (accion, habilitado = true, etiqueta = 'Continuar') => {
     </div>`;
 };
 
-export const nota = () => `<p class="note">${esc(CONTENIDO.matricula.nota)}</p>`;
+export const nota = () => `<p class="note">${esc(HOJA_URL ? CONTENIDO.matricula.nota : CONTENIDO.matricula.notaSinHoja)}</p>`;

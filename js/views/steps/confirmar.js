@@ -5,6 +5,7 @@ import { state } from '../../state/store.js';
 import { edadDe } from '../../utils/dates.js';
 import { crc, esc } from '../../utils/format.js';
 import { acciones } from '../components.js';
+import { contacto } from './datos.js';
 
 export function pasoConfirmar() {
   const g = getGrupo(state.grupo);
@@ -24,7 +25,7 @@ export function pasoConfirmar() {
       <dt>Horario</dt><dd>${esc(horarioTexto(g))}</dd>
       ${dias ? `<dt>Días</dt><dd>${esc(nombresDeDias(dias))} (${dias.length === 1 ? '1 día' : `${dias.length} días`})</dd>` : ''}
       <dt>Mensualidad</dt><dd>${esc(dias ? crc(mensual) : precioTexto(g))}</dd>
-      <dt>Encargado</dt><dd>${esc(d.enc)} · ${esc(d.tel)}</dd>
+      <dt>Contacto</dt><dd>${esc(contacto(d).enc)} · ${esc(contacto(d).tel)}</dd>
     </dl>
     ${m.nota ? `<p class="aviso">${esc(m.nota)}</p>` : ''}
     <div class="total">

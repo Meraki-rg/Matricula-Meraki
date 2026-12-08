@@ -2,6 +2,84 @@
 .pagina-edad .edades { max-width: 680px; }
 .edades-grande .edades-cols { height: clamp(330px, 62vh, 480px); }
 .edades-grande .ec-kiki { height: calc(70% * var(--tam)); }
+
+/* ── la varita de medir estatura: una regla a la par de Kiki con una barra que sube hasta su cabeza ──
+   La primera barra sube desde el piso; cada una de las demás arranca donde quedó la anterior
+   (--tam-antes) y sube hasta su Kiki. Las alturas son las mismas de .ec-kiki (64 % o 70 % de la
+   columna por su tamaño, menos los 6 px que Kiki se mete en el piso). */
+.edad-col { --alto-kiki: 64%; }
+.edades-grande .edad-col { --alto-kiki: 70%; }
+.ec-regla {
+  --h-ini: max(0px, calc(var(--alto-kiki) * var(--tam-antes, 0) - 6px));
+  --h-fin: calc(var(--alto-kiki) * var(--tam) - 6px);
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 8px;
+  width: 13px;
+  pointer-events: none;
+}
+/* la cinta de la regla, con sus rayitas (más larga cada 5) */
+.ec-regla::before {
+  content: '';
+  position: absolute;
+  inset: 24% 0 0;
+  border-radius: 7px 7px 0 0;
+  background:
+    repeating-linear-gradient(to top, rgba(255, 255, 255, .7) 0 2px, transparent 2px 50px) left / 100% 100% no-repeat,
+    repeating-linear-gradient(to top, rgba(255, 255, 255, .55) 0 2px, transparent 2px 10px) left / 55% 100% no-repeat,
+    rgba(255, 255, 255, .16);
+}
+.ec-barra {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: var(--h-fin);
+  border-radius: 7px 7px 0 0;
+  background:
+    repeating-linear-gradient(to top, var(--c) 0 2px, transparent 2px 50px) left / 100% 100% no-repeat,
+    repeating-linear-gradient(to top, var(--c) 0 2px, transparent 2px 10px) left / 55% 100% no-repeat,
+    #FFFFFF;
+  box-shadow: 0 2px 8px rgba(42, 38, 39, .2);
+}
+/* la tablita que baja hasta la cabeza */
+.ec-tope {
+  position: absolute;
+  left: -3px;
+  bottom: calc(100% - 4px);
+  width: calc(50cqi + 46px); /* hasta pasar el moñito (cqi no cuenta los 36 px de padding de la columna) */
+  height: 7px;
+  border-radius: 4px;
+  background: #FFFFFF;
+  box-shadow: 0 3px 5px -1px rgba(42, 38, 39, .3);
+}
+.motion .edad-col:not(.mide) .ec-barra { height: var(--h-ini); }
+.motion .edad-col.mide .ec-barra { animation: ec-mide 1.1s cubic-bezier(.3, 1.22, .55, 1) both; }
+.motion .edad-col.mide .ec-tope { animation: ec-tope 1.1s ease-out both; }
+@keyframes ec-mide { from { height: var(--h-ini); } to { height: var(--h-fin); } }
+/* al tocar la cabeza, la tablita da un saltito */
+@keyframes ec-tope { 0%, 72% { translate: 0 0; } 84% { translate: 0 -5px; } 100% { translate: 0 0; } }
+
+/* en el cel: las columnas se deslizan de lado (una al centro y las otras asomándose) */
+.edades-puntos, .edades-desliza { display: none; }
+@media (max-width: 599px) {
+  .edades-grande .edades-cols {
+    margin-inline: calc(-1 * max(4vw, 16px));
+    padding: 6px 16vw 0 calc(16vw + 22px);
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+  .edades-grande .edades-cols::-webkit-scrollbar { display: none; }
+  .edades-grande .edad-col { flex: 0 0 68vw; scroll-snap-align: center; scroll-snap-stop: always; }
+  .edades-puntos { display: flex; justify-content: center; gap: 8px; margin-top: 14px; }
+  .edades-puntos i { width: 8px; height: 8px; border-radius: 99px; background: #D9D4D6; transition: width .35s var(--ease-spring), background .3s; }
+  .edades-puntos i.on { width: 24px; background: var(--c); }
+  .edades-desliza { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 8px 0 0; font-size: 14px; color: var(--mute); }
+  .edades-desliza .ic { width: 16px; height: 16px; }
+}
 .edad-saltar {
   display: flex;
   align-items: center;

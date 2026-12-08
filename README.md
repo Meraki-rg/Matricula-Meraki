@@ -12,7 +12,7 @@ Sitio de matrícula para las familias de la academia (sedes **Naranjo** y **San 
 | `#sede/:id/ubicacion` | Dirección, botones a Google Maps / Waze / WhatsApp y mapa a pedido |
 | `#sede/:id/horarios?modalidad=competitiva` | Grupos por modalidad, filtros por edad y día, cupos |
 | `#sede/:id/modalidades` · `#modalidades` | Recreativa vs Competitiva + mini test "¿No sabe cuál escoger?" |
-| `#sede/:id/matricula` | Matrícula con la sede ya escogida (pasos: modalidad → edad → grupo → datos → confirmar) |
+| `#sede/:id/matricula` | Matrícula con la sede ya escogida (pasos: modalidad → edad → grupo → atleta → familia → reglamento → confirmar) |
 | `#matricula` | Matrícula completa, empezando por la sede |
 | `#cupos` | Vista interna de la academia: cupos y matrículas guardadas |
 
@@ -22,7 +22,8 @@ Sitio de matrícula para las familias de la academia (sedes **Naranjo** y **San 
 - **Sedes:** `js/data/sedes.js` (dirección, enlaces de mapas).
 - **Modalidades:** `js/data/modalidades.js`.
 - **Grupos, horarios, precios y cupos:** `js/data/grupos.js`.
-- **Precio de matrícula:** `js/config/constants.js`.
+- **Precio de matrícula y hoja de cálculo de las matrículas (`HOJA_URL`):** `js/config/constants.js`.
+- **Preguntas del formulario y reglamento:** `js/data/contenido.js` (`formulario`); columnas de la hoja en `js/services/envio.js`.
 - **Colores y fuentes:** `css/base/variables.css` y `css/base/typography.css`.
 
 ## Estructura
@@ -67,5 +68,5 @@ O con la extensión **Live Server** de VS Code (clic derecho en `index.html` →
 ## Notas
 
 - **Fuentes:** Mont Heavy y Mont ExtraLight son versiones *DEMO*; las letras con tilde, ñ, ¿ ¡ se muestran con la fuente del sistema. Para usar la tipografía completa hay que comprar la licencia.
-- **Datos:** horarios y precios 2026 tomados del Canva; los cupos todavía son de ejemplo y las matrículas solo se guardan en el navegador (`localStorage`). El siguiente paso es conectarlo a una base de datos.
+- **Datos:** horarios y precios 2026 tomados del Canva; los cupos todavía son de ejemplo. Las matrículas se mandan a una hoja de cálculo de Google Drive (una pestaña por sede) con Google Apps Script: ver [`apps-script/LEEME.md`](apps-script/LEEME.md). Mientras `HOJA_URL` esté vacía, solo se guardan en el navegador (`localStorage`).
 - `recursos_meraki/` contiene los originales de marca (pesados); el sitio solo usa `assets/`.

@@ -52,9 +52,12 @@ export const edadTexto = (g) =>
 export function enlacesMapa(s) {
   const q = encodeURIComponent(s.mapa);
   return {
-    maps: s.maps || `https://www.google.com/maps/search/?api=1&query=${q}`,
+    // Google Maps abre con la sede como destino (y la ruta desde donde está la persona)
+    maps: s.maps || `https://www.google.com/maps/dir/?api=1&destination=${q}`,
     waze: s.waze || `https://waze.com/ul?q=${q}&navigate=yes`,
     embed: `https://www.google.com/maps?q=${q}&output=embed`,
+    /** El mapa de adentro con la ruta desde un punto (lat, lng) hasta la sede. */
+    ruta: (lat, lng) => `https://maps.google.com/maps?saddr=${lat},${lng}&daddr=${q}&output=embed`,
   };
 }
 

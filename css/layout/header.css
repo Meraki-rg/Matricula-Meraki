@@ -69,7 +69,7 @@ body[data-vista=inicio] .marca img { view-transition-name: none; }
 }
 
 /* el Menú recién desbloqueado: grandote al centro, luego se encoge a su lugar (js/router.js) */
-.menu-festejo { position: fixed; inset: 0; z-index: 1000; pointer-events: none; }
+.menu-festejo { position: fixed; inset: 0; z-index: 1000; cursor: pointer; } /* tocarla adelanta la animación */
 .mf-fondo {
   position: absolute;
   inset: 0;
@@ -88,6 +88,7 @@ body[data-vista=inicio] .marca img { view-transition-name: none; }
 }
 .mf-texto b { font-family: var(--font-display); font-size: clamp(28px, 8vw, 44px); line-height: 1.05; color: var(--morado); }
 .mf-texto span { font-size: 17px; color: var(--ink); text-wrap: balance; }
+.mf-texto small { margin-top: 4px; font-size: 13px; font-weight: 700; color: var(--mute); }
 .mf-boton {
   position: fixed;
   margin: 0;

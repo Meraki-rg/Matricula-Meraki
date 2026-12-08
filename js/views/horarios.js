@@ -7,6 +7,7 @@ import { crc, esc, whatsapp } from '../utils/format.js';
 import { reducirMovimiento } from '../ui/movimiento.js';
 import { diasDeGrupo, guardarDiasDeGrupo, diaElegido, edadElegida, guardarDia, guardarEdad, guardarModalidad, modalidadElegida } from '../services/eleccion.js';
 import { colorEdad, HOY, MESES, rangoDe, rangos, semana, textoRango } from '../ui/edades.js';
+import { crearHistoria, historiaHTML } from '../ui/historia-modalidad.js';
 import { encabezado, guia } from './components.js';
 import { icono } from './icons.js';
 
@@ -158,10 +159,12 @@ const filtros = (s) => busqueda(s);
 /*
  * El menú de la sede (cuando ya hay una modalidad escogida): un botón a la par de la modalidad que abre
  * una hoja desde abajo (en compu, una tarjeta al centro) con Modalidades, Ubicación y Todos los horarios.
+ * Modalidades no se va de la página: abre encima la hoja de la modalidad (la misma de la sección
+ * Modalidades, que va escondida en .hoja-sola) y al cerrarla sigue a la vista el menú.
  */
 function menuSede(s, m) {
-  const op = (href, ic, [titulo, texto], k) => `
-          <li style="--k:${k}"><a class="ms-op" href="${href}">
+  const op = (href, ic, [titulo, texto], k, extra = '') => `
+          <li style="--k:${k}"><a class="ms-op" href="${href}" ${extra}>
             <span class="ms-ic">${icono(ic)}</span>
             <span class="ms-txt"><b>${esc(titulo)}</b><small>${esc(texto)}</small></span>
             ${icono('derecha')}
@@ -178,12 +181,13 @@ function menuSede(s, m) {
             <button class="ms-cerrar" type="button" aria-label="${esc(H.cerrar)}" data-menu-cerrar>${icono('cerrar')}</button>
           </header>
           <ul class="ms-lista">
-            ${op(`#sede/${s.id}/modalidades`, 'aparatos', H.menuModalidades, 0)}
+            ${op(`#sede/${s.id}/modalidades`, 'aparatos', H.menuModalidades, 0, `data-ver-modalidad="${m.id}" aria-haspopup="dialog"`)}
             ${op(`#sede/${s.id}/ubicacion`, 'pin', H.menuUbicacion, 1)}
             ${op(`#sede/${s.id}/horarios?modalidad=${m.id}`, 'calendario', H.menuTodos, 2)}
           </ul>
         </div>
-      </dialog>`;
+      </dialog>
+      <div class="hoja-sola">${historiaHTML()}</div>`;
 }
 
 export const vistaHorarios = {
@@ -248,7 +252,23 @@ export const vistaHorarios = {
       setTimeout(() => { menu.classList.remove('cerrando'); menu.close(); }, 220);
     };
     root.querySelector('[data-menu-abrir]')?.addEventListener('click', () => menu.showModal());
+    const secHoja = root.querySelector('.hoja-sola [data-historia]');
+    const historia = secHoja ? crearHistoria(secHoja, { sede: s, soloHoja: true }) : null;
+    // un botón de la hoja que lleva a esta misma pantalla: solo cierra la hoja y el menú
+    secHoja?.addEventListener('click', (e) => {
+      const a = e.target.closest('a[href^="#"]');
+      if (!a || a.getAttribute('href') !== location.hash) return;
+      e.preventDefault();
+      historia.cerrar();
+      cerrarMenu();
+    });
     menu?.addEventListener('click', (e) => {
+      const ver = e.target.closest('[data-ver-modalidad]');
+      if (ver && historia) {
+        e.preventDefault();
+        historia.elegir(ver.dataset.verModalidad);
+        return;
+      }
       if (e.target === menu || e.target.closest('[data-menu-cerrar]')) cerrarMenu();
     });
     menu?.addEventListener('cancel', (e) => { e.preventDefault(); cerrarMenu(); });
@@ -309,7 +329,10 @@ export const vistaHorarios = {
       refrescar(true);
     });
 
-    return () => { if (menu?.open) menu.close(); };
+    return () => {
+      historia?.destruir();
+      if (menu?.open) menu.close();
+    };
   },
 };
 

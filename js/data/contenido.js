@@ -71,7 +71,7 @@ export const CONTENIDO = {
   },
 
   // el botón de arriba a la derecha: lleva al menú de la sede (o a escoger sede si todavía no tiene)
-  barra: { menu: 'Menú', desbloqueo: '¡Desbloqueó el menú!', desbloqueoTexto: 'Desde aquí puede ver las modalidades, la ubicación y los horarios de su sede.', aria: 'Ir al menú de la sede {sede}', ariaSinSede: 'Escoger sede' },
+  barra: { menu: 'Menú', desbloqueo: '¡Desbloqueó el menú!', desbloqueoTexto: 'Desde aquí puede ver las modalidades, la ubicación y los horarios de su sede.', desbloqueoSeguir: 'Toque la pantalla para continuar', aria: 'Ir al menú de la sede {sede}', ariaSinSede: 'Escoger sede' },
 
   sedes: {
     kicker: 'Meraki',
@@ -95,6 +95,10 @@ export const CONTENIDO = {
     maps: 'Abrir en Google Maps',
     waze: 'Abrir en Waze',
     verMapa: 'Mostrar mapa aquí',
+    verMapaTexto: 'Con la ruta desde donde usted está hasta la sede',
+    buscando: 'Buscando dónde está…',
+    sinUbicacion: 'No pudimos ver dónde está: le mostramos la sede en el mapa.',
+    conRuta: 'La ruta desde donde está usted hasta la sede.',
     foto: 'Foto de la sede pendiente', // TODO: foto de la fachada o del salón
     whatsapp: 'Escribir por WhatsApp',
   },
@@ -104,6 +108,7 @@ export const CONTENIDO = {
     edadTitulo: 'Escoja la edad',
     edadTexto: 'Toque la edad de su atleta y le mostramos los grupos que son para ella.',
     todas: 'Ver todas las edades',
+    desliza: 'Deslice para ver las demás edades',
     okTitulo: '¡Perfecto!',
     okTexto: 'Ya guardamos la edad. Ahora escojamos el día.',
     okGrupos: 'Hay {n} de {modalidad} para {edad} en la sede de {sede}.',
@@ -198,7 +203,38 @@ export const CONTENIDO = {
   },
 
   matricula: {
-    nota: 'Horarios y precios 2026. Por ahora las matrículas de prueba solo se guardan en este navegador.',
+    nota: 'Horarios y precios 2026.',
+    notaSinHoja: 'Horarios y precios 2026. Por ahora las matrículas de prueba solo se guardan en este navegador.',
+  },
+
+  // Las preguntas de la matrícula (las mismas del formulario de Google de San Ramón 2025).
+  // TODO: confirmar si Naranjo usa el mismo reglamento y la misma hoja de aceptación.
+  formulario: {
+    atleta: { titulo: 'La atleta', texto: 'Los datos de la niña o el niño que se matricula. Los campos con * son obligatorios.' },
+    familia: { titulo: 'La familia', texto: 'Al menos una persona con nombre y teléfono. Los campos con * son obligatorios.' },
+    reglamento: {
+      titulo: 'Reglamento',
+      texto: 'Antes de terminar, lea con atención el reglamento interno de la academia.',
+      leer: 'Leer el reglamento',
+      enlace: 'https://drive.google.com/file/d/1QRCVPi8EP5gcq4lVfNtdDy7sas7WQXQ2/view?usp=sharing',
+      pregunta: 'He leído y comprendido el reglamento y con seguridad puedo indicar que:',
+      compromisos: [
+        'Tengo claras las fechas estipuladas para el pago de la mensualidad.',
+        'Me queda claro que los días feriados no hay clase, y las fechas de salida y entrada de vacaciones.',
+        'Soy consciente de cómo debe ir la atleta a sus clases y qué debe llevar.',
+        'Me comprometo a llevar a la atleta a tiempo y sin falta a sus entrenamientos.',
+        'Leí y comprendí el reglamento y el código ético, y sé que si los incumplimos no podremos asistir más a la academia.',
+        'Me comprometo a llevar la hoja de aceptación firmada a la academia en un plazo no mayor a 15 días después de iniciar los entrenamientos.',
+      ],
+      todos: 'Marcar todos',
+      grupal: '¿Desea que la atleta sea tomada en cuenta para la modalidad grupal? (solo indica el interés, no asegura su participación)',
+      fotosTitulo: 'Autorización para publicar imágenes de la atleta',
+      fotosTexto: 'La academia solicita su consentimiento para publicar fotos o videos de la atleta en entrenamientos, competencias y otras actividades, con fines publicitarios, informativos o pedagógicos, en sus redes sociales.',
+    },
+    hojaAceptacion: 'https://drive.google.com/file/d/1c3oN9e_59XB8EGEaKVfg2rmiedVro8EN/view?usp=sharing',
+    hojaAceptacionTexto: 'Descargar la hoja de aceptación',
+    enviando: 'Enviando…',
+    noEnviada: 'No pudimos enviar la matrícula a la academia (revise el internet). Envíe el mensaje por WhatsApp para que no se pierda.',
   },
 
   precios: {

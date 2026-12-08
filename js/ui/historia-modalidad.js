@@ -221,7 +221,11 @@ function mitadAro(adelante) {
 /**
  * Arma la sección. Devuelve elegir(id) (para que el quiz pueda abrir una modalidad) y destruir().
  */
-export function crearHistoria(sec, { sede = null, abrir = null } = {}) {
+/*
+ * soloHoja: la sección va escondida y solo se usa su hoja (por ejemplo desde el menú de Horarios):
+ * sin la entrada de las bolitas ni la cuerda.
+ */
+export function crearHistoria(sec, { sede = null, abrir = null, soloHoja = false } = {}) {
   const caminos = sec.querySelector('[data-caminos]');
   const hoja = sec.querySelector('[data-hoja]');
   const escena = sec.querySelector('.modo-escena');
@@ -246,7 +250,7 @@ export function crearHistoria(sec, { sede = null, abrir = null } = {}) {
   let vidaFicha = null; // las animaciones de la ficha (flechas, pelota, mazas, aro, zapatitos)
 
   // ── la cuerda colgada del título ──
-  const cuerda = crearCuerda(sec, sec.querySelector('#t-historia'));
+  const cuerda = soloHoja ? { sacudir() {}, destruir() {} } : crearCuerda(sec, sec.querySelector('#t-historia'));
 
   // ── cinta de la escena (en la hoja) ──
   let camino = null;
@@ -872,7 +876,7 @@ export function crearHistoria(sec, { sede = null, abrir = null } = {}) {
     // (las bolitas quedan quietas detrás, sin la entrada)
     listos();
     elegir(abrir, { deUna: true });
-  } else if (reducirMovimiento()) {
+  } else if (soloHoja || reducirMovimiento()) {
     listos();
   } else {
     entrar();
@@ -880,6 +884,7 @@ export function crearHistoria(sec, { sede = null, abrir = null } = {}) {
 
   return {
     elegir,
+    cerrar: cerrarHoja,
     destruir() {
       cancelAnimationFrame(raf);
       raf = 0;

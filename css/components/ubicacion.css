@@ -60,6 +60,14 @@
   box-shadow: var(--sombra);
 }
 
+.mapa-boton-txt { display: grid; gap: 2px; text-align: center; }
+.mapa-boton-txt small { font-size: 13px; font-weight: 400; color: var(--mute); }
+.mapa-boton:disabled { cursor: progress; }
+.mapa-boton:disabled .mapa-pin { animation: pin-brinca .8s ease-in-out infinite alternate; }
+@keyframes pin-brinca { to { translate: 0 -8px; } }
+.mapa-nota { margin: -6px 0 0; font-size: 14px; color: var(--mute); }
+@media (min-width: 820px) { .mapa-nota { grid-column: 2; } }
+
 .mapa-pin {
   width: 70px;
   height: 70px;

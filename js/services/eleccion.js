@@ -18,14 +18,14 @@ export function modalidadElegida() {
   } catch { return null; }
 }
 
-/** La última sede que visitó (para el botón de Menú de arriba). */
+/** La sede que escogió en esta visita (para el botón de Menú de arriba: aparece hasta que escoge sede). */
 export function guardarSede(id) {
   if (!getSede(id)) return;
-  try { localStorage.setItem(CLAVE_SEDE, id); } catch { /* sin almacenamiento */ }
+  try { sessionStorage.setItem(CLAVE_SEDE, id); } catch { /* sin almacenamiento */ }
 }
 export function sedeElegida() {
   try {
-    const id = localStorage.getItem(CLAVE_SEDE);
+    const id = sessionStorage.getItem(CLAVE_SEDE);
     return getSede(id) ? id : null;
   } catch { return null; }
 }

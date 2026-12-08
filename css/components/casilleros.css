@@ -101,8 +101,13 @@
 [data-neon="morado"] { --neon: #B57BFF; --neon-centro: #F0E2FF; --neon-glow: 150, 80, 240; --neon-txt: #5E348B; --neon-hondo: #45246A; }
 [data-neon] { --neon-glow: 120, 215, 250; } /* el halo, siempre celeste */
 [data-neon] .cs-placa b { color: var(--ink); }
+[data-neon] .cs-placa b { overflow: visible; } /* que el brillito de las letras no se corte */
 .motion [data-neon] .cs-placa b { animation: cs-halo-letra 3.6s ease-in-out infinite; }
-@keyframes cs-halo-letra { 0%, 100% { color: var(--ink); } 50% { color: var(--neon-txt); } }
+/* los nombres se encienden en celeste junto con el halo, con su propio brillito */
+@keyframes cs-halo-letra {
+  0%, 100% { color: var(--ink); text-shadow: none; }
+  50% { color: #1F9AD6; text-shadow: 0 0 6px rgba(120, 215, 250, .95), 0 0 14px rgba(120, 215, 250, .75), 0 0 24px rgba(120, 215, 250, .45); }
+}
 [data-neon] .cs-hueco::after {
   content: "";
   position: absolute;

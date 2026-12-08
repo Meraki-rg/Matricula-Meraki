@@ -298,6 +298,35 @@
 .elegir-actual .ic { width: 14px; height: 14px; stroke-width: 3; }
 .motion .elegir-lista li { animation: elegida-sube .5s calc(.25s + var(--k) * .1s) cubic-bezier(.22, 1, .36, 1) both; }
 
+/* "¿Le ayudamos a decidir?": un botón discreto con su flechita; al abrirlo, la tarjeta naranja */
+.elegida-ayuda { margin: 22px 0 0; text-align: center; }
+.ea-boton {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 99px;
+  color: #B5560C;
+  font-weight: 700;
+  font-size: 15px;
+  list-style: none;
+  cursor: pointer;
+  box-shadow: inset 0 0 0 2px rgba(240, 130, 40, .35);
+  transition: background .2s, box-shadow .2s;
+  -webkit-tap-highlight-color: transparent;
+}
+.ea-boton::-webkit-details-marker { display: none; }
+.ea-boton:hover { background: #FFF1E2; box-shadow: inset 0 0 0 2px rgba(240, 130, 40, .6); }
+.ea-boton:focus-visible { outline: 3px solid var(--foco); outline-offset: 3px; }
+.ea-boton .ic { width: 18px; height: 18px; transition: rotate .35s var(--ease-spring); }
+.elegida-ayuda[open] .ea-boton { background: #FFF1E2; }
+.elegida-ayuda[open] .ea-boton .ic { rotate: 180deg; }
+.elegida-ayuda .elegida-consulta { margin-top: 14px; text-align: left; }
+.motion .elegida-ayuda[open] .elegida-consulta { animation: ea-abre .45s cubic-bezier(.22, 1, .36, 1) both; }
+.motion .elegida-ayuda[open] .ec-ic { animation: ec-hola 1s .15s var(--ease-spring) both; }
+@keyframes ea-abre { from { opacity: 0; translate: 0 -10px; scale: .97; } to { opacity: 1; translate: 0 0; scale: 1; } }
+
 /* "Consultar modalidades": una tarjeta naranja, alegre */
 .elegida-consulta {
   position: relative;
@@ -336,7 +365,6 @@
   rotate: -6deg;
 }
 .ec-ic .ic { width: 28px; height: 28px; }
-.motion .elegida-consulta.visto .ec-ic { animation: ec-hola 1s .2s var(--ease-spring) both; }
 @keyframes ec-hola { 0% { rotate: -40deg; scale: .4; } 60% { rotate: 8deg; scale: 1.1; } 100% { rotate: -6deg; scale: 1; } }
 .ec-txt b { display: block; font-family: var(--font-display); font-size: 19px; line-height: 1.15; color: #A34A06; }
 .elegida-consulta .ec-txt p { margin: 2px 0 0; color: #7A4A20; font-size: 15px; text-wrap: balance; }

@@ -1,5 +1,6 @@
 import { CONTENIDO } from '../data/contenido.js';
 import { MODALIDADES } from '../data/modalidades.js';
+import { modalidadElegida } from '../services/eleccion.js';
 import { bolaHTML, GROSOR_MINI } from './rayas.js';
 import { img } from '../views/components.js';
 import { icono } from '../views/icons.js';
@@ -156,13 +157,37 @@ export function fichaHTML(m, sede) {
     ${m.nota ? `<p class="f-nota f-aparece">${esc(m.nota)}</p>` : ''}
 
     <div class="f-cierre f-aparece">
-      <p class="f-cierre-txt">${esc(sede ? TXT.cierre : TXT.cierreSinSede)}</p>
+      ${cierre(m, sede, horarios, matricula)}
       <div class="f-cierre-btns">
-        <a class="btn f-btn-horarios ${sede ? '' : 'f-btn-elegir'}" href="${horarios}">${sede ? `${icono('reloj')} ${esc(TXT.verHorarios)} · ${esc(m.horarios)}` : `${icono('check')} ${esc(TXT.quedarme.replace('{modalidad}', m.nombre))}`}</a>
+        ${botonCierre(m, sede, horarios, matricula)}
         ${otra ? `<button class="btn f-btn-otra f-otra-${otra.id}" type="button" data-otra="${otra.id}"><span class="f-bolita" aria-hidden="true">${bolaHTML(GROSOR_MINI)}</span> ${esc(TXT.verOtra)} ${esc(otra.nombre)}</button>` : ''}
       </div>
-      ${sede ? `<a class="btn ghost btn-chico" href="${matricula}">Matricular ${icono('derecha')}</a>` : ''}
+      ${sede && !modalidadElegida() ? `<a class="btn ghost btn-chico" href="${matricula}">Matricular ${icono('derecha')}</a>` : ''}
     </div>`;
+}
+
+/*
+ * El cierre de la ficha depende de la modalidad que ya escogió:
+ * - es esta misma: "¡Esta es su modalidad!" y el botón para seguir con la matrícula (o a escoger sede);
+ * - escogió la otra: el botón para cambiarse a esta;
+ * - todavía no escoge: sin sede, "¡Me quedo con…!"; con sede, ver los horarios de esta modalidad.
+ * (Al lado siempre está el de ver la otra modalidad.)
+ */
+function cierre(m, sede) {
+  const ya = modalidadElegida();
+  const txt = ya === m.id ? TXT.cierreEsLaSuya : ya ? TXT.cierreCambiar : sede ? TXT.cierre : TXT.cierreSinSede;
+  return `<p class="f-cierre-txt">${esc(txt)}</p>`;
+}
+function botonCierre(m, sede, horarios, matricula) {
+  const ya = modalidadElegida();
+  if (ya === m.id) {
+    return `<a class="btn f-btn-horarios f-btn-elegir" href="${sede ? matricula : `#sedes?horarios=${m.id}`}">${icono('check')} ${esc(sede ? TXT.seguirMatricula : TXT.seguirSede)} ${icono('derecha')}</a>`;
+  }
+  if (ya) {
+    const href = sede ? `#sede/${sede.id}/horarios?modalidad=${m.id}&solo=1&elegir=1` : `#modalidad/${m.id}`;
+    return `<a class="btn f-btn-horarios" href="${href}">${icono('cambiar')} ${esc(TXT.cambiarA.replace('{modalidad}', m.nombre))}</a>`;
+  }
+  return `<a class="btn f-btn-horarios ${sede ? '' : 'f-btn-elegir'}" href="${horarios}">${sede ? `${icono('reloj')} ${esc(TXT.verHorarios)} · ${esc(m.horarios)}` : `${icono('check')} ${esc(TXT.quedarme.replace('{modalidad}', m.nombre))}`}</a>`;
 }
 
 /**

@@ -70,14 +70,16 @@ function escoger() {
             </a>
           </li>`).join('')}
         </ul>
-        <section class="elegida-consulta" data-reveal>
+        <details class="elegida-ayuda">
+          <summary class="ea-boton">${esc(E.consultaBoton)} ${icono('abajo')}</summary>
+        <section class="elegida-consulta">
           <span class="ec-ic" aria-hidden="true">${icono('aparatos')}</span>
           <div class="ec-txt">
-            <b>${esc(E.consultaTitulo)}</b>
             <p>${esc(E.consultaTexto)}</p>
           </div>
           <a class="btn btn-naranja" href="#modalidades">${esc(E.consultar)} ${icono('derecha')}</a>
         </section>
+        </details>
       </div>`;
 }
 

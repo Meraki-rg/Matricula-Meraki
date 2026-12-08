@@ -1,4 +1,5 @@
 import { CONTENIDO } from '../data/contenido.js';
+import { modalidadElegida } from '../services/eleccion.js';
 import { getSede, abierto, gruposDeSede, libres } from '../services/grupos.js';
 import { reducirMovimiento } from '../ui/movimiento.js';
 import { esc } from '../utils/format.js';
@@ -12,8 +13,15 @@ const M = CONTENIDO.menuSede;
 const placa = (texto) => `<span class="cs-placa"><i class="cs-tornillo"></i><b>${texto}</b><i class="cs-tornillo"></i></span>`;
 
 /** Un cajón abierto (sin puerta): su nombre arriba y, adentro, lo suyo. */
+/** A dónde lleva cada cajón: con modalidad escogida, Modalidades abre su hoja y Horarios va solo a los suyos. */
+const destino = (s, clave) => {
+  const m = modalidadElegida();
+  if (m && clave === 'modalidades') return `#sede/${s.id}/modalidades?ver=${m}`;
+  if (m && clave === 'horarios') return `#sede/${s.id}/horarios?modalidad=${m}&solo=1`;
+  return `#sede/${s.id}/${clave}`;
+};
 const cajon = (s, clave, n, neon, cosa) => `
-  <a class="casillero cs-${clave}" data-neon="${neon}" href="#sede/${s.id}/${clave}" style="--i:${n}" aria-label="${esc(M[clave].titulo)}: ${esc(M[clave].texto)}">
+  <a class="casillero cs-${clave}" data-neon="${neon}" href="${destino(s, clave)}" style="--i:${n}" aria-label="${esc(M[clave].titulo)}: ${esc(M[clave].texto)}">
     ${placa(esc(M[clave].titulo))}
     <span class="cs-hueco">${fondoCajon()}${cosa}<span class="cs-ir" aria-hidden="true">${icono('derecha')}</span></span>
   </a>`;

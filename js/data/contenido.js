@@ -60,6 +60,7 @@ export const CONTENIDO = {
     esperaKicker: 'Lo que le espera',
     esperaTitulo: 'Así se vive {modalidad}',
     consultaTitulo: '¿Le ayudamos a decidir?',
+    consultaBoton: '¿Le ayudamos a decidir?', // el botón que despliega la tarjeta naranja
     // quien ya es parte de Meraki: escoge su modalidad antes de ir a la sede
     escogerKicker: '¡Qué gusto verle de nuevo!',
     escogerTitulo: '¿Cuál es su modalidad?',
@@ -137,6 +138,12 @@ export const CONTENIDO = {
       },
       cierre: 'Descubra los horarios que tenemos para esta modalidad', // con sede
       verHorarios: 'Ver horarios', // con sede: va directo a los horarios de esta modalidad en esa sede
+      // si ya escogió modalidad (el texto va en Eyeful: sin tildes)
+      cierreEsLaSuya: '¡Esta es su modalidad!',
+      cierreCambiar: '¿Prefiere esta modalidad? Puede cambiarse cuando quiera',
+      seguirMatricula: 'Seguir con la matrícula',
+      seguirSede: 'Seguir: escoger sede',
+      cambiarA: 'Cambiarme a {modalidad}',
       verOtra: 'Ver', // a la par de "Ver sedes": "Ver Competitiva" o "Ver Recreativa"
       quedarme: '¡Me quedo con {modalidad}!', // sin sede: la escoge como su modalidad (y sigue a escoger la sede)
       cierreSinSede: '¿Es la suya? Escoja esta modalidad y le ayudamos con el siguiente paso', // va en Eyeful: sin tildes // sin sede, antes de "¡Me quedo con…!"

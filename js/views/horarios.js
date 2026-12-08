@@ -5,7 +5,7 @@ import { MATRICULA } from '../config/constants.js';
 import { abierto, edadTexto, filtrarGrupos, getModalidad, getSede, horaTexto, libres, ocupados, rangoTexto } from '../services/grupos.js';
 import { crc, esc, whatsapp } from '../utils/format.js';
 import { reducirMovimiento } from '../ui/movimiento.js';
-import { modalidadElegida } from '../services/eleccion.js';
+import { guardarModalidad, modalidadElegida } from '../services/eleccion.js';
 import { encabezado, guia } from './components.js';
 import { icono } from './icons.js';
 
@@ -136,7 +136,7 @@ function menuSede(s, m) {
             <button class="ms-cerrar" type="button" aria-label="${esc(H.cerrar)}" data-menu-cerrar>${icono('cerrar')}</button>
           </header>
           <ul class="ms-lista">
-            ${op(`#sede/${s.id}/modalidades`, 'aparatos', H.menuModalidades, 0)}
+            ${op(`#sede/${s.id}/modalidades?ver=${modalidadElegida() ?? m.id}`, 'aparatos', H.menuModalidades, 0)}
             ${op(`#sede/${s.id}/ubicacion`, 'pin', H.menuUbicacion, 1)}
             ${op(`#sede/${s.id}/horarios?modalidad=${m.id}`, 'calendario', H.menuTodos, 2)}
           </ul>
@@ -150,6 +150,7 @@ export const vistaHorarios = {
   titulo: ({ sede }) => `Horarios · Sede ${getSede(sede).nombre}`,
   padre: ({ sede }) => [`#sede/${sede}`, `Sede ${getSede(sede).nombre}`],
   entrar({ query }) {
+    if (query.elegir && getModalidad(query.modalidad)) guardarModalidad(query.modalidad); // "Cambiarme a…" desde la hoja
     const m = getModalidad(query.modalidad) ? query.modalidad : modalidadElegida();
     if (m) filtro.modalidad = m;
     // ?solo=1 (desde la hoja de una modalidad): solo los horarios de esa modalidad, sin cambiar a la otra

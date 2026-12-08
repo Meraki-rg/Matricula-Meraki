@@ -115,6 +115,13 @@
 
 /* ── Decoraciones vivas ───────────────────────────────────────────────────── */
 .motion .sede-menu-deco img { animation: girar-lento 40s linear infinite; }
+/* la pelota de Naranjo late como un corazón */
+.motion .sede-menu-deco[data-aparato="pelota"] img { animation: latir 1.6s ease-in-out infinite; }
+@keyframes latir { 0%, 45%, 100% { scale: 1; } 12% { scale: 1.08; } 22% { scale: .98; } 32% { scale: 1.05; } }
+/* el aro de San Ramón da vueltas y sus rayitas de colores giran */
+.motion .deco-aro { animation: girar-lento 14s linear infinite; }
+.deco-aro-rayas { transform-origin: 50px 50px; }
+.motion .deco-aro-rayas { animation: girar-lento 3s linear infinite; }
 @keyframes girar-lento { to { rotate: 360deg; } }
 
 .motion .sede-card-deco img { animation: flotar 7s ease-in-out infinite; }

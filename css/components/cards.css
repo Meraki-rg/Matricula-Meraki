@@ -89,13 +89,13 @@
   position: absolute;
   z-index: -1;
   right: -60px;
-  top: -10px;
+  top: -64px; /* subidita: así el brillo blanco de la pelota queda tapado por el encabezado */
   width: min(46vw, 300px);
   opacity: .9;
   pointer-events: none;
 }
 
-.sede-menu-deco img { width: 100%; height: auto; }
+.sede-menu-deco img, .deco-aro { display: block; width: 100%; height: auto; }
 
 .chip-accion { text-decoration: none; color: var(--ink); }
 

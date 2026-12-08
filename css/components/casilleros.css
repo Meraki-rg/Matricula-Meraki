@@ -10,10 +10,10 @@
   --mueble-osc: #4E9EC0;
   --marco: #3F8DB0;
   /* la madera del cajón por dentro: fondo, paredes, techo (en sombra) y piso */
-  --cj-fondo: #519FC2; /* el fondo, en sombra: más oscuro que el frente del mueble */
-  --cj-lado: #5FADCF;
-  --cj-techo: #3F86A8; /* el techo, lo más oscuro: no le llega la luz */
-  --cj-piso: #69B7D7; /* el piso, a medio camino entre el fondo y el frente */
+  --cj-fondo: #4590B3; /* el fondo, en sombra: más oscuro que el frente del mueble */
+  --cj-lado: #5AA6C8;
+  --cj-techo: #2F7396; /* el techo, lo más oscuro: no le llega la luz */
+  --cj-piso: #6CB8D8; /* el piso, a medio camino entre el fondo y el frente */
   position: relative;
   display: grid;
   grid-template-columns: repeat(2, 1fr);
@@ -80,6 +80,46 @@
 }
 .cs-placa b { font-weight: inherit; overflow: hidden; text-overflow: ellipsis; }
 .cs-tornillo { flex: none; width: 5px; height: 5px; border-radius: 50%; background: #BDB4A6; box-shadow: inset 1px 1px 0 rgba(0, 0, 0, .2); }
+
+/* los cajones con botón: el nombre y el neón del marco del mismo color (verde o morado) */
+[data-neon="verde"] { --neon: #C6EC3A; --neon-glow: rgba(178, 222, 30, .85); --neon-txt: #6B850C; }
+[data-neon="morado"] { --neon: #B57BFF; --neon-glow: rgba(140, 70, 230, .85); --neon-txt: #5E348B; }
+[data-neon] .cs-placa b { color: var(--neon-txt); }
+[data-neon] .cs-hueco::after {
+  content: "";
+  position: absolute;
+  z-index: 4;
+  inset: -3px;
+  border: 2.5px solid var(--neon);
+  border-radius: 12px;
+  box-shadow: 0 0 6px 1px var(--neon-glow), 0 0 16px 2px var(--neon-glow), inset 0 0 8px var(--neon-glow);
+  pointer-events: none;
+}
+.motion [data-neon] .cs-hueco::after { animation: cs-neon 5s calc(var(--i) * .7s) infinite; }
+@keyframes cs-neon {
+  0%, 100% { opacity: .95; }
+  40% { opacity: .95; }
+  42% { opacity: .25; } 44% { opacity: .9; } 46% { opacity: .2; } 50% { opacity: 1; }
+  70% { opacity: .7; }
+  85% { opacity: 1; }
+}
+.cs-nina { cursor: pointer; }
+.cs-horarios { z-index: 1; } /* el mecate que cuelga queda por delante */
+/* al tocar un cajón vacío, los que tienen botón brincan y su neón se prende fuerte */
+.casilleros.despierta [data-neon] .cs-hueco::after { animation: cs-neon-fuerte 1.4s ease-out both; }
+@keyframes cs-neon-fuerte {
+  0% { opacity: .3; }
+  12%, 70% { opacity: 1; box-shadow: 0 0 10px 3px var(--neon-glow), 0 0 30px 8px var(--neon-glow), inset 0 0 14px var(--neon-glow); }
+  100% { opacity: .95; }
+}
+.casilleros.despierta [data-neon] :is(.mf-escena, .cj-dibujo, .cs-matricula) { animation: cs-brinco .8s calc(var(--i) * .06s) both; }
+@keyframes cs-brinco {
+  0%, 100% { transform: translateY(0); }
+  15% { transform: translateY(2px) scale(1.03, .96); }
+  40% { transform: translateY(-16px) scale(.97, 1.04); }
+  65% { transform: translateY(0) scale(1.03, .97); }
+  80% { transform: translateY(-4px); }
+}
 
 /* el hueco del cajón, con su fondo en 3D */
 .cs-hueco {
@@ -258,8 +298,15 @@ a.casillero:is(:hover, :focus-visible) .cs-placa { scale: 1.07; }
 
 /* el trofeo brilla cada tanto */
 .cj-destello { transform-box: fill-box; transform-origin: center; opacity: 0; }
-.motion .cj-destello { animation: cj-destello 4s 2.6s infinite; }
-@keyframes cj-destello { 0%, 60%, 100% { opacity: 0; scale: 0; rotate: 0deg; } 70% { opacity: 1; scale: 1.2; } 80% { opacity: .9; scale: .8; rotate: 45deg; } 90% { opacity: 0; scale: 0; rotate: 90deg; } }
+.motion .cj-destello { animation: cj-destello 3.4s calc(2.4s + var(--n) * .16s) infinite; }
+@keyframes cj-destello { 0%, 52%, 100% { opacity: 0; scale: 0; rotate: 0deg; } 62% { opacity: 1; scale: 1.35; } 72% { opacity: 1; scale: .85; rotate: 45deg; } 84% { opacity: 0; scale: 0; rotate: 90deg; } }
+
+/* la pelota de Sofi rueda de un lado al otro sin parar (las rayitas giran, el brillo no) */
+.cj-vaiven, .cj-gira { transform-box: fill-box; transform-origin: center; }
+.motion .cj-vaiven { animation: cj-vaiven 3.6s ease-in-out infinite; }
+.motion .cj-gira { animation: cj-gira 3.6s ease-in-out infinite; }
+@keyframes cj-vaiven { 0%, 100% { translate: 0 0; } 25% { translate: 7px 0; } 75% { translate: -6px 0; } }
+@keyframes cj-gira { 0%, 100% { rotate: 0deg; } 25% { rotate: 23deg; } 75% { rotate: -20deg; } }
 
 /* el mecate cae de detrás del reloj y se enrolla en el piso */
 .motion .cj-mecate .cj-trazo { animation: cj-tela 9s 1.3s ease-in infinite both; }

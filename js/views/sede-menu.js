@@ -12,11 +12,22 @@ const M = CONTENIDO.menuSede;
 const placa = (texto) => `<span class="cs-placa"><i class="cs-tornillo"></i><b>${texto}</b><i class="cs-tornillo"></i></span>`;
 
 /** Un cajón abierto (sin puerta): su nombre arriba y, adentro, lo suyo. */
-const cajon = (s, clave, n, cosa) => `
-  <a class="casillero cs-${clave}" href="#sede/${s.id}/${clave}" style="--i:${n}" aria-label="${esc(M[clave].titulo)}: ${esc(M[clave].texto)}">
+const cajon = (s, clave, n, neon, cosa) => `
+  <a class="casillero cs-${clave}" data-neon="${neon}" href="#sede/${s.id}/${clave}" style="--i:${n}" aria-label="${esc(M[clave].titulo)}: ${esc(M[clave].texto)}">
     ${placa(esc(M[clave].titulo))}
     <span class="cs-hueco">${fondoCajon()}${cosa}</span>
   </a>`;
+
+/** El aro de la decoración (San Ramón): morado, con rayitas de colores que dan vueltas. */
+const aroDeco = () => `
+  <svg class="deco-aro" viewBox="0 0 100 100" aria-hidden="true">
+    <circle cx="50" cy="50" r="45" fill="none" stroke="#5E348B" stroke-width="6.5"/>
+    <g class="deco-aro-rayas" fill="none" stroke-width="6.6">
+      <circle cx="50" cy="50" r="45" stroke="#C3D86F" stroke-dasharray="7 21.27"/>
+      <circle cx="50" cy="50" r="45" stroke="#50BBB8" stroke-dasharray="7 21.27" stroke-dashoffset="-14.14"/>
+    </g>
+    <circle cx="50" cy="50" r="45" fill="none" stroke="#FFFFFF" stroke-width="1.4" opacity=".35" transform="translate(-.8 -.8)"/>
+  </svg>`;
 
 /** El cajón de una niña que está en clase (solo adorna, sin nombre). */
 const deNina = (clave, n) => `
@@ -35,19 +46,19 @@ export const vistaSedeMenu = {
     const cambiar = `<a class="chip chip-accion" href="#sedes">${icono('cambiar')} ${esc(M.cambiar)}</a>`;
     return `
       <div class="pagina sede-menu tono-${s.color}">
-        <span class="sede-menu-deco" aria-hidden="true">${imagen(s.aparato, { lazy: false })}</span>
+        <span class="sede-menu-deco" data-aparato="${s.aparato}" aria-hidden="true">${s.aparato === 'aro' ? aroDeco() : imagen(s.aparato, { lazy: false })}</span>
         ${guia('sede')}
         ${encabezado({ kicker: M.kicker, titulo: s.nombre, texto: M.texto, extra: cambiar })}
         <!-- el mueble de madera pintada: cada opción es un cajón; los de las niñas en clase solo adornan;
              Matrícula, el botón dentro del cajón de la esquina -->
         <nav class="casilleros" aria-label="Opciones de la sede ${esc(s.nombre)}">
           <span class="cs-corona" aria-hidden="true"></span>
-          ${cajon(s, 'ubicacion', 0, folleto(s.id))}
-          ${cajon(s, 'modalidades', 1, medallaYTrofeo())}
+          ${cajon(s, 'ubicacion', 0, 'verde', folleto(s.id))}
+          ${cajon(s, 'modalidades', 1, 'morado', medallaYTrofeo())}
           ${deNina('ninaA', 2)}
-          ${cajon(s, 'horarios', 3, relojYMecate())}
+          ${cajon(s, 'horarios', 3, 'verde', relojYMecate())}
           ${deNina('ninaB', 4)}
-          <div class="casillero cs-cajon-matricula" style="--i:5">
+          <div class="casillero cs-cajon-matricula" data-neon="morado" style="--i:5">
             <span class="cs-hueco">${fondoCajon()}
               <a class="cs-matricula" href="#sede/${s.id}/matricula">
                 <span class="cs-m-texto">${esc(M.matricular.titulo)} ${icono('derecha')}</span>
@@ -71,6 +82,19 @@ export const vistaSedeMenu = {
     };
     root.addEventListener('click', alTocar);
 
+    // al tocar un cajón de las niñas (que no lleva a ningún lado), los cajones con botón brincan y prenden su neón
+    const mueble = root.querySelector('.casilleros');
+    let despierta = 0;
+    const alTocarVacio = (e) => {
+      if (!e.target.closest('.cs-nina') || !mueble) return;
+      mueble.classList.remove('despierta');
+      void mueble.offsetWidth; // para que la animación vuelva a empezar
+      mueble.classList.add('despierta');
+      clearTimeout(despierta);
+      despierta = setTimeout(() => mueble.classList.remove('despierta'), 1400);
+    };
+    mueble?.addEventListener('click', alTocarVacio);
+
     // el reloj marca la hora de verdad
     const reloj = root.querySelector('.cs-horarios .cj-dibujo');
     const tic = () => reloj && ponerHora(reloj);
@@ -79,6 +103,8 @@ export const vistaSedeMenu = {
     return () => {
       root.removeEventListener('click', alTocar);
       clearInterval(cadaSegundo);
+      clearTimeout(despierta);
+      mueble?.removeEventListener('click', alTocarVacio);
     };
   },
 };

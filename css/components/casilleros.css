@@ -156,21 +156,6 @@ a.casillero:hover .cs-ir { scale: 1.15; }
 }
 .cs-nina { cursor: pointer; }
 .cs-horarios { z-index: 1; } /* el mecate que cuelga queda por delante */
-/* al tocar un cajón vacío, los que tienen botón brincan y su neón se prende fuerte */
-.casilleros.despierta [data-neon] .cs-hueco::after { animation: cs-neon-fuerte 1.4s ease-out both; }
-@keyframes cs-neon-fuerte {
-  0% { opacity: .3; }
-  12%, 70% { opacity: 1; box-shadow: 0 0 14px 5px rgba(var(--neon-glow), .9), 0 0 32px 12px rgba(var(--neon-glow), .55), 0 0 56px 18px rgba(var(--neon-glow), .3), inset 0 0 18px 5px rgba(var(--neon-glow), .6); }
-  100% { opacity: .95; }
-}
-.casilleros.despierta [data-neon] :is(.mf-escena, .cj-dibujo, .cs-matricula) { animation: cs-brinco .8s both; }
-@keyframes cs-brinco {
-  0%, 100% { transform: translateY(0); }
-  15% { transform: translateY(2px) scale(1.03, .96); }
-  40% { transform: translateY(-16px) scale(.97, 1.04); }
-  65% { transform: translateY(0) scale(1.03, .97); }
-  80% { transform: translateY(-4px); }
-}
 
 /* el hueco del cajón, con su fondo en 3D */
 .cs-hueco {
@@ -282,7 +267,7 @@ a.casillero:is(:hover, :focus-visible) .cs-placa { scale: 1.07; }
 .motion .mf-escena { animation: cj-cae .9s calc(.35s + var(--i) * .15s) cubic-bezier(.3, 0, .3, 1) both; }
 .motion .cj-cae { animation: cj-cae .9s calc(.5s + var(--i) * .15s + var(--d) * .14s) cubic-bezier(.3, 0, .3, 1) both; }
 .motion .cs-cajon-matricula .cs-matricula { animation: cj-cae .9s 1.1s cubic-bezier(.3, 0, .3, 1) both; }
-.motion .baila .cs-cajon-matricula .cs-matricula { animation: cs-salta 1.6s both; }
+.motion .cs-cajon-matricula.baila .cs-matricula { animation: cj-cae .9s 1.1s cubic-bezier(.3, 0, .3, 1) both, cs-salta 1.6s both; }
 @keyframes cj-cae {
   0% { translate: var(--tx, 0) -160%; opacity: 0; }
   12% { opacity: 1; }
@@ -296,10 +281,10 @@ a.casillero:is(:hover, :focus-visible) .cs-placa { scale: 1.07; }
 .cj-cae { transform-box: fill-box; }
 
 /* el folleto se despliega solito cada tanto (panel por panel) para invitar a tocarlo */
-.motion .baila .mf { animation: mf-achica 6s both; }
-.motion .baila .mf-izq { animation: mf-izq 6s both; }
-.motion .baila .mf-der { animation: mf-der 6s both; }
-.motion .baila .mf-brillos i { animation: mf-brilla 6s both; }
+.motion .baila .mf { animation: mf-achica 5s both; }
+.motion .baila .mf-izq { animation: mf-izq 5s both; }
+.motion .baila .mf-der { animation: mf-der 5s both; }
+.motion .baila .mf-brillos i { animation: mf-brilla 5s both; }
 .motion .baila .mf-brillos i:nth-child(2n) { animation-delay: .2s; }
 @keyframes mf-izq {
   0%, 4% { transform: rotateY(180deg) translateZ(-2px); }
@@ -371,17 +356,15 @@ a.casillero:is(:hover, :focus-visible) .cs-placa { scale: 1.07; }
 @keyframes cj-recae-punta { 0% { opacity: 1; scale: 1; } 14% { opacity: 0; } 16%, 52% { opacity: 0; scale: 0; } 58% { opacity: 1; scale: 1.25; } 64%, 100% { opacity: 1; scale: 1; } }
 @keyframes cj-punta { 0%, 20% { opacity: 0; scale: 0; } 25% { opacity: 1; scale: 1.25; } 28%, 90% { opacity: 1; scale: 1; } 97%, 100% { opacity: 0; scale: 1; } }
 .cj-mecate-punta { transform-box: fill-box; transform-origin: center; }
-/* el reloj se mece en su clavito y cada tanto tiembla como si sonara */
-.motion .baila .rj-cuelga { animation: rj-mece 6s ease-in-out both; }
+/* el reloj se mece en su clavito */
+.motion .baila .rj-cuelga { animation: rj-mece 2.4s ease-in-out both; }
 @keyframes rj-mece {
   0%, 100% { rotate: 0deg; }
-  4% { rotate: 7deg; }
-  8% { rotate: -6deg; }
-  12% { rotate: 4deg; }
-  16% { rotate: -2deg; }
-  20% { rotate: 0deg; }
-  80% { rotate: 0deg; }
-  81.3% { rotate: -2.5deg; } 82.6% { rotate: 2.5deg; } 84% { rotate: -2.5deg; } 85.3% { rotate: 2.5deg; } 86.6% { rotate: 0deg; }
+  16% { rotate: 7deg; }
+  33% { rotate: -6deg; }
+  50% { rotate: 4deg; }
+  66% { rotate: -2deg; }
+  83% { rotate: 0deg; }
 }
 
 /* el botón de Matrícula da saltitos cada tanto */
@@ -393,7 +376,7 @@ a.casillero:is(:hover, :focus-visible) .cs-placa { scale: 1.07; }
   75% { translate: 0 -5px; scale: 1 1; }
   90% { translate: 0 0; }
 }
-.motion .casilleros .cs-cajon-matricula .cs-matricula:is(:hover, :focus-visible, .abriendo) { animation: none; }
+.motion .casilleros .cs-cajon-matricula .cs-matricula:is(:hover, :focus-visible, .abriendo) { animation: cj-cae .9s 1.1s cubic-bezier(.3, 0, .3, 1) both; } /* sin saltito, y sin repetir la caída */
 /* el mueble entra con un brinquito y las plaquitas aparecen una por una */
 .motion .casilleros { animation: cs-entra .7s var(--ease-spring) both; }
 @keyframes cs-entra { from { opacity: 0; translate: 0 24px; scale: .96; } }

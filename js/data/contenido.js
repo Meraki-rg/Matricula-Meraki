@@ -139,7 +139,7 @@ export const CONTENIDO = {
       verHorarios: 'Ver horarios', // con sede: va directo a los horarios de esta modalidad en esa sede
       verOtra: 'Ver', // a la par de "Ver sedes": "Ver Competitiva" o "Ver Recreativa"
       quedarme: '¡Me quedo con {modalidad}!', // sin sede: la escoge como su modalidad (y sigue a escoger la sede)
-      cierreSinSede: '¿Es la suya? Escójala y le ayudamos con el siguiente paso', // sin sede, antes de "¡Me quedo con…!"
+      cierreSinSede: '¿Es la suya? Escoja esta modalidad y le ayudamos con el siguiente paso', // va en Eyeful: sin tildes // sin sede, antes de "¡Me quedo con…!"
     },
     quiz: {
       titulo: '¿No sabe cuál escoger?',

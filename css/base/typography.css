@@ -25,13 +25,14 @@
   unicode-range: U+0020-0022, U+0024, U+0026-002E, U+0030-007E, U+2018-2019, U+201C-201D;
 }
 
-/* Eyeful DEMO: solo ASCII, para palabras decorativas sin tildes. */
+/* Eyeful DEMO: solo ASCII, para palabras decorativas sin tildes. El "?" de la DEMO es un asterisco,
+   así que ese signo (U+003F) sale con la letra de respaldo, igual que el "¿". */
 @font-face {
   font-family: 'Eyeful';
   src: url('../../assets/fonts/eyeful.woff2') format('woff2');
   font-weight: 400;
   font-display: swap;
-  unicode-range: U+0020-007E;
+  unicode-range: U+0020-003E, U+0040-007E;
 }
 
 h1, h2, h3 {

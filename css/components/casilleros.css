@@ -7,6 +7,9 @@
 
 .casilleros {
   --mueble: #7CC8E4;
+  --mueble-2: #6FBEDD;
+  --corona-1: #A2DAEF;
+  --corona-2: #86CBE6;
   --mueble-osc: #4E9EC0;
   --marco: #3F8DB0;
   /* la madera del cajón por dentro: fondo, paredes, techo (en sombra) y piso */
@@ -27,12 +30,24 @@
     repeating-linear-gradient(91deg, transparent 0 21px, rgba(255, 255, 255, .13) 21px 23px, transparent 23px 47px),
     repeating-linear-gradient(89deg, transparent 0 33px, rgba(30, 90, 120, .07) 33px 34px, transparent 34px 61px),
     repeating-linear-gradient(0deg, transparent 0 140px, rgba(30, 90, 120, .1) 140px 142px),
-    linear-gradient(180deg, var(--mueble), #6FBEDD);
+    linear-gradient(180deg, var(--mueble), var(--mueble-2));
   box-shadow:
     inset -9px 0 0 rgba(0, 40, 70, .07),
     inset 0 3px 0 rgba(255, 255, 255, .35),
     0 12px 0 -2px var(--mueble-osc),
     0 26px 34px -12px rgba(42, 38, 39, .3);
+}
+
+/* Naranjo: madera pintada de morado; San Ramón: de verde (como sus pines en el mapa) */
+.casilleros[data-mueble="morado"] {
+  --mueble: #9E80CB; --mueble-2: #8F70BF; --mueble-osc: #6D4D9E; --marco: #5C3E8C;
+  --corona-1: #BCA2E0; --corona-2: #A78AD4;
+  --cj-fondo: #64468F; --cj-lado: #7656A3; --cj-techo: #4A2F73; --cj-piso: #8767B5;
+}
+.casilleros[data-mueble="verde"] {
+  --mueble: #A3C657; --mueble-2: #95BA48; --mueble-osc: #6F9131; --marco: #5E7D27;
+  --corona-1: #C2DD82; --corona-2: #AED06A;
+  --cj-fondo: #6C8F31; --cj-lado: #7DA23D; --cj-techo: #52711F; --cj-piso: #8DB24C;
 }
 
 /* la tapa de arriba y las patitas */
@@ -41,7 +56,7 @@
   inset: -8px -6px auto;
   height: 22px;
   border-radius: 12px;
-  background: repeating-linear-gradient(90deg, transparent 0 40px, rgba(255, 255, 255, .15) 40px 42px, transparent 42px 90px), linear-gradient(180deg, #A2DAEF, #86CBE6);
+  background: repeating-linear-gradient(90deg, transparent 0 40px, rgba(255, 255, 255, .15) 40px 42px, transparent 42px 90px), linear-gradient(180deg, var(--corona-1), var(--corona-2));
   box-shadow: 0 4px 0 var(--mueble-osc), inset 0 2px 0 rgba(255, 255, 255, .4);
 }
 .cs-patas { position: absolute; inset: auto 22px -24px; display: flex; justify-content: space-between; pointer-events: none; }
@@ -84,6 +99,7 @@
 /* los cajones con botón: el nombre y el neón del marco del mismo color (verde o morado) */
 [data-neon="verde"] { --neon: #C6EC3A; --neon-centro: #F1FFC2; --neon-glow: 178, 222, 30; --neon-txt: #6B850C; --neon-hondo: #4F7A12; }
 [data-neon="morado"] { --neon: #B57BFF; --neon-centro: #F0E2FF; --neon-glow: 150, 80, 240; --neon-txt: #5E348B; --neon-hondo: #45246A; }
+[data-neon] { --neon-glow: 120, 215, 250; } /* el halo, siempre celeste */
 [data-neon] .cs-placa b { color: var(--ink); }
 .motion [data-neon] .cs-placa b { animation: cs-halo-letra 3.6s ease-in-out infinite; }
 @keyframes cs-halo-letra { 0%, 100% { color: var(--ink); } 50% { color: var(--neon-txt); } }
@@ -104,13 +120,13 @@
 /* el halo respira: de no tener luz a verse un poquito (todos al mismo tiempo) */
 .motion [data-neon] .cs-hueco::after { animation: cs-halo 3.6s ease-in-out infinite; }
 @keyframes cs-halo { 0%, 100% { opacity: 0; } 50% { opacity: 1; } }
-a.casillero[data-neon]:hover .cs-hueco::after { animation: none; opacity: 1; }
+:is(a.casillero[data-neon], .cs-cajon-matricula):hover .cs-hueco::after { animation: none; opacity: 1; }
 /* el mecate y el reloj quedan por delante del neón */
 .cs-horarios .cj-dibujo { z-index: 5; }
 
 /* ── los cajones con botón se ven como botones: salidos, se hunden al tocarlos ── */
 .casillero[data-neon] .cs-hueco { transition: transform .2s var(--ease-spring); }
-a.casillero[data-neon]:hover .cs-hueco { transform: scale(1.02); }
+:is(a.casillero[data-neon], .cs-cajon-matricula):hover .cs-hueco { transform: scale(1.02); }
 a.casillero[data-neon]:is(:active, .abriendo) .cs-hueco { transform: scale(.96); }
 /* cada tanto los cajones con botón crecen un poquito, todos juntos, como si se salieran del mueble */
 .motion .salta .casillero[data-neon] .cs-hueco { animation: cs-crece 1.4s ease-in-out both; }
@@ -120,7 +136,7 @@ a.casillero[data-neon]:is(:active, .abriendo) .cs-hueco { transform: scale(.96);
   57% { scale: .995; translate: 0 0; }
   78% { scale: 1.01; }
 }
-a.casillero[data-neon]:is(:hover, :active, .abriendo) .cs-hueco::after {
+:is(a.casillero[data-neon]:is(:hover, :active, .abriendo), .cs-cajon-matricula:hover) .cs-hueco::after {
   box-shadow:
     0 0 10px 3px rgba(var(--neon-glow), .85),
     0 0 24px 8px rgba(var(--neon-glow), .55),
@@ -147,7 +163,7 @@ a.casillero[data-neon]:is(:hover, :active, .abriendo) .cs-hueco::after {
 }
 .cs-ir .ic { width: 18px; height: 18px; }
 a.casillero:hover .cs-ir { scale: 1.15; }
-.motion .baila .cs-ir { animation: cs-ir 4.5s both; }
+.motion .cs-ir.late { animation: cs-ir 4.5s both; }
 @keyframes cs-ir {
   0% { box-shadow: 0 3px 0 var(--neon-hondo), 0 0 0 0 rgba(var(--neon-glow), .75); }
   5.5% { scale: 1.14; }
@@ -246,7 +262,7 @@ a.casillero:is(:hover, :focus-visible) .cs-placa { scale: 1.07; }
   text-decoration: none;
   text-align: center;
   box-shadow: 0 6px 0 var(--morado-oscuro), 0 14px 18px -8px rgba(69, 36, 106, .6), inset 0 2px 0 rgba(255, 255, 255, .2);
-  transition: translate .3s var(--ease-spring), box-shadow .3s;
+  transition: translate .3s var(--ease-spring), transform .3s var(--ease-spring), box-shadow .3s;
   -webkit-tap-highlight-color: transparent;
 }
 .cs-m-texto { display: inline-flex; align-items: center; gap: 5px; font-family: var(--font-display); font-size: clamp(17px, 4.8vw, 24px); line-height: 1.1; }
@@ -254,6 +270,10 @@ a.casillero:is(:hover, :focus-visible) .cs-placa { scale: 1.07; }
 .cs-matricula small { font-size: 13px; line-height: 1.25; color: #FFFFFF; opacity: .88; }
 .cs-matricula:hover { translate: 0 -3px; }
 .cs-matricula:active, .cs-matricula.abriendo { translate: 0 4px; box-shadow: 0 2px 0 var(--morado-oscuro), 0 6px 12px -6px rgba(69, 36, 106, .6); }
+.cs-matricula { transform-origin: center; }
+.cs-cajon-matricula:hover .cs-matricula { transform: scale(1.07) rotate(-2deg); }
+.cs-matricula .ic { transition: translate .3s var(--ease-spring); }
+.cs-cajon-matricula:hover .cs-matricula .ic { translate: 5px 0; }
 .cs-matricula:focus-visible { outline: 3px solid var(--foco); outline-offset: 3px; }
 
 @media (min-width: 760px) {
@@ -315,13 +335,13 @@ a.casillero:is(:hover, :focus-visible) .cs-placa { scale: 1.07; }
 }
 
 /* la cinta: la tela se cae del palito hasta el piso; cada tanto se recoge y vuelve a caer */
-.cj-tela .cj-trazo, .cj-mecate .cj-trazo { stroke-dasharray: 1 1; }
-.motion .baila .cj-tela .cj-trazo { animation: cj-recae 4s ease-in both; }
-.motion .baila .cj-tela .cj-hebra { animation: cj-recae-hebra 4s both; }
-.motion .baila .cj-tela { animation: cj-recae-ve 4s both; }
-@keyframes cj-recae { 0%, 15% { stroke-dashoffset: 0; } 16% { stroke-dashoffset: 1; } 55%, 100% { stroke-dashoffset: 0; } }
-@keyframes cj-recae-hebra { 0%, 15% { opacity: .2; } 16%, 55% { opacity: 0; } 62%, 100% { opacity: .2; } }
-@keyframes cj-recae-ve { 0% { opacity: 1; } 14% { opacity: 0; } 16%, 100% { opacity: 1; } }
+.cj-tela .cj-trazo, .cj-mecate .cj-trazo { stroke-dasharray: 1 2; } /* con hueco largo: escondida no deja ni un puntito */
+.motion .cj-tela .cj-trazo, .motion .cj-mecate .cj-trazo { stroke-dashoffset: 1.02; }
+.motion .cj-tela .cj-hebra, .motion .cj-mecate .cj-hebra { opacity: 0; }
+.motion .baila .cj-tela .cj-trazo { animation: cj-dibuja 3.2s ease-in both; }
+.motion .baila .cj-tela .cj-hebra { animation: cj-dibuja-hebra 3.2s both; }
+@keyframes cj-dibuja { 0% { stroke-dashoffset: 1.02; } 55%, 100% { stroke-dashoffset: 0; } }
+@keyframes cj-dibuja-hebra { 0%, 52% { opacity: 0; } 62%, 100% { opacity: .2; } }
 @keyframes cj-tela { 0% { stroke-dashoffset: 1; } 22%, 100% { stroke-dashoffset: 0; } }
 @keyframes cj-hebra { 0%, 20% { opacity: 0; } 26%, 100% { opacity: .2; } }
 @keyframes cj-tela-ve { 0%, 90% { opacity: 1; } 97%, 100% { opacity: 0; } }
@@ -349,13 +369,20 @@ a.casillero:is(:hover, :focus-visible) .cs-placa { scale: 1.07; }
 @keyframes cj-gira { 0%, 100% { rotate: 0deg; } 25% { rotate: 23deg; } 75% { rotate: -20deg; } }
 
 /* el mecate cae de detrás del reloj y se enrolla en el piso */
-.motion .baila .cj-mecate .cj-trazo { animation: cj-recae 4.4s ease-in both; }
-.motion .baila .cj-mecate .cj-hebra { animation: cj-recae-hebra 4.4s both; }
-.motion .baila .cj-mecate { animation: cj-recae-ve 4.4s both; }
-.motion .baila .cj-mecate-punta { animation: cj-recae-punta 4.4s both; }
-@keyframes cj-recae-punta { 0% { opacity: 1; scale: 1; } 14% { opacity: 0; } 16%, 52% { opacity: 0; scale: 0; } 58% { opacity: 1; scale: 1.25; } 64%, 100% { opacity: 1; scale: 1; } }
+.motion .cj-mecate-punta { opacity: 0; }
+.motion .baila .cj-mecate .cj-trazo { animation: cj-dibuja 3.6s ease-in both; }
+.motion .baila .cj-mecate .cj-hebra { animation: cj-dibuja-hebra 3.6s both; }
+.motion .baila .cj-mecate-punta { animation: cj-dibuja-punta 3.6s both; }
+@keyframes cj-dibuja-punta { 0%, 50% { opacity: 0; scale: 0; } 56% { opacity: 1; scale: 1.25; } 62%, 100% { opacity: 1; scale: 1; } }
 @keyframes cj-punta { 0%, 20% { opacity: 0; scale: 0; } 25% { opacity: 1; scale: 1.25; } 28%, 90% { opacity: 1; scale: 1; } 97%, 100% { opacity: 0; scale: 1; } }
 .cj-mecate-punta { transform-box: fill-box; transform-origin: center; }
+/* la botella de Sofi se tambalea y las zapatillas de Vale dan un brinquito */
+.cj-tambalea, .cj-brinco { transform-box: fill-box; transform-origin: 50% 100%; }
+.motion .baila .cj-tambalea { animation: cj-tambalea 1.6s ease-in-out both; }
+@keyframes cj-tambalea { 0%, 100% { rotate: 0deg; } 15% { rotate: 9deg; } 35% { rotate: -7deg; } 55% { rotate: 4deg; } 75% { rotate: -2deg; } }
+.motion .baila .cj-brinco { animation: cj-brinco 1.1s ease-in-out both; }
+@keyframes cj-brinco { 0%, 100% { translate: 0 0; scale: 1 1; } 15% { scale: 1.05 .94; } 40% { translate: 0 -7px; scale: .97 1.04; } 65% { translate: 0 0; scale: 1.03 .97; } 82% { translate: 0 -2px; } }
+
 /* el reloj se mece en su clavito */
 .motion .baila .rj-cuelga { animation: rj-mece 2.4s ease-in-out both; }
 @keyframes rj-mece {

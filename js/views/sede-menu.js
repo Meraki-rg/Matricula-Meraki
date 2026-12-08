@@ -11,12 +11,9 @@ const M = CONTENIDO.menuSede;
 /** La plaquita con el nombre, atornillada arriba del cajón. */
 const placa = (texto) => `<span class="cs-placa"><i class="cs-tornillo"></i><b>${texto}</b><i class="cs-tornillo"></i></span>`;
 
-/** En qué tiro de la coreografía hace su animación cada cajón. */
-const TIRO = { ubicacion: 1, modalidades: 1, ninaB: 1, ninaA: 2, horarios: 2, matricula: 2 };
-
 /** Un cajón abierto (sin puerta): su nombre arriba y, adentro, lo suyo. */
 const cajon = (s, clave, n, neon, cosa) => `
-  <a class="casillero cs-${clave}" data-neon="${neon}" data-tiro="${TIRO[clave]}" href="#sede/${s.id}/${clave}" style="--i:${n}" aria-label="${esc(M[clave].titulo)}: ${esc(M[clave].texto)}">
+  <a class="casillero cs-${clave}" data-neon="${neon}" href="#sede/${s.id}/${clave}" style="--i:${n}" aria-label="${esc(M[clave].titulo)}: ${esc(M[clave].texto)}">
     ${placa(esc(M[clave].titulo))}
     <span class="cs-hueco">${fondoCajon()}${cosa}<span class="cs-ir" aria-hidden="true">${icono('derecha')}</span></span>
   </a>`;
@@ -34,7 +31,7 @@ const aroDeco = () => `
 
 /** El cajón de una niña que está en clase (solo adorna, sin nombre). */
 const deNina = (clave, n) => `
-  <div class="casillero cs-nina cs-${clave}" data-tiro="${TIRO[clave]}" style="--i:${n}" aria-hidden="true">
+  <div class="casillero cs-nina cs-${clave}" style="--i:${n}" aria-hidden="true">
     <span class="cs-hueco">${fondoCajon()}${cosasDeNina(clave)}</span>
   </div>`;
 
@@ -54,14 +51,14 @@ export const vistaSedeMenu = {
         ${encabezado({ kicker: M.kicker, titulo: s.nombre, texto: M.texto, extra: cambiar })}
         <!-- el mueble de madera pintada: cada opción es un cajón; los de las niñas en clase solo adornan;
              Matrícula, el botón dentro del cajón de la esquina -->
-        <nav class="casilleros" aria-label="Opciones de la sede ${esc(s.nombre)}">
+        <nav class="casilleros" data-mueble="${s.id === 'naranjo' ? 'morado' : 'verde'}" aria-label="Opciones de la sede ${esc(s.nombre)}">
           <span class="cs-corona" aria-hidden="true"></span>
           ${cajon(s, 'ubicacion', 0, 'verde', folleto(s.id))}
           ${cajon(s, 'modalidades', 1, 'morado', medallaYTrofeo())}
           ${deNina('ninaA', 2)}
           ${cajon(s, 'horarios', 3, 'verde', relojYMecate())}
           ${deNina('ninaB', 4)}
-          <div class="casillero cs-cajon-matricula" data-neon="morado" data-tiro="${TIRO.matricula}" style="--i:5">
+          <div class="casillero cs-cajon-matricula" data-neon="morado" data-tiro="cada" style="--i:5">
             <span class="cs-hueco">${fondoCajon()}
               <a class="cs-matricula" href="#sede/${s.id}/matricula">
                 <span class="cs-m-texto">${esc(M.matricular.titulo)} ${icono('derecha')}</span>
@@ -85,23 +82,26 @@ export const vistaSedeMenu = {
     };
     root.addEventListener('click', alTocar);
 
-    // la coreografía: los cajones con botón saltan; luego el primer tiro (dos cajones arriba y uno abajo), al ratito
-    // el segundo tiro (los que faltan), un descanso y otra vez
+    // la coreografía: los cajones con botón saltan y luego vienen tres tiros; en cada tiro se mueve una sola cosa de
+    // cada cajón (lo que tiene dos cosas reparte una en cada tiro) y Matrícula brinca en todos. Luego, un descanso.
     const mueble = root.querySelector('.casilleros');
     const TODOS_JUNTOS = 2400; // espera a que las cosas terminen de caer al entrar
-    const DESPUES_DEL_SALTO = 1300; // el primer tiro arranca cuando el salto ya terminó
-    const SEGUNDO_TIRO = 4800; // cuando ya terminó el primer tiro, más un segundito
-    const VUELTA = 13500; // cada cuánto vuelven a saltar (incluye el descanso)
+    const TIROS = [1300, 6100, 9600]; // cuándo arranca cada tiro, contando desde el salto
+    const VUELTA = 15000; // cada cuánto vuelven a saltar (incluye el descanso)
     const relojes = [];
     const espera = (fn, ms) => relojes.push(setTimeout(fn, ms));
-    const reinicia = (el, clase) => { el.classList.remove(clase); void el.offsetWidth; el.classList.add(clase); };
-    const tiro = (n) => root.querySelectorAll(`[data-tiro="${n}"]`).forEach((el) => reinicia(el, 'baila'));
+    const reinicia = (el, clase) => { el.classList.remove(clase); void el.getBoundingClientRect(); el.classList.add(clase); };
+    const tiro = (n) => {
+      root.querySelectorAll(`[data-tiro="${n}"], [data-tiro="cada"]`).forEach((el) => {
+        reinicia(el, 'baila');
+        const ir = el.closest('.casillero')?.querySelector('.cs-ir');
+        if (ir) reinicia(ir, 'late'); // la bolita con flecha de ese cajón late junto con su cosa
+      });
+    };
     const ciclo = () => {
       relojes.splice(0).forEach(clearTimeout);
-      root.querySelectorAll('.baila').forEach((el) => el.classList.remove('baila'));
       reinicia(mueble, 'salta');
-      espera(() => tiro(1), DESPUES_DEL_SALTO);
-      espera(() => tiro(2), DESPUES_DEL_SALTO + SEGUNDO_TIRO);
+      TIROS.forEach((ms, i) => espera(() => tiro(i + 1), ms));
       espera(ciclo, VUELTA);
     };
     if (mueble && !sinMovimiento) espera(ciclo, TODOS_JUNTOS);

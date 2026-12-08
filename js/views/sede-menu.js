@@ -97,17 +97,17 @@ export const vistaSedeMenu = {
     };
     mueble?.addEventListener('click', alTocarVacio);
 
-    // la coreografía: todo arranca junto, cuando terminan los cajones con botón saltan, descansan y otra vez
+    // la coreografía: los cajones con botón saltan, luego todas las animaciones arrancan juntas, descansan y otra vez
     const TODOS_JUNTOS = 2400; // espera a que las cosas terminen de caer al entrar
-    const SALTAN = 6300; // cuando ya todos terminaron su animación
+    const DESPUES_DEL_SALTO = 1300; // las animaciones arrancan cuando el salto ya terminó
     const VUELTA = 11500; // cada cuánto arranca la coreografía (incluye el descanso)
     let tBaila = 0;
     let tSalta = 0;
     const reinicia = (clase) => { mueble.classList.remove(clase); void mueble.offsetWidth; mueble.classList.add(clase); };
     const baila = () => {
-      mueble.classList.remove('salta');
-      reinicia('baila');
-      tSalta = setTimeout(() => reinicia('salta'), SALTAN);
+      mueble.classList.remove('baila');
+      reinicia('salta');
+      tSalta = setTimeout(() => reinicia('baila'), DESPUES_DEL_SALTO);
       tBaila = setTimeout(baila, VUELTA);
     };
     if (mueble && !sinMovimiento) tBaila = setTimeout(baila, TODOS_JUNTOS);

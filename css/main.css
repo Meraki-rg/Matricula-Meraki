@@ -24,6 +24,7 @@
 @import url("components/mapa.css");
 @import url("components/casilleros.css");
 @import url("components/eleccion.css");
+@import url("components/edad-dia.css");
 
 @import url("utilities/animations.css");
 @import url("utilities/helpers.css");

@@ -5,8 +5,9 @@ import { MATRICULA } from '../config/constants.js';
 import { abierto, edadTexto, filtrarGrupos, getModalidad, getSede, horaTexto, libres, ocupados, rangoTexto } from '../services/grupos.js';
 import { crc, esc, whatsapp } from '../utils/format.js';
 import { reducirMovimiento } from '../ui/movimiento.js';
-import { guardarModalidad, modalidadElegida } from '../services/eleccion.js';
-import { encabezado, guia, img } from './components.js';
+import { diaElegido, edadElegida, guardarDia, guardarEdad, guardarModalidad, modalidadElegida } from '../services/eleccion.js';
+import { HOY, rangoDe, rangos, semana, textoRango } from '../ui/edades.js';
+import { encabezado, guia } from './components.js';
 import { icono } from './icons.js';
 
 const H = CONTENIDO.horarios;
@@ -14,12 +15,6 @@ const H = CONTENIDO.horarios;
 /** Filtros de la pantalla (se conservan mientras no se recargue la página). */
 const filtro = { modalidad: 'recreativa', edad: null, dia: null, solo: false };
 
-const rangos = (grupos) =>
-  [...new Map(grupos.filter((g) => g.min != null).map((g) => [`${g.min}-${g.max}`, [g.min, g.max]])).values()]
-    .sort((a, b) => a[0] - b[0] || a[1] - b[1]);
-
-/** Día de hoy en el formato de DIAS ('lun'…'sab'); null el domingo. */
-const HOY = [null, 'lun', 'mar', 'mie', 'jue', 'vie', 'sab'][new Date().getDay()];
 
 /** Precio: fijo, o selector "1 día / 2 días" que cambia el monto con animación. */
 function precio(g) {
@@ -94,78 +89,31 @@ const pieLista = () => `
   <p class="nota-precios">${icono('check')} <span>Matrícula <b>${crc(MATRICULA)}</b> · ${esc(CONTENIDO.precios.iva)}${filtro.modalidad === 'competitiva' ? ` · ${esc(H.niveles)}` : ''}</span></p>`;
 
 /*
- * Las edades, como columnas altas de colores (una por cada rango de edad, con Kiki creciendo de una a
- * otra): se toca la edad de la niña y su columna se agranda. Y los días, como la hoja de un calendario
- * con las fechas de esta semana.
+ * "Su búsqueda": la edad y el día que escogió en sus páginas, como dos tarjetitas que llevan a cambiarlos
+ * (y una X para quitarlos). Las columnas de edades y el calendario viven en sus propias páginas.
  */
-const COLORES_EDAD = ['#8DB31F', '#50BBB8', '#8A68B8', '#5E348B'];
-// con menos columnas, colores bien distintos entre sí
-const PALETA_EDAD = { 1: [1], 2: [1, 3], 3: [0, 1, 3], 4: [0, 1, 2, 3] };
-const KIKIS = ['kiki-aro', 'kiki-saludo'];
-
-function edades(s) {
+function busqueda(s) {
   const r = rangos(filtrarGrupos(s.id, { modalidad: filtro.modalidad }));
-  if (!r.length) return '';
+  const rg = filtro.edad == null ? null : rangoDe(filtro.edad, r);
+  const edadTxt = filtro.edad == null ? H.edadTodas : rg ? textoRango(rg) : `${filtro.edad} años`;
+  const diaTxt = filtro.dia ? `${DIAS[filtro.dia][2]} ${semana()[filtro.dia].getDate()}` : H.diaCualquiera;
+  const q = `?modalidad=${filtro.modalidad}`;
+  const chip = (href, ic, etq, txt, quitar) => `
+        <div class="bq-chip ${quitar ? 'bq-lleno' : ''}">
+          <a href="${href}"><span class="bq-ic">${icono(ic)}</span><span class="bq-txt"><small>${esc(etq)}</small><b>${esc(txt)}</b></span></a>
+          ${quitar ? `<button type="button" class="bq-quitar" data-quitar="${quitar}" aria-label="${esc(H.quitar)}: ${esc(etq)}">${icono('cerrar')}</button>` : ''}
+        </div>`;
   return `
-    <div class="edades" role="group" aria-labelledby="t-edades">
-      <div class="edades-cab">
-        <p class="edades-titulo" id="t-edades">${esc(H.edadTitulo)}</p>
-        <button class="chip" type="button" data-edad="" aria-pressed="${filtro.edad == null}">${esc(H.edadTodas)}</button>
-      </div>
-      <div class="edades-cols">
-        ${r.map(([a, b], k) => `
-        <button class="edad-col" type="button" data-edad="${a}" aria-pressed="${filtro.edad === a}" aria-label="${esc(rangoTexto(a, b))} años"
-          style="--c:${COLORES_EDAD[(PALETA_EDAD[r.length] ?? [0, 1, 2, 3])[k % 4]]}; --k:${k}; --tam:${(0.62 + (0.38 * k) / Math.max(1, r.length - 1)).toFixed(2)}">
-          <span class="ec-num">${b >= 99 ? `${a}+` : `${a}-${b}`}</span>
-          <span class="ec-anos">años</span>
-          <img class="ec-kiki ${k % 2 ? 'ec-espejo' : ''}" src="${img(KIKIS[k % 2])}" alt="" width="240" height="599" loading="lazy" decoding="async">
-        </button>`).join('')}
+    <div class="busqueda" role="group" aria-label="${esc(H.busqueda)}">
+      <p class="filtro-label">${esc(H.busqueda)}</p>
+      <div class="bq-chips">
+        ${chip(`#sede/${s.id}/edad${q}`, 'sonrisa', H.edad, edadTxt, filtro.edad != null ? 'edad' : '')}
+        ${chip(`#sede/${s.id}/dia${q}`, 'calendario', H.dia, diaTxt, filtro.dia ? 'dia' : '')}
       </div>
     </div>`;
 }
 
-/** Las fechas de esta semana (de lunes a sábado; el domingo ya muestra la semana que viene). */
-const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
-function semana() {
-  const hoy = new Date();
-  const lunes = new Date(hoy);
-  lunes.setDate(hoy.getDate() + (hoy.getDay() === 0 ? 1 : 1 - hoy.getDay()));
-  return Object.fromEntries(Object.keys(DIAS).map((id, i) => {
-    const f = new Date(lunes);
-    f.setDate(lunes.getDate() + i);
-    return [id, f];
-  }));
-}
-
-function calendario(s) {
-  const diasCon = new Set(filtrarGrupos(s.id, { modalidad: filtro.modalidad }).flatMap((g) => g.dias));
-  const fechas = semana();
-  const mes = MESES[fechas.lun.getMonth()];
-  return `
-    <div class="cal" role="group" aria-label="${esc(H.diaTitulo)}">
-      <div class="cal-top">
-        <span class="cal-aro" aria-hidden="true"></span><span class="cal-aro" aria-hidden="true"></span>
-        <b>${mes}</b><small>${esc(H.estaSemana)}</small>
-      </div>
-      <div class="cal-dias">
-        ${Object.entries(DIAS).map(([id, [, abr, nombre]]) => `
-        <button class="cal-dia ${id === HOY ? 'es-hoy' : ''}" type="button" data-dia="${id}" aria-pressed="${filtro.dia === id}"
-          aria-label="${nombre} ${fechas[id].getDate()}${diasCon.has(id) ? '' : ', sin clases'}" ${diasCon.has(id) ? '' : 'disabled'}>
-          <small>${abr}</small><b>${fechas[id].getDate()}</b>${diasCon.has(id) ? '<i></i>' : ''}
-        </button>`).join('')}
-      </div>
-      <p class="cal-pie"><i></i> ${esc(H.conClase)}</p>
-    </div>`;
-}
-
-function filtros(s) {
-  return `
-    ${edades(s)}
-    <div class="filtro-fila">
-      <span class="filtro-label">${esc(H.diaTitulo)}</span>
-      ${calendario(s)}
-    </div>`;
-}
+const filtros = (s) => busqueda(s);
 
 /*
  * El menú de la sede (cuando ya hay una modalidad escogida): un botón a la par de la modalidad que abre
@@ -209,8 +157,8 @@ export const vistaHorarios = {
     if (m) filtro.modalidad = m;
     // ?solo=1 (desde la hoja de una modalidad): solo los horarios de esa modalidad, sin cambiar a la otra
     filtro.solo = Boolean(query.solo) && Boolean(getModalidad(query.modalidad));
-    filtro.edad = null;
-    filtro.dia = null;
+    filtro.edad = edadElegida();
+    filtro.dia = diaElegido();
   },
   html({ sede }) {
     const s = getSede(sede);
@@ -278,8 +226,6 @@ export const vistaHorarios = {
       const b = e.target.closest('[data-mod]');
       if (!b || b.dataset.mod === filtro.modalidad) return;
       filtro.modalidad = b.dataset.mod;
-      filtro.edad = null;
-      filtro.dia = null;
       seg.querySelectorAll('[data-mod]').forEach((x) => x.setAttribute('aria-selected', String(x === b)));
       seg.dataset.pos = MODALIDADES.findIndex((m) => m.id === filtro.modalidad);
       refrescar(true);
@@ -295,26 +241,12 @@ export const vistaHorarios = {
       contarMonto(seg.parentElement.querySelector('[data-monto]'), Number(b.dataset.precio));
     });
 
-    // edad y día: solo se marcan (sin volver a pintar los filtros, así las columnas crecen con su transición)
+    // quitar la edad o el día de la búsqueda
     cajaFiltros.addEventListener('click', (e) => {
-      const edad = e.target.closest('[data-edad]');
-      const dia = e.target.closest('[data-dia]');
-      if (edad) {
-        const n = edad.dataset.edad === '' ? null : Number(edad.dataset.edad);
-        filtro.edad = filtro.edad === n ? null : n; // tocar la misma columna otra vez: todas las edades
-        cajaFiltros.querySelectorAll('[data-edad]').forEach((b) =>
-          b.setAttribute('aria-pressed', String(b.dataset.edad === '' ? filtro.edad == null : Number(b.dataset.edad) === filtro.edad)));
-        if (n != null && filtro.edad === n && !reducirMovimiento()) {
-          const kiki = edad.querySelector('.ec-kiki');
-          kiki?.classList.remove('brinca');
-          void kiki?.offsetWidth;
-          kiki?.classList.add('brinca');
-        }
-      } else if (dia) {
-        filtro.dia = filtro.dia === dia.dataset.dia ? null : dia.dataset.dia;
-        cajaFiltros.querySelectorAll('[data-dia]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.dia === filtro.dia)));
-      } else return;
-      refrescar(false);
+      const q = e.target.closest('[data-quitar]');
+      if (!q) return;
+      if (q.dataset.quitar === 'edad') { filtro.edad = null; guardarEdad(null); } else { filtro.dia = null; guardarDia(null); }
+      refrescar(true);
     });
 
     return () => { if (menu?.open) menu.close(); };

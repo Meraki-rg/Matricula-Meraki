@@ -1,5 +1,5 @@
 import { CONTENIDO } from '../data/contenido.js';
-import { modalidadElegida } from '../services/eleccion.js';
+import { modalidadElegida, sedeElegida } from '../services/eleccion.js';
 import { pasosActivos, state } from '../state/store.js';
 import { esc, palabras } from '../utils/format.js';
 import { icono } from './icons.js';
@@ -51,6 +51,11 @@ function enlacePaso(id) {
   const equipo = caminoActual() === 'equipo';
   if (id === 'elegida') return m ? `#modalidad/${m}` : equipo ? '#modalidad' : '#modalidades';
   if (id === 'sedes') return m ? `#sedes?horarios=${m}` : '#sedes';
+  const s = sedeElegida();
+  const q = m ? `?modalidad=${m}` : '';
+  if (s && id === 'edad') return `#sede/${s}/edad${q}`;
+  if (s && id === 'dia') return `#sede/${s}/dia${q}`;
+  if (s && id === 'horarios') return `#sede/${s}/horarios${q}`;
   return null;
 }
 

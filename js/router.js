@@ -2,6 +2,7 @@ import { getModalidad, getSede } from './services/grupos.js';
 import { reducirMovimiento } from './ui/movimiento.js';
 import { revelar } from './ui/revelar.js';
 import { vistaCupos } from './views/cupos.js';
+import { vistaDia, vistaEdad, vistaEdadOk } from './views/edad-dia.js';
 import { vistaElegida } from './views/elegida.js';
 import { vistaHorarios } from './views/horarios.js';
 import { vistaInicio } from './views/inicio.js';
@@ -21,6 +22,8 @@ import { icono } from './views/icons.js';
  *   #sedes                        → escoger sede
  *   #sede/:id                     → menú de la sede
  *   #sede/:id/ubicacion           → ubicación
+ *   #sede/:id/edad[?e=]          → escoger la edad (y con ?e= confirmarla)
+ *   #sede/:id/dia                → escoger el día en el calendario
  *   #sede/:id/horarios[?modalidad=]
  *   #sede/:id/modalidades
  *   #sede/:id/matricula[?modalidad=] → matrícula con sede (y modalidad) preescogidas
@@ -32,6 +35,8 @@ import { icono } from './views/icons.js';
  */
 const SUB_SEDE = {
   ubicacion: vistaUbicacion,
+  edad: vistaEdad,
+  dia: vistaDia,
   horarios: vistaHorarios,
   modalidades: vistaModalidades,
   matricula: vistaMatricula,
@@ -81,6 +86,7 @@ function resolver(hash = location.hash) {
   if (a === 'sedes') return r(vistaSedes);
   if (a === 'sede' && getSede(b)) {
     if (!c) return r(vistaSedeMenu, b);
+    if (c === 'edad' && query.e && !Number.isNaN(Number(query.e))) return r(vistaEdadOk, b);
     if (SUB_SEDE[c]) return r(SUB_SEDE[c], b);
   }
   if (a === 'modalidades') return r(vistaModalidades);

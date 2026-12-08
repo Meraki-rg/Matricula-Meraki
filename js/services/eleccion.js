@@ -29,3 +29,15 @@ export function sedeElegida() {
     return getSede(id) ? id : null;
   } catch { return null; }
 }
+
+// La edad (la menor del rango que tocó) y el día que escogió en esta visita. null = todas / cualquiera.
+const CLAVE_EDAD = 'meraki-edad';
+const CLAVE_DIA = 'meraki-dia';
+const leer = (k) => { try { return sessionStorage.getItem(k); } catch { return null; } };
+const escribir = (k, v) => {
+  try { if (v == null || v === '') sessionStorage.removeItem(k); else sessionStorage.setItem(k, String(v)); } catch { /* sin almacenamiento */ }
+};
+export const guardarEdad = (n) => escribir(CLAVE_EDAD, n);
+export const edadElegida = () => { const v = leer(CLAVE_EDAD); return v == null || v === '' ? null : Number(v); };
+export const guardarDia = (d) => escribir(CLAVE_DIA, d);
+export const diaElegido = () => leer(CLAVE_DIA) || null;

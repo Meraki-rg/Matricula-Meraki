@@ -32,8 +32,8 @@ export const CONTENIDO = {
   // (los enlaces de cada paso se arman en components.js, con la modalidad que escogió)
   guia: {
     nombre: 'Su recorrido',
-    nuevo: [['modalidades', 'Conocer'], ['elegida', 'Elegir'], ['sedes', 'Sede'], ['horarios', 'Horario'], ['matricula', 'Matrícula']],
-    equipo: [['elegida', 'Modalidad'], ['sedes', 'Sede'], ['horarios', 'Horario'], ['matricula', 'Matrícula']],
+    nuevo: [['modalidades', 'Conocer'], ['elegida', 'Elegir'], ['sedes', 'Sede'], ['edad', 'Edad'], ['dia', 'Día'], ['horarios', 'Horario'], ['matricula', 'Matrícula']],
+    equipo: [['elegida', 'Modalidad'], ['sedes', 'Sede'], ['edad', 'Edad'], ['dia', 'Día'], ['horarios', 'Horario'], ['matricula', 'Matrícula']],
   },
 
   // "¡Excelente elección!": la página que confirma la modalidad escogida
@@ -99,6 +99,28 @@ export const CONTENIDO = {
     whatsapp: 'Escribir por WhatsApp',
   },
 
+  // después de la sede: la edad, su confirmación y el día (los títulos van en la letra DEMO: sin tildes)
+  edadDia: {
+    edadTitulo: 'Escoja la edad',
+    edadTexto: 'Toque la edad de su atleta y le mostramos los grupos que son para ella.',
+    todas: 'Ver todas las edades',
+    okTitulo: '¡Perfecto!',
+    okTexto: 'Ya guardamos la edad. Ahora escojamos el día.',
+    okGrupos: 'Hay {n} de {modalidad} para {edad} en la sede de {sede}.',
+    okDias: 'Días con clase esta semana',
+    okSigue: 'Su semana de clases',
+    okBoton: 'Escoger el día',
+    okCambiar: 'Cambiar la edad',
+    okGuardada: 'Guardada en esta visita',
+    diaTitulo: 'Su semana de clases',
+    diaTexto: 'Toque el día que mejor le acomoda.',
+    todasEdades: 'Todas las edades',
+    estaSemana: 'Esta semana',
+    hoy: 'Hoy',
+    sinClases: 'Sin clases este día',
+    cualquiera: 'Cualquier día me sirve',
+  },
+
   horarios: {
     titulo: 'Horarios',
     texto: 'Escoja la modalidad y, si quiere, filtre por edad o por día.',
@@ -107,6 +129,11 @@ export const CONTENIDO = {
     edadTitulo: 'Escoja la edad', // en la letra de títulos (sin tildes ni ¿)
     edadTodas: 'Todas las edades',
     diaTitulo: '¿Qué día le queda mejor?',
+    busqueda: 'Su búsqueda',
+    edad: 'Edad',
+    dia: 'Día',
+    diaCualquiera: 'Cualquier día',
+    quitar: 'Quitar',
     estaSemana: 'Esta semana',
     conClase: 'Días con clase',
     // el menú de abajo (con una modalidad escogida): para ver lo demás de la sede

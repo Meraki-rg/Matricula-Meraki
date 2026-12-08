@@ -1,0 +1,168 @@
+/* ── Edad: las columnas grandotas, solas en su página ── */
+.pagina-edad .edades { max-width: 680px; }
+.edades-grande .edades-cols { height: clamp(330px, 62vh, 480px); }
+.edades-grande .ec-kiki { height: calc(70% * var(--tam)); }
+.edad-saltar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  max-width: 680px;
+  margin-top: 16px;
+  min-height: 48px;
+  font-weight: 700;
+  color: var(--mute);
+}
+.edad-saltar .ic { width: 18px; height: 18px; }
+
+/* ── "¡Perfecto!": la edad confirmada (con la tarjeta de la modalidad) ── */
+.edad-ok { margin-top: 20px; padding-top: 22px; --tono: var(--c); --tono-texto: var(--morado); }
+.eo-col {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  width: 168px;
+  height: 230px;
+  margin: 0 auto 16px;
+  padding: 16px 0 0 22px;
+  border-radius: 64px 64px 22px 22px;
+  background: radial-gradient(120% 60% at 30% 0%, rgba(255, 255, 255, .3), transparent 60%), var(--c);
+  color: var(--blanco);
+  box-shadow: 0 14px 26px -12px rgba(42, 38, 39, .5);
+  text-align: left;
+}
+.eo-num { font-family: var(--font-display); font-size: 48px; line-height: .9; color: rgba(255, 255, 255, .95); }
+.eo-anos { font-weight: 700; font-size: 18px; opacity: .9; }
+.eo-col .ec-kiki { left: 56%; height: calc(78% * var(--tam)); bottom: 0; }
+.eo-col .eo-clip { position: absolute; inset: 0; border-radius: inherit; overflow: hidden; }
+.eo-col .elegida-check { right: -10px; bottom: -10px; z-index: 2; }
+.motion .eo-col { animation: eo-entra .7s .1s var(--ease-spring) both; }
+@keyframes eo-entra { from { opacity: 0; translate: 0 40px; scale: .9; } to { opacity: 1; translate: 0 0; scale: 1; } }
+.eo-txt { margin: 0 auto 12px; max-width: 420px; font-size: 17px; text-wrap: balance; }
+.eo-semana { display: inline-block; margin-bottom: 4px; }
+
+/* ── Día: la semana como agenda, una fila grande por día (cómoda en el cel) ── */
+.agenda {
+  position: relative;
+  max-width: 560px;
+  margin-top: 8px;
+  border-radius: 22px;
+  background: var(--card);
+  box-shadow: var(--sombra-alta);
+}
+.ag-lista { margin: 0; padding: 6px 10px; list-style: none; }
+.ag-lista li + li { border-top: 1px dashed var(--line); }
+.ag-dia {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  min-height: 76px;
+  padding: 10px 8px;
+  border: 0;
+  border-radius: 16px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background .2s, scale .2s var(--ease-spring);
+  -webkit-tap-highlight-color: transparent;
+}
+.ag-dia:hover:not(:disabled) { background: var(--menta-suave); }
+.ag-dia:active:not(:disabled) { scale: .98; }
+.ag-dia:focus-visible { outline: 3px solid var(--foco); outline-offset: 2px; }
+.ag-dia[aria-pressed=true] { background: var(--menta-suave); box-shadow: inset 0 0 0 2px var(--turquesa); }
+/* la hojita de calendario con el día y la fecha */
+.ag-hoja {
+  flex: none;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  width: 56px;
+  height: 60px;
+  border-radius: 12px;
+  background: var(--blanco);
+  box-shadow: 0 3px 0 rgba(42, 38, 39, .12), inset 0 0 0 1.5px var(--line);
+  overflow: hidden;
+  text-align: center;
+}
+.ag-hoja small { padding: 3px 0 2px; background: var(--morado); color: var(--blanco); font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; }
+.ag-hoja b { display: grid; place-items: center; font-family: var(--font-display); font-size: 24px; line-height: 1; }
+.ag-dia.es-hoy .ag-hoja { box-shadow: 0 3px 0 rgba(42, 38, 39, .12), inset 0 0 0 2.5px var(--lima-texto); }
+.ag-info { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.ag-info b { font-size: 17px; }
+.ag-info em { margin-left: 6px; padding: 1px 8px; border-radius: 99px; background: var(--lima-claro); font-style: normal; font-size: 12px; vertical-align: 2px; }
+.ag-info small { font-size: 14px; color: var(--mute); line-height: 1.35; }
+.ag-n {
+  flex: none;
+  display: grid;
+  place-items: center;
+  min-width: 30px;
+  height: 30px;
+  padding: 0 8px;
+  border-radius: 99px;
+  background: var(--turquesa);
+  color: var(--negro);
+  font-weight: 800;
+  font-size: 14px;
+}
+.ag-dia > .ic { flex: none; width: 20px; height: 20px; color: var(--morado); transition: translate .25s var(--ease-spring); }
+.ag-dia:hover > .ic { translate: 3px 0; }
+.ag-dia:disabled { cursor: default; color: #A9A4A5; }
+.ag-dia:disabled .ag-hoja { opacity: .55; }
+.ag-dia:disabled .ag-hoja small { background: #B7B2B3; }
+.motion .ag-lista li { animation: elegida-sube .45s calc(.1s + var(--k) * .06s) cubic-bezier(.22, 1, .36, 1) both; }
+.ag-cualquiera {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: calc(100% - 20px);
+  min-height: 52px;
+  margin: 4px 10px 12px;
+  border: 2px dashed color-mix(in srgb, var(--morado) 30%, transparent);
+  border-radius: 16px;
+  background: transparent;
+  color: var(--morado);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.ag-cualquiera:hover, .ag-cualquiera[aria-pressed=true] { background: var(--lila-suave); }
+.ag-cualquiera .ic { width: 20px; height: 20px; }
+
+/* ── Horarios: "Su búsqueda" (edad y día escogidos, para cambiarlos) ── */
+.busqueda { margin-bottom: 18px; }
+.bq-chips { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; max-width: 560px; margin-top: 8px; }
+.bq-chip {
+  position: relative;
+  display: flex;
+  align-items: center;
+  border-radius: 18px;
+  background: var(--card);
+  box-shadow: var(--sombra), inset 0 0 0 2px var(--line);
+}
+.bq-chip.bq-lleno { box-shadow: var(--sombra), inset 0 0 0 2px var(--turquesa); }
+.bq-chip a { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; min-height: 60px; padding: 8px 12px; color: var(--ink); text-decoration: none; }
+.bq-ic { flex: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 12px; background: var(--lila-suave); color: var(--morado); }
+.bq-lleno .bq-ic { background: var(--turquesa); color: var(--negro); }
+.bq-ic .ic { width: 20px; height: 20px; }
+.bq-txt { display: grid; min-width: 0; }
+.bq-txt small { font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--mute); }
+.bq-txt b { font-size: 15px; line-height: 1.2; }
+.bq-quitar {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  margin-right: 6px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--gris-claro);
+  color: var(--ink);
+  cursor: pointer;
+}
+.bq-quitar .ic { width: 16px; height: 16px; }
+@media (max-width: 380px) { .bq-chips { grid-template-columns: 1fr; } }

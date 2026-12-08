@@ -228,6 +228,10 @@ const COSAS_NINA = {
   ninaB: `
     <svg class="cj-dibujo" viewBox="0 0 100 105" aria-hidden="true">
       <defs>
+        <linearGradient id="cjPano" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFD9E6"/><stop offset="1" stop-color="#F5ABC7"/></linearGradient>
+        <linearGradient id="cjPanoCae" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E993B4"/><stop offset=".35" stop-color="#F4A6C4"/><stop offset="1" stop-color="#EE9CBC"/></linearGradient>
+        <linearGradient id="cjPliegue" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#C9688E" stop-opacity="0"/><stop offset=".5" stop-color="#C9688E" stop-opacity=".45"/><stop offset="1" stop-color="#C9688E" stop-opacity="0"/></linearGradient>
+        <pattern id="cjFelpa" width="2.2" height="2.2" patternUnits="userSpaceOnUse"><circle cx=".6" cy=".6" r=".42" fill="#FFFFFF" opacity=".4"/><circle cx="1.7" cy="1.7" r=".36" fill="#C96A90" opacity=".1"/></pattern>
         <linearGradient id="cjBotella" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8E6BB0"/><stop offset=".3" stop-color="#DCC8E8"/><stop offset=".62" stop-color="#BC9BC7"/><stop offset="1" stop-color="#7E5AA3"/></linearGradient>
       </defs>
       <ellipse cx="34" cy="90.6" rx="17" ry="1.8" fill="#0B3550" opacity=".25"/>
@@ -246,12 +250,27 @@ const COSAS_NINA = {
         <path d="M65 57 V80" ${linea('#FFFFFF', 1.7)} opacity=".65"/><path d="M77.6 59.6 V65.4" ${linea('#FFFFFF', 1)} opacity=".45"/>
       </g></g>
       <g class="cj-cae" style="--d:2">
-        <path d="M40 104.4 L63 104.2 Q66.6 107 66 113 L61 111.2 L56.4 114 Q50.6 110.6 44.6 113 Q41.6 108.4 40 104.4Z" fill="#E596B3" ${tr(1.4)}/>
-        <path d="M50.6 105 Q52 108.4 50.6 111.6 M58.6 105 Q60.4 108 59.6 110.6" ${linea('#C97292', 1)}/>
-        <path d="M28 94.6 Q40 90.6 52 90.4 L60 88.6 Q72 89.6 85 91.4 Q83 96 78.6 99.8 Q70.6 103 63 104.2 L40 104.4 Q32 100.2 28 94.6Z" fill="#F7BBD1" ${tr(1.4)}/>
-        <path d="M51 91.2 Q46.6 97 41.4 103.4 M61.6 89.6 Q64.4 96 58.6 103.8 M72 90.6 Q71 95 74.6 99.4" ${linea('#E28CAB', 1)}/>
-        <path d="M77.4 90.8 Q76.4 95.6 73.4 101 M80.8 91.2 Q79.8 96 77 99.8" ${linea(C.lila, 1.5)}/>
-        <path d="M33 94 Q42 91.4 50 91.6" ${linea('#FFFFFF', 1.1)} opacity=".6"/>
+        <!-- el pañito: tirado en el piso del cajón, con la punta cayendo por la orilla -->
+        <path d="M46 104.3 L76 104.1 Q78.2 109 77.2 115.2 Q74 113.6 71 116.2 Q67 114 63 116.6 Q59 114.4 55 116.4 Q51 114.2 48 115.6 Q46.2 110 46 104.3Z" fill="url(#cjPanoCae)"/>
+        <path d="M46 104.3 L76 104.1 Q78.2 109 77.2 115.2 Q74 113.6 71 116.2 Q67 114 63 116.6 Q59 114.4 55 116.4 Q51 114.2 48 115.6 Q46.2 110 46 104.3Z" fill="url(#cjFelpa)"/>
+        <path d="M51 104.3 Q53.4 110 51.6 115" stroke="url(#cjPliegue)" stroke-width="4" fill="none"/>
+        <path d="M61.6 104.2 Q64 110.6 62.2 116" stroke="url(#cjPliegue)" stroke-width="4.6" fill="none"/>
+        <path d="M71 104.1 Q73 109.4 71.6 115.4" stroke="url(#cjPliegue)" stroke-width="3.6" fill="none"/>
+        <path d="M56.4 105 Q58 109.6 57 113.6 M67 105 Q68.4 109 67.4 113" ${linea('#FFFFFF', .9)} opacity=".45"/>
+        <path d="M47.2 111.6 Q51 110.2 55 112 Q59 110 63 112.2 Q67 109.6 71 111.8 Q74 109.4 77.4 110.8" ${linea(C.lima, 1.4)}/>
+        <path d="M47 113.4 Q51 112 55 113.8 Q59 111.8 63 114 Q67 111.4 71 113.6 Q74 111.2 77.4 112.6" ${linea(C.morado, 1.3)}/>
+        <path d="M46 104.3 L76 104.1 Q78.2 109 77.2 115.2 Q74 113.6 71 116.2 Q67 114 63 116.6 Q59 114.4 55 116.4 Q51 114.2 48 115.6 Q46.2 110 46 104.3Z" fill="none" ${tr(1.3)}/>
+        <path d="M49 115.4 V117.4 M52.4 115.6 V117.8 M56 116.2 V118.4 M59.6 115.6 V117.6 M63 116.4 V118.6 M66.6 115.4 V117.4 M70 115.8 V118 M73.6 114.8 V116.8 M76.4 114.8 V116.6" ${linea('#E48AAD', .9)}/>
+        <path d="M33 94.4 Q37.4 90.6 44.6 91.8 Q51.4 88.2 59.4 90.6 Q67.6 88.4 74.6 90.2 Q80.8 89.4 84 92.4 Q81.8 95.2 84.6 98.2 Q85.2 101.6 83.4 104 L37 104.4 Q34.8 101.2 36.4 98.8 Q32.4 97 33 94.4Z" fill="url(#cjPano)"/>
+        <path d="M33 94.4 Q37.4 90.6 44.6 91.8 Q51.4 88.2 59.4 90.6 Q67.6 88.4 74.6 90.2 Q80.8 89.4 84 92.4 Q81.8 95.2 84.6 98.2 Q85.2 101.6 83.4 104 L37 104.4 Q34.8 101.2 36.4 98.8 Q32.4 97 33 94.4Z" fill="url(#cjFelpa)"/>
+        <path d="M47 92.6 Q52 97.4 49 103.6 M62 91 Q66 96.6 61 103.8 M73.4 91 Q71.6 95.6 75.6 99.6" stroke="url(#cjPliegue)" stroke-width="3.4" fill="none"/>
+        <path d="M44 96.6 Q52 99.4 58 97.6 Q65 95.8 72 98.8" ${linea('#E08AAB', 1)}/>
+        <path d="M46 92.6 Q52 89.8 58 91.2 M63 90.4 Q70 89.4 77 90.8" ${linea('#FFFFFF', 1)} opacity=".75"/>
+        <path d="M77.6 90.4 Q80.2 96.6 78.4 103.6 M80.6 90.8 Q83.2 96.8 81.4 103.4" ${linea(C.lila, 1.4)}/>
+        <path d="M38 103.6 Q60 102.6 83.2 103.2" ${linea('#D57A9D', .8)} opacity=".7"/>
+        <path d="M33 94.4 Q37.4 90.6 44.6 91.8 Q51.4 88.2 59.4 90.6 Q67.6 88.4 74.6 90.2 Q80.8 89.4 84 92.4 Q81.8 95.2 84.6 98.2 Q85.2 101.6 83.4 104 L37 104.4 Q34.8 101.2 36.4 98.8 Q32.4 97 33 94.4Z" fill="none" ${tr(1.3)}/>
+        <path d="M33 94.4 Q37.4 90.6 44.6 91.8 Q41 94.6 42.4 98.4 Q37.6 97.4 33 94.4Z" fill="#FFE8F0" ${tr(1.1)}/>
+        <path d="M36 94.4 Q39.4 95.6 41.4 97.2" ${linea('#F1B5CB', .8)}/>
       </g>
     </svg>`,
 };

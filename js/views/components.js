@@ -50,7 +50,7 @@ function enlacePaso(id) {
   if (id === 'modalidades') return '#modalidades';
   const equipo = caminoActual() === 'equipo';
   if (id === 'elegida') return m ? `#modalidad/${m}` : equipo ? '#modalidad' : '#modalidades';
-  if (id === 'sedes') return m && !equipo ? `#sedes?horarios=${m}` : '#sedes';
+  if (id === 'sedes') return m ? `#sedes?horarios=${m}` : '#sedes';
   return null;
 }
 

@@ -2,7 +2,7 @@ import { CONTENIDO } from '../data/contenido.js';
 import { getSede, abierto, gruposDeSede, libres } from '../services/grupos.js';
 import { reducirMovimiento } from '../ui/movimiento.js';
 import { esc } from '../utils/format.js';
-import { cosasDeNina, folleto, fondoCajon, medallaYTrofeo, ponerHora, relojYMecate } from './casilleros.js';
+import { cosasDeNina, folleto, fondoCajon, medallaYTrofeo, ponerHora, relojYMecate, tonoDelMueble } from './casilleros.js';
 import { encabezado, guia, imagen } from './components.js';
 import { icono } from './icons.js';
 
@@ -43,6 +43,8 @@ export const vistaSedeMenu = {
   html({ sede }) {
     const s = getSede(sede);
     const conEspacio = gruposDeSede(s.id).filter((g) => abierto(g) && libres(g)).length;
+    const mueble = s.id === 'naranjo' ? 'morado' : 'verde';
+    tonoDelMueble(mueble); // las cosas de los cajones, del color que resalta en este mueble
     const cambiar = `<a class="chip chip-accion" href="#sedes">${icono('cambiar')} ${esc(M.cambiar)}</a>`;
     return `
       <div class="pagina sede-menu tono-${s.color}">
@@ -51,7 +53,7 @@ export const vistaSedeMenu = {
         ${encabezado({ kicker: M.kicker, titulo: s.nombre, texto: M.texto, extra: cambiar })}
         <!-- el mueble de madera pintada: cada opción es un cajón; los de las niñas en clase solo adornan;
              Matrícula, el botón dentro del cajón de la esquina -->
-        <nav class="casilleros" data-mueble="${s.id === 'naranjo' ? 'morado' : 'verde'}" aria-label="Opciones de la sede ${esc(s.nombre)}">
+        <nav class="casilleros" data-mueble="${mueble}" aria-label="Opciones de la sede ${esc(s.nombre)}">
           <span class="cs-corona" aria-hidden="true"></span>
           ${cajon(s, 'ubicacion', 0, 'verde', folleto(s.id))}
           ${cajon(s, 'modalidades', 1, 'morado', medallaYTrofeo())}

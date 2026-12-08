@@ -271,6 +271,14 @@ a.casillero:is(:hover, :focus-visible) .cs-placa { scale: 1.07; }
 .cs-matricula:hover { translate: 0 -3px; }
 .cs-matricula:active, .cs-matricula.abriendo { translate: 0 4px; box-shadow: 0 2px 0 var(--morado-oscuro), 0 6px 12px -6px rgba(69, 36, 106, .6); }
 .cs-matricula { transform-origin: center; }
+/* en el mueble morado (Naranjo) el botón va verde, para que resalte */
+.casilleros[data-mueble="morado"] .cs-matricula {
+  background: linear-gradient(180deg, #A9CC3C, #86AE1E);
+  color: var(--morado);
+  box-shadow: 0 6px 0 #5E7D14, 0 14px 18px -8px rgba(60, 80, 10, .6), inset 0 2px 0 rgba(255, 255, 255, .3);
+}
+.casilleros[data-mueble="morado"] .cs-matricula small { color: var(--ink); opacity: .8; }
+.casilleros[data-mueble="morado"] :is(.cs-matricula:active, .cs-matricula.abriendo) { box-shadow: 0 2px 0 #5E7D14, 0 6px 12px -6px rgba(60, 80, 10, .6); }
 .cs-cajon-matricula:hover .cs-matricula { transform: scale(1.07) rotate(-2deg); }
 .cs-matricula .ic { transition: translate .3s var(--ease-spring); }
 .cs-cajon-matricula:hover .cs-matricula .ic { translate: 5px 0; }

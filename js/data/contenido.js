@@ -23,7 +23,7 @@ export const CONTENIDO = {
     titulo: '¡Los esperamos para empezar esta aventura gimnástica!',
     texto: 'Muchas gracias por su interés en nuestra academia. Para guiarle por el camino correcto, cuéntenos:',
     pregunta: '¿Ya forma parte de la familia Meraki?',
-    ctaPrincipal: 'Ya soy parte del equipo', // → escoger modalidad → escoger sede → menú de la sede
+    ctaPrincipal: 'Ya soy parte del equipo', // → escoger modalidad → escoger sede → sus horarios
     ctaSecundario: 'Es mi primera vez', // → conocer las modalidades → escoger sede → menú de la sede
     pistaMouse: 'Mueva el mouse: la cinta le sigue',
   },
@@ -33,7 +33,7 @@ export const CONTENIDO = {
   guia: {
     nombre: 'Su recorrido',
     nuevo: [['modalidades', 'Conocer'], ['elegida', 'Elegir'], ['sedes', 'Sede'], ['horarios', 'Horario'], ['matricula', 'Matrícula']],
-    equipo: [['elegida', 'Modalidad'], ['sedes', 'Sede'], ['sede', 'Menú'], ['matricula', 'Matrícula']],
+    equipo: [['elegida', 'Modalidad'], ['sedes', 'Sede'], ['horarios', 'Horario'], ['matricula', 'Matrícula']],
   },
 
   // "¡Excelente elección!": la página que confirma la modalidad escogida
@@ -53,15 +53,24 @@ export const CONTENIDO = {
     boton: 'Escoger mi sede',
     cambiar: '¿Lo pensó mejor? Ver {otra}',
     cambiarEquipo: 'Escoger otra modalidad',
-    paso2Equipo: 'En el menú de su sede vea horarios, ubicación y más',
+    // quien ya es parte de Meraki: sin festejo, directo al grano
+    tituloEquipo: '¡Perfecto!',
+    textoEquipo: 'Escoja su sede y le mostramos sus horarios.',
+    // abajo, solo la primera vez
+    esperaKicker: 'Lo que le espera',
+    esperaTitulo: 'Así se vive {modalidad}',
+    consultaTitulo: '¿Le ayudamos a decidir?',
     // quien ya es parte de Meraki: escoge su modalidad antes de ir a la sede
     escogerKicker: '¡Qué gusto verle de nuevo!',
     escogerTitulo: '¿Cuál es su modalidad?',
-    escogerTexto: 'Escójala y le llevamos directo a lo de su sede.',
+    escogerTexto: 'Escójala y, con su sede, le llevamos directo a sus horarios.',
     actual: 'La que escogió antes',
-    consultaTexto: '¿No está segura de cuál es? Repase las dos antes de escoger.',
+    consultaTexto: 'Repase las dos modalidades antes de escoger.',
     consultar: 'Consultar modalidades',
   },
+
+  // el botón de arriba a la derecha: lleva al menú de la sede (o a escoger sede si todavía no tiene)
+  barra: { menu: 'Menú', aria: 'Ir al menú de la sede {sede}', ariaSinSede: 'Escoger sede' },
 
   sedes: {
     kicker: 'Meraki',

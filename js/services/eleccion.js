@@ -1,8 +1,9 @@
-import { getModalidad } from './grupos.js';
+import { getModalidad, getSede } from './grupos.js';
 
 // La modalidad que la persona escogió ("¡Me quedo con…!"). Se guarda en este navegador para que el
 // resto del recorrido (sede → horarios → matrícula) ya sepa cuál le interesa.
 const CLAVE = 'meraki-modalidad';
+const CLAVE_SEDE = 'meraki-sede';
 
 export function guardarModalidad(id) {
   if (!getModalidad(id)) return;
@@ -14,5 +15,17 @@ export function modalidadElegida() {
   try {
     const id = localStorage.getItem(CLAVE);
     return getModalidad(id) ? id : null;
+  } catch { return null; }
+}
+
+/** La última sede que visitó (para el botón de Menú de arriba). */
+export function guardarSede(id) {
+  if (!getSede(id)) return;
+  try { localStorage.setItem(CLAVE_SEDE, id); } catch { /* sin almacenamiento */ }
+}
+export function sedeElegida() {
+  try {
+    const id = localStorage.getItem(CLAVE_SEDE);
+    return getSede(id) ? id : null;
   } catch { return null; }
 }

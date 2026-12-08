@@ -700,7 +700,8 @@ export function montarMapa(root) {
   };
   fig.addEventListener('click', alBoton);
 
-  // los botones de las sedes: al tocarlos se pintan de una vez y, cada ratito, hacen "boop" por turnos
+  // los botones de las sedes: al tocarlos se pintan de una vez y, apenas terminan de caer, los dos pegan
+  // juntos un saltito ("boop") para que se note que se tocan; luego lo repiten cada ratito
   const botonesSede = [...fig.querySelectorAll('.mp-boton')];
   const alTocarBoton = (e) => e.target.closest('.mp-boton')?.classList.add('pinta');
   const alSoltarBoton = (e) => {
@@ -709,17 +710,16 @@ export function montarMapa(root) {
   };
   fig.addEventListener('pointerdown', alTocarBoton);
   fig.addEventListener('pointercancel', alSoltarBoton);
-  let turno = 0;
   const boop = () => {
-    const b = botonesSede[turno++ % botonesSede.length];
-    if (b && !b.matches(':hover') && !b.classList.contains('pinta')) {
+    for (const b of botonesSede) {
+      if (b.matches(':hover') || b.classList.contains('pinta')) continue;
       b.classList.remove('boop');
       void b.offsetWidth;
       b.classList.add('boop');
     }
-    luego(boop, 2600);
+    luego(boop, 3400);
   };
-  if (!quieto) luego(boop, 4200);
+  if (!quieto) luego(boop, 1850); // justo cuando el último termina de caer
 
   // el carrusel de filtros: chiquitito solo enseña los emojis y gira todo el tiempo (para que se note que hay algo que tocar);
   // se abre con los nombres al pasarle el mouse (compu) o al tocarlo (cel), y ahí queda marcado el filtro activo

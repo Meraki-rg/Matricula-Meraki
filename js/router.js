@@ -10,6 +10,8 @@ import { vistaModalidades } from './views/modalidades.js';
 import { vistaSedeMenu } from './views/sede-menu.js';
 import { vistaSedes } from './views/sedes.js';
 import { vistaUbicacion } from './views/ubicacion.js';
+import { guardarSede, sedeElegida } from './services/eleccion.js';
+import { CONTENIDO } from './data/contenido.js';
 import { guardarCamino } from './views/components.js';
 import { icono } from './views/icons.js';
 
@@ -112,8 +114,15 @@ function actualizarBarra(ruta) {
     volver.innerHTML = `${icono('izquierda')}<span>${padre[1]}</span>`;
     volver.setAttribute('aria-label', `Volver a ${padre[1]}`);
   }
-  ctaBar.hidden = vista.id === 'matricula';
-  ctaBar.href = params.sede ? `#sede/${params.sede}/matricula` : '#sedes';
+  // el botón de arriba: Menú de la sede (la de esta pantalla o la última que visitó). No lleva a matricular:
+  // la página va guiando para escoger modalidad, sede y horario antes de llegar a la matrícula.
+  if (params.sede) guardarSede(params.sede);
+  const sede = params.sede ?? sedeElegida();
+  const B = CONTENIDO.barra;
+  ctaBar.hidden = vista.id === 'sede' || vista.id === 'matricula';
+  ctaBar.href = sede ? `#sede/${sede}` : '#sedes';
+  ctaBar.innerHTML = `${icono('menu')}<span>${B.menu}</span>`;
+  ctaBar.setAttribute('aria-label', sede ? B.aria.replace('{sede}', getSede(sede).nombre) : B.ariaSinSede);
 }
 
 /** Pinta una ruta en #app. */

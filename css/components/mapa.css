@@ -60,11 +60,18 @@
 @keyframes mp-brillo-cruza { to { translate: 360% 0; } }
 .motion .mp-boton img { animation: mp-logo-hola .9s calc(1.05s + var(--n, 0) * .22s) var(--ease-spring) backwards; }
 @keyframes mp-logo-hola { 0% { rotate: -30deg; scale: .4; } 60% { rotate: 10deg; scale: 1.15; } 100% { rotate: 0deg; scale: 1; } }
-/* boop por turnos: el botón brinca, el logo salta y le cruza el brillito */
-.motion .mp-boton.boop { animation: mp-boop .7s var(--ease-spring); }
+/* boop (los dos juntos): el botón se agacha, pega el saltito y cae aplastándose, el logo salta y le cruza el brillito */
+.motion .mp-boton.boop { animation: mp-boop .75s ease-in-out; }
 .motion .mp-boton.boop img { animation: mp-boop-logo .7s var(--ease-spring); }
 .motion .mp-boton.boop::after { animation: mp-brillo-cruza .8s ease-in-out; }
-@keyframes mp-boop { 0% { scale: 1; } 25% { scale: .94; } 55% { scale: 1.07; translate: 0 -3px; } 100% { scale: 1; translate: 0 0; } }
+@keyframes mp-boop {
+  0% { scale: 1; translate: 0 0; }
+  18% { scale: 1.06 .9; translate: 0 0; }
+  45% { scale: .97 1.05; translate: 0 -12px; }
+  70% { scale: 1.05 .93; translate: 0 0; }
+  85% { scale: .99 1.01; translate: 0 -2px; }
+  100% { scale: 1; translate: 0 0; }
+}
 @keyframes mp-boop-logo { 0% { translate: 0 0; } 40% { translate: 0 -5px; rotate: -12deg; } 70% { translate: 0 0; rotate: 6deg; } 100% { rotate: 0deg; } }
 .mp-boton:hover .ic { translate: 3px 0; }
 .mp-boton:active { translate: 0 1px; box-shadow: 0 1px 0 var(--o); }

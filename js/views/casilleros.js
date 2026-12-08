@@ -9,6 +9,17 @@ const tr = (w = 2) => `stroke="${T}" stroke-width="${w}" stroke-linejoin="round"
 const linea = (c, w) => `fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"`;
 const BRILLO = 'fill="#FFFFFF" opacity=".45"';
 
+/*
+ * El color de las cosas según el mueble: en el verde (San Ramón) van moradas, que resaltan; en el
+ * morado (Naranjo) van verdes, para que no se pierdan en la madera. tonoDelMueble() se llama antes de dibujar.
+ */
+const ACENTOS = {
+  verde: { p: '#5E348B', anillo: '#7B4FB0', d: '#C3D86F', botella: ['#8E6BB0', '#DCC8E8', '#BC9BC7', '#7E5AA3'] },
+  morado: { p: '#7FA81C', anillo: '#9DC73C', d: '#FFFFFF', botella: ['#6F9A1E', '#E6F3BC', '#B8D46A', '#628A18'] },
+};
+let A = ACENTOS.verde;
+export function tonoDelMueble(mueble) { A = ACENTOS[mueble] ?? ACENTOS.verde; }
+
 const C = {
   turquesa: '#50BBB8',
   menta: '#9BD1C8',
@@ -67,7 +78,7 @@ const portada = (sede) => `
     <rect width="43" height="100" fill="#FFFBF2"/>
     <rect x="3" y="3" width="37" height="94" rx="4" fill="#D3E9EF"/>
     <path d="M3 74 Q12 69 21.5 74 T40 74 V93 A4 4 0 0 1 36 97 H7 A4 4 0 0 1 3 93Z" fill="#BFE0EA"/>
-    <text x="21.5" y="17" text-anchor="middle" font-size="4.6" font-weight="800" fill="${C.morado}" letter-spacing=".6">MERAKI</text>
+    <text x="21.5" y="17" text-anchor="middle" font-size="4.6" font-weight="800" fill="${A.p}" letter-spacing=".6">MERAKI</text>
     <g transform="translate(3.4 24) scale(.088)">
       <path d="${tierra}" fill="#F3E7C8"/>
       <path d="${PROVINCIAS.alajuela}" fill="#C4C47F"/>
@@ -76,7 +87,7 @@ const portada = (sede) => `
       ${pin(LUGARES[sede][0], LUGARES[sede][1], C.morado, 4.4)}
     </g>
     ${estrellita(8, 11, 0.7)}${estrellita(35.5, 11, 0.55, '#F28DB2')}${corazon(34.5, 64, 0.9)}${estrellita(9, 66, 0.45, '#FFFFFF')}
-    <rect x="6" y="76" width="31" height="16" rx="5" fill="${C.morado}"/>
+    <rect x="6" y="76" width="31" height="16" rx="5" fill="${A.p}"/>
     <text x="21.5" y="83" text-anchor="middle" font-size="5" font-weight="800" fill="${C.limaClaro}">¿CÓMO</text>
     <text x="21.5" y="89.4" text-anchor="middle" font-size="5" font-weight="800" fill="${C.limaClaro}">LLEGAR?</text>
   </svg>`;
@@ -87,7 +98,7 @@ const contraportada = () => `
     <rect width="43" height="100" fill="#FCF6E8"/>
     <path d="M8 26 H35 M8 33 H31 M8 40 H34" ${linea('#E0D2B4', 2.2)}/>
     <circle cx="21.5" cy="66" r="9" fill="${C.menta}"/>${corazon(21.5, 67, 1.2, '#FFFFFF')}
-    <text x="21.5" y="88" text-anchor="middle" font-size="5" font-weight="800" fill="${C.morado}" letter-spacing=".6">MERAKI</text>
+    <text x="21.5" y="88" text-anchor="middle" font-size="5" font-weight="800" fill="${A.p}" letter-spacing=".6">MERAKI</text>
   </svg>`;
 
 /** Adentro, abierto del todo: un mapita tierno de donde están las sedes, repartido en los tres paneles. */
@@ -137,7 +148,7 @@ const ORO = (id) => `
   </linearGradient>`;
 const ESTRELLA = 'M0 -6.4 L1.9 -2.4 L6.2 -2 L2.9 .8 L3.9 5 L0 2.8 L-3.9 5 L-2.9 .8 L-6.2 -2 L-1.9 -2.4Z';
 /** Una tira de la cinta de la medalla: flaquita, morada con su rayita lima en el centro. */
-const tira = (d) => `<path d="${d}" ${linea(T, 4.4)}/><path d="${d}" ${linea(C.morado, 3)}/><path d="${d}" ${linea(C.limaClaro, 0.9)}/>`;
+const tira = (d) => `<path d="${d}" ${linea(T, 4.4)}/><path d="${d}" ${linea(A.p, 3)}/><path d="${d}" ${linea(A.d, 0.9)}/>`;
 export const medallaYTrofeo = () => `
   <svg class="cj-dibujo" viewBox="0 0 100 105" aria-hidden="true">
     <defs>${ORO('cjOro')}${ORO('cjOroM')}</defs>
@@ -152,7 +163,7 @@ export const medallaYTrofeo = () => `
       <path d="M23.2 54 A7.6 7.6 0 0 1 27.4 51.4" ${linea('#FFFFFF', 1.5)} opacity=".75"/>
     </g></g>
     <g class="cj-cae" style="--d:1">
-      <rect x="56" y="86" width="28" height="9" rx="2" fill="${C.morado}" ${tr(1.6)}/>
+      <rect x="56" y="86" width="28" height="9" rx="2" fill="${A.p}" ${tr(1.6)}/>
       <rect x="63" y="88.6" width="14" height="3.8" rx="1" fill="${C.oro}"/>
       <rect x="60" y="81" width="20" height="6" rx="1.6" fill="url(#cjOro)" ${tr(1.4)}/>
       <path d="M66.4 81.4 L68 70.6 H72 L73.6 81.4Z" fill="url(#cjOro)" ${tr(1.4)}/>
@@ -171,19 +182,19 @@ export const relojYMecate = () => `
   <svg class="cj-dibujo" viewBox="0 0 100 105" aria-hidden="true">
     <defs>${degradado('cjMecate', 30, 90, 72, 112)}</defs>
     <g data-tiro="3">${cuerda('M62 96 C70 96 72 92.6 62 91.6 C50 90.6 32 91.4 31 94.6 C30 98 44 99.6 56 99.4 C68 99.2 74 96.4 70 94 C66 91.8 46 92 38 93.6 C30 95.4 34 100.6 50 101.6 C60 102.2 66 102.6 68 104.6 C69.6 106.8 68 109.4 69 112.4', 'cjMecate', 4, 'cj-mecate')}
-    <circle class="cj-mecate-punta" cx="69" cy="113.2" r="3.2" fill="${C.morado}" ${tr(1.2)}/></g>
+    <circle class="cj-mecate-punta" cx="69" cy="113.2" r="3.2" fill="${A.p}" ${tr(1.2)}/></g>
     <circle cx="50" cy="13" r="2.6" fill="#9A8F86" ${tr(1)}/>
     <g class="cj-cae" style="--d:0" data-tiro="2"><g class="rj-cuelga">
       <path d="M50 13 L46.6 41.6 M50 13 L53.4 41.6" ${linea(T, 3.4)}/>
-      <path d="M50 13 L46.6 41.6 M50 13 L53.4 41.6" ${linea(C.morado, 2)}/>
+      <path d="M50 13 L46.6 41.6 M50 13 L53.4 41.6" ${linea(A.p, 2)}/>
       <path d="M50 13 L46.6 41.6 M50 13 L53.4 41.6" fill="none" stroke="${C.limaClaro}" stroke-width="1.2" stroke-dasharray="1.4 1.8"/>
       <g class="rj-cuerpo" transform="translate(50 64) scale(.62)">
         <rect x="-6" y="-37" width="12" height="8" rx="2" fill="${C.limaClaro}" ${tr(1.6)}/>
         <rect x="-3" y="-41" width="6" height="5" rx="1.5" fill="#E6E0D6" ${tr(1.4)}/>
         <path d="M-19.4 -21 L-25.4 -27 M19.4 -21 L25.4 -27" ${linea(T, 6.4)}/><path d="M-19.4 -21 L-25.4 -27 M19.4 -21 L25.4 -27" ${linea(C.turquesa, 3.8)}/><path d="M-27.6 -29.2 L-23.2 -24.8 M27.6 -29.2 L23.2 -24.8" ${linea(T, 7.4)}/><path d="M-27.6 -29.2 L-23.2 -24.8 M27.6 -29.2 L23.2 -24.8" ${linea(C.lima, 5)}/>
-        <path d="M-27 -9 L-34.5 -6 L-34.5 6 L-27 9 M27 -9 L34.5 -6 L34.5 6 L27 9" fill="${C.morado}" ${tr(1.8)}/>
-        <path d="${Array.from({ length: 32 }, (_, i) => { const a = (i * Math.PI) / 16; const r = i % 2 ? 26.8 : 29.6; return `${i ? 'L' : 'M'}${(Math.sin(a) * r).toFixed(2)} ${(-Math.cos(a) * r).toFixed(2)}`; }).join(' ')}Z" fill="${C.morado}" ${tr(2)}/>
-        <circle r="26" fill="none" stroke="#7B4FB0" stroke-width="1.4"/>
+        <path d="M-27 -9 L-34.5 -6 L-34.5 6 L-27 9 M27 -9 L34.5 -6 L34.5 6 L27 9" fill="${A.p}" ${tr(1.8)}/>
+        <path d="${Array.from({ length: 32 }, (_, i) => { const a = (i * Math.PI) / 16; const r = i % 2 ? 26.8 : 29.6; return `${i ? 'L' : 'M'}${(Math.sin(a) * r).toFixed(2)} ${(-Math.cos(a) * r).toFixed(2)}`; }).join(' ')}Z" fill="${A.p}" ${tr(2)}/>
+        <circle r="26" fill="none" stroke="${A.anillo}" stroke-width="1.4"/>
         <circle r="23.5" fill="${C.limaClaro}" ${tr(1.4)}/>
         ${Array.from({ length: 60 }, (_, i) => { const a = (i * Math.PI) / 30; const r1 = i % 5 ? 21.6 : 20.6; return `<path d="M${(Math.sin(a) * r1).toFixed(2)} ${(-Math.cos(a) * r1).toFixed(2)} L${(Math.sin(a) * 23).toFixed(2)} ${(-Math.cos(a) * 23).toFixed(2)}" stroke="${T}" stroke-width="${i % 5 ? .4 : .8}"/>`; }).join('')}
         <path d="M-11.5 -19.9 A23 23 0 0 1 11.5 -19.9" fill="none" stroke="#E2683A" stroke-width="1.4"/>
@@ -214,21 +225,21 @@ export function ponerHora(svg, ahora = new Date()) {
 // ── Las niñas en clase: sus cosas (en cada cajón algo se mueve) ──
 const COSAS_NINA = {
   // Sofi: su cinta (con la tela que se cae al piso), su botella y un pañito tirado sin cuidado
-  ninaA: `
+  ninaA: () => `
     <svg class="cj-dibujo" viewBox="0 0 100 105" aria-hidden="true">
       <defs>${degradado('cjCinta', 0, 30, 0, 100)}
         <linearGradient id="cjPano" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFD9E6"/><stop offset="1" stop-color="#F5ABC7"/></linearGradient>
         <linearGradient id="cjPanoCae" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E993B4"/><stop offset=".35" stop-color="#F4A6C4"/><stop offset="1" stop-color="#EE9CBC"/></linearGradient>
         <linearGradient id="cjPliegue" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#C9688E" stop-opacity="0"/><stop offset=".5" stop-color="#C9688E" stop-opacity=".45"/><stop offset="1" stop-color="#C9688E" stop-opacity="0"/></linearGradient>
         <pattern id="cjFelpa" width="2.2" height="2.2" patternUnits="userSpaceOnUse"><circle cx=".6" cy=".6" r=".42" fill="#FFFFFF" opacity=".4"/><circle cx="1.7" cy="1.7" r=".36" fill="#C96A90" opacity=".1"/></pattern>
-        <linearGradient id="cjBotella" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8E6BB0"/><stop offset=".3" stop-color="#DCC8E8"/><stop offset=".62" stop-color="#BC9BC7"/><stop offset="1" stop-color="#7E5AA3"/></linearGradient>
+        <linearGradient id="cjBotella" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${A.botella[0]}"/><stop offset=".3" stop-color="${A.botella[1]}"/><stop offset=".62" stop-color="${A.botella[2]}"/><stop offset="1" stop-color="${A.botella[3]}"/></linearGradient>
       </defs>
       <g transform="translate(100 0) scale(-1 1)" data-tiro="2"><g class="cj-cae" style="--d:2"><path d="M58 98 L79 27" ${linea(T, 4.6)}/><path d="M58 98 L79 27" ${linea('#FFFFFF', 2.8)}/>
-      <path d="M58.6 96 L62.6 82" ${linea(T, 5.4)}/><path d="M58.6 96 L62.6 82" ${linea(C.morado, 3.6)}/></g>
+      <path d="M58.6 96 L62.6 82" ${linea(T, 5.4)}/><path d="M58.6 96 L62.6 82" ${linea(A.p, 3.6)}/></g>
       ${cuerda('M79 27 C70 34 88 42 78 50 C68 58 86 64 76 72 C66 80 82 86 72 92 C62 98 50 92 56 88 C62 84 74 94 66 98 C58 102 44 99 48 95', 'cjCinta', 4.2, 'cj-tela')}</g>
       <g transform="translate(2 6)"><g class="cj-cae" style="--d:0" data-tiro="3"><g class="cj-tambalea"><g transform="translate(2 0)">
         <rect x="68.6" y="39.6" width="5" height="5" rx="1.5" fill="${C.limaClaro}" ${tr(1.2)}/>
-        <rect x="65.6" y="43.6" width="11" height="8.4" rx="2" fill="${C.morado}" ${tr(1.4)}/>
+        <rect x="65.6" y="43.6" width="11" height="8.4" rx="2" fill="${A.p}" ${tr(1.4)}/>
         <path d="M68 45 V50.6 M71.1 45 V50.6 M74.2 45 V50.6" stroke="#FFFFFF" stroke-width=".8" opacity=".35"/>
         <path d="M66 52 H76.2 Q80.4 54 80.4 59 V80 Q80.4 84 76.4 84 H65.8 Q61.8 84 61.8 80 V59 Q61.8 54 66 52Z" fill="url(#cjBotella)" ${tr(1.6)}/>
         <path d="M63.3 64 Q71 66.4 78.9 64 V80 Q78.9 82.6 76.2 82.6 H66 Q63.3 82.6 63.3 80Z" fill="#7FC8E4" opacity=".45"/>
@@ -245,7 +256,7 @@ const COSAS_NINA = {
         <path d="M71 104.1 Q73 109.4 71.6 115.4" stroke="url(#cjPliegue)" stroke-width="3.6" fill="none"/>
         <path d="M56.4 105 Q58 109.6 57 113.6 M67 105 Q68.4 109 67.4 113" ${linea('#FFFFFF', .9)} opacity=".45"/>
         <path d="M47.2 111.6 Q51 110.2 55 112 Q59 110 63 112.2 Q67 109.6 71 111.8 Q74 109.4 77.4 110.8" ${linea(C.lima, 1.4)}/>
-        <path d="M47 113.4 Q51 112 55 113.8 Q59 111.8 63 114 Q67 111.4 71 113.6 Q74 111.2 77.4 112.6" ${linea(C.morado, 1.3)}/>
+        <path d="M47 113.4 Q51 112 55 113.8 Q59 111.8 63 114 Q67 111.4 71 113.6 Q74 111.2 77.4 112.6" ${linea(A.p, 1.3)}/>
         <path d="M46 104.3 L76 104.1 Q78.2 109 77.2 115.2 Q74 113.6 71 116.2 Q67 114 63 116.6 Q59 114.4 55 116.4 Q51 114.2 48 115.6 Q46.2 110 46 104.3Z" fill="none" ${tr(1.3)}/>
         <path d="M49 115.4 V117.4 M52.4 115.6 V117.8 M56 116.2 V118.4 M59.6 115.6 V117.6 M63 116.4 V118.6 M66.6 115.4 V117.4 M70 115.8 V118 M73.6 114.8 V116.8 M76.4 114.8 V116.6" ${linea('#E48AAD', .9)}/>
         <path d="M33 94.4 Q37.4 90.6 44.6 91.8 Q51.4 88.2 59.4 90.6 Q67.6 88.4 74.6 90.2 Q80.8 89.4 84 92.4 Q81.8 95.2 84.6 98.2 Q85.2 101.6 83.4 104 L37 104.4 Q34.8 101.2 36.4 98.8 Q32.4 97 33 94.4Z" fill="url(#cjPano)"/>
@@ -266,7 +277,7 @@ const COSAS_NINA = {
       </g>
     </svg>`,
   // Vale: sus zapatillas paradas contra el fondo y su pelota rosada, que rueda de un lado al otro sin parar
-  ninaB: `
+  ninaB: () => `
     <svg class="cj-dibujo" viewBox="0 0 100 105" aria-hidden="true">
       <defs><radialGradient id="cjBola" cx=".36" cy=".3" r=".78"><stop offset="0" stop-color="#FFE6F0"/><stop offset=".4" stop-color="#FF7EB0"/><stop offset="1" stop-color="#D62F74"/></radialGradient></defs>
       <ellipse cx="34" cy="90.6" rx="17" ry="1.8" fill="#0B3550" opacity=".25"/>
@@ -281,4 +292,4 @@ const COSAS_NINA = {
       </g></g></g>
     </svg>`,
 };
-export const cosasDeNina = (clave) => COSAS_NINA[clave];
+export const cosasDeNina = (clave) => COSAS_NINA[clave]();

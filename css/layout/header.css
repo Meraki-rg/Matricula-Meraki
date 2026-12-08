@@ -56,6 +56,11 @@ body[data-vista=inicio] .marca img { view-transition-name: none; }
 .bar-volver[hidden] { display: inline-flex !important; visibility: hidden; }
 
 #ctaBar { justify-self: end; }
+#ctaBar[hidden] { display: inline-flex !important; visibility: hidden; }
+.bar-menu { gap: 8px; padding: 0 18px 0 14px; }
+.bar-menu .ic { width: 18px; height: 18px; }
+.bar-menu:hover .ic:last-child { translate: 0 0; }
+.bar-menu:hover .ic { rotate: 90deg; transition: rotate .4s var(--ease-spring); }
 
 @media (max-width: 420px) {
   .bar-volver span { display: none; }

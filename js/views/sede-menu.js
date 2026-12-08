@@ -15,7 +15,7 @@ const placa = (texto) => `<span class="cs-placa"><i class="cs-tornillo"></i><b>$
 const cajon = (s, clave, n, neon, cosa) => `
   <a class="casillero cs-${clave}" data-neon="${neon}" href="#sede/${s.id}/${clave}" style="--i:${n}" aria-label="${esc(M[clave].titulo)}: ${esc(M[clave].texto)}">
     ${placa(esc(M[clave].titulo))}
-    <span class="cs-hueco">${fondoCajon()}${cosa}</span>
+    <span class="cs-hueco">${fondoCajon()}${cosa}<span class="cs-ir" aria-hidden="true">${icono('derecha')}</span></span>
   </a>`;
 
 /** El aro de la decoración (San Ramón): morado, con rayitas de colores que dan vueltas. */

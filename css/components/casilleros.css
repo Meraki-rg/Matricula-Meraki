@@ -82,18 +82,73 @@
 .cs-tornillo { flex: none; width: 5px; height: 5px; border-radius: 50%; background: #BDB4A6; box-shadow: inset 1px 1px 0 rgba(0, 0, 0, .2); }
 
 /* los cajones con botón: el nombre y el neón del marco del mismo color (verde o morado) */
-[data-neon="verde"] { --neon: #C6EC3A; --neon-glow: rgba(178, 222, 30, .85); --neon-txt: #6B850C; }
-[data-neon="morado"] { --neon: #B57BFF; --neon-glow: rgba(140, 70, 230, .85); --neon-txt: #5E348B; }
+[data-neon="verde"] { --neon: #C6EC3A; --neon-centro: #F1FFC2; --neon-glow: 178, 222, 30; --neon-txt: #6B850C; --neon-hondo: #4F7A12; }
+[data-neon="morado"] { --neon: #B57BFF; --neon-centro: #F0E2FF; --neon-glow: 150, 80, 240; --neon-txt: #5E348B; --neon-hondo: #45246A; }
 [data-neon] .cs-placa b { color: var(--neon-txt); }
 [data-neon] .cs-hueco::after {
   content: "";
   position: absolute;
   z-index: 4;
   inset: -3px;
-  border: 2.5px solid var(--neon);
+  border: 2px solid var(--neon-centro);
   border-radius: 12px;
-  box-shadow: 0 0 6px 1px var(--neon-glow), 0 0 16px 2px var(--neon-glow), inset 0 0 8px var(--neon-glow);
+  box-shadow:
+    0 0 2px 1px var(--neon),
+    0 0 8px 2px rgba(var(--neon-glow), .75),
+    0 0 18px 5px rgba(var(--neon-glow), .45),
+    0 0 34px 10px rgba(var(--neon-glow), .22),
+    inset 0 0 3px 1px var(--neon),
+    inset 0 0 12px 3px rgba(var(--neon-glow), .45),
+    inset 0 0 26px 6px rgba(var(--neon-glow), .18);
   pointer-events: none;
+  transition: box-shadow .3s;
+}
+/* el mecate y el reloj quedan por delante del neón */
+.cs-horarios .cj-dibujo { z-index: 5; }
+
+/* ── los cajones con botón se ven como botones: salidos, se hunden al tocarlos ── */
+.casillero[data-neon] .cs-hueco {
+  translate: 0 -4px;
+  box-shadow: 0 0 0 4px var(--marco), 0 7px 0 4px var(--neon-hondo), 0 14px 18px 3px rgba(0, 40, 70, .35);
+  transition: translate .2s var(--ease-spring), box-shadow .2s;
+}
+a.casillero[data-neon]:hover .cs-hueco { translate: 0 -7px; box-shadow: 0 0 0 4px var(--marco), 0 10px 0 4px var(--neon-hondo), 0 18px 22px 3px rgba(0, 40, 70, .35); }
+a.casillero[data-neon]:is(:active, .abriendo) .cs-hueco { translate: 0 2px; box-shadow: 0 0 0 4px var(--marco), 0 1px 0 4px var(--neon-hondo), 0 4px 8px 2px rgba(0, 40, 70, .3); }
+a.casillero[data-neon]:is(:hover, :active, .abriendo) .cs-hueco::after {
+  box-shadow:
+    0 0 3px 1px var(--neon),
+    0 0 10px 3px rgba(var(--neon-glow), .85),
+    0 0 24px 8px rgba(var(--neon-glow), .55),
+    0 0 44px 14px rgba(var(--neon-glow), .3),
+    inset 0 0 4px 1px var(--neon),
+    inset 0 0 16px 4px rgba(var(--neon-glow), .55),
+    inset 0 0 32px 8px rgba(var(--neon-glow), .25);
+}
+/* la bolita con la flecha en la esquina, que late para invitar a tocar */
+.cs-ir {
+  position: absolute;
+  z-index: 6;
+  right: -9px;
+  bottom: -8px;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 3px solid #FFFFFF;
+  border-radius: 50%;
+  background: var(--neon-txt);
+  color: #FFFFFF;
+  box-shadow: 0 3px 0 var(--neon-hondo), 0 0 0 0 rgba(var(--neon-glow), .7);
+  transition: scale .25s var(--ease-spring);
+}
+.cs-ir .ic { width: 18px; height: 18px; }
+a.casillero:hover .cs-ir { scale: 1.15; }
+.motion .cs-ir { animation: cs-ir 2.2s calc(1.6s + var(--i) * .3s) infinite; }
+@keyframes cs-ir {
+  0% { box-shadow: 0 3px 0 var(--neon-hondo), 0 0 0 0 rgba(var(--neon-glow), .75); }
+  10% { scale: 1.14; }
+  20% { scale: 1; }
+  70%, 100% { box-shadow: 0 3px 0 var(--neon-hondo), 0 0 0 14px rgba(var(--neon-glow), 0); }
 }
 .motion [data-neon] .cs-hueco::after { animation: cs-neon 5s calc(var(--i) * .7s) infinite; }
 @keyframes cs-neon {
@@ -109,7 +164,7 @@
 .casilleros.despierta [data-neon] .cs-hueco::after { animation: cs-neon-fuerte 1.4s ease-out both; }
 @keyframes cs-neon-fuerte {
   0% { opacity: .3; }
-  12%, 70% { opacity: 1; box-shadow: 0 0 10px 3px var(--neon-glow), 0 0 30px 8px var(--neon-glow), inset 0 0 14px var(--neon-glow); }
+  12%, 70% { opacity: 1; box-shadow: 0 0 4px 2px var(--neon), 0 0 14px 5px rgba(var(--neon-glow), .9), 0 0 32px 12px rgba(var(--neon-glow), .55), 0 0 56px 18px rgba(var(--neon-glow), .3), inset 0 0 18px 5px rgba(var(--neon-glow), .6); }
   100% { opacity: .95; }
 }
 .casilleros.despierta [data-neon] :is(.mf-escena, .cj-dibujo, .cs-matricula) { animation: cs-brinco .8s calc(var(--i) * .06s) both; }

@@ -54,39 +54,41 @@ export const fondoCajon = () => `
 
 // ── Ubicación: un folleto tríptico (una hoja horizontal doblada en tres) con el mapa ──
 const tierra = Object.values(PROVINCIAS).join('');
-const pin = (x, y, color, k = 1) => `<g transform="translate(${x} ${y}) scale(${k})"><path d="M0 0 C-5 -7 -7 -10 -7 -13.5 A7 7 0 0 1 7 -13.5 C7 -10 5 -7 0 0Z" fill="${color}" stroke="#FFFFFF" stroke-width="1.8"/><circle cy="-13.5" r="2.8" fill="#FFFFFF"/></g>`;
+const pin = (x, y, color, k = 1) => `<g transform="translate(${x} ${(95 - 95 * k + y).toFixed(2)}) scale(${k})"><path d="M0 0 C-5 -7 -7 -10 -7 -13.5 A7 7 0 0 1 7 -13.5 C7 -10 5 -7 0 0Z" fill="${color}" stroke="#FFFFFF" stroke-width="1.8"/><circle cy="-13.5" r="2.8" fill="#FFFFFF"/></g>`;
 const corazon = (x, y, k, c = '#F28DB2') => `<path transform="translate(${x} ${y}) scale(${k})" d="M0 4 C-5 0 -6 -3 -4 -5 C-2.4 -6.4 -.6 -5.6 0 -4 C.6 -5.6 2.4 -6.4 4 -5 C6 -3 5 0 0 4Z" fill="${c}"/>`;
 const estrellita = (x, y, k, c = C.oro) => `<path transform="translate(${x} ${y}) scale(${k})" d="M0 -5 L1.4 -1.4 L5 0 L1.4 1.4 L0 5 L-1.4 1.4 L-5 0 L-1.4 -1.4Z" fill="${c}"/>`;
 
-/** La portada (afuera del panel izquierdo): Costa Rica en papel viejo, con su pin y un corazoncito. */
+/** La portada (afuera del panel izquierdo, un tercio de la hoja): Costa Rica con su pin y un corazoncito. */
 const portada = (sede) => `
-  <svg viewBox="0 0 72 100" aria-hidden="true">
-    <rect width="72" height="100" fill="#FFFBF2"/>
-    <rect x="4" y="4" width="64" height="92" rx="5" fill="#D3E9EF"/>
-    <path d="M4 70 Q20 64 36 70 T68 70 V91 A5 5 0 0 1 63 96 H9 A5 5 0 0 1 4 91Z" fill="#BFE0EA"/>
-    <g transform="translate(5 16) scale(.155)">
+  <svg viewBox="0 0 43 100" aria-hidden="true">
+    <rect width="43" height="100" fill="#FFFBF2"/>
+    <rect x="3" y="3" width="37" height="94" rx="4" fill="#D3E9EF"/>
+    <path d="M3 74 Q12 69 21.5 74 T40 74 V93 A4 4 0 0 1 36 97 H7 A4 4 0 0 1 3 93Z" fill="#BFE0EA"/>
+    <text x="21.5" y="17" text-anchor="middle" font-size="4.6" font-weight="800" fill="${C.morado}" letter-spacing=".6">MERAKI</text>
+    <g transform="translate(3.4 24) scale(.088)">
       <path d="${tierra}" fill="#F3E7C8"/>
       <path d="${PROVINCIAS.alajuela}" fill="#C4C47F"/>
-      <path d="${LIMITES}" fill="none" stroke="#7A5636" stroke-width="2.4" stroke-dasharray="6 4" opacity=".7"/>
-      <path d="${CONTORNO}" fill="none" stroke="#6B4A2E" stroke-width="4.6" stroke-linejoin="round"/>
-      ${pin(LUGARES[sede][0], LUGARES[sede][1], C.morado, 2.6)}
+      <path d="${LIMITES}" fill="none" stroke="#7A5636" stroke-width="4" stroke-dasharray="10 7" opacity=".7"/>
+      <path d="${CONTORNO}" fill="none" stroke="#6B4A2E" stroke-width="7.5" stroke-linejoin="round"/>
+      ${pin(LUGARES[sede][0], LUGARES[sede][1], C.morado, 4.4)}
     </g>
-    ${corazon(58, 15, 1.3)}${estrellita(13, 13, 0.9)}${estrellita(60, 62, 0.6, '#FFFFFF')}
-    <rect x="13" y="80" width="46" height="11" rx="5.5" fill="${C.morado}"/>
-    <text x="36" y="87.8" text-anchor="middle" font-size="5.2" font-weight="800" fill="${C.limaClaro}" letter-spacing=".2">¿CÓMO LLEGAR?</text>
+    ${estrellita(8, 11, 0.7)}${estrellita(35.5, 11, 0.55, '#F28DB2')}${corazon(34.5, 64, 0.9)}${estrellita(9, 66, 0.45, '#FFFFFF')}
+    <rect x="6" y="76" width="31" height="16" rx="5" fill="${C.morado}"/>
+    <text x="21.5" y="83" text-anchor="middle" font-size="5" font-weight="800" fill="${C.limaClaro}">¿CÓMO</text>
+    <text x="21.5" y="89.4" text-anchor="middle" font-size="5" font-weight="800" fill="${C.limaClaro}">LLEGAR?</text>
   </svg>`;
 
 /** La contraportada (afuera del panel derecho): papelito con rayitas y la marca. */
 const contraportada = () => `
-  <svg viewBox="0 0 72 100" aria-hidden="true">
-    <rect width="72" height="100" fill="#FCF6E8"/>
-    <path d="M14 26 H58 M14 34 H52 M14 42 H56" ${linea('#E0D2B4', 2.4)}/>
-    <circle cx="36" cy="68" r="12" fill="${C.menta}"/>${corazon(36, 69, 1.6, '#FFFFFF')}
-    <text x="36" y="91" text-anchor="middle" font-size="6" font-weight="800" fill="${C.morado}" letter-spacing="1">MERAKI</text>
+  <svg viewBox="0 0 43 100" aria-hidden="true">
+    <rect width="43" height="100" fill="#FCF6E8"/>
+    <path d="M8 26 H35 M8 33 H31 M8 40 H34" ${linea('#E0D2B4', 2.2)}/>
+    <circle cx="21.5" cy="66" r="9" fill="${C.menta}"/>${corazon(21.5, 67, 1.2, '#FFFFFF')}
+    <text x="21.5" y="88" text-anchor="middle" font-size="5" font-weight="800" fill="${C.morado}" letter-spacing=".6">MERAKI</text>
   </svg>`;
 
 /** Adentro, abierto del todo: un mapita tierno de donde están las sedes, repartido en los tres paneles. */
-const VENTANA = [130, 104, 85, 39.35]; // en unidades del mapa: x, y, ancho, alto (3 paneles de 72 × 100)
+const VENTANA = [136, 110, 75, 58.14]; // en unidades del mapa: x, y, ancho, alto (3 paneles de 43 × 100)
 const mapaAdentro = (sede, k) => {
   const [x, y, w, h] = VENTANA;
   const [sr, na] = [LUGARES['san-ramon'], LUGARES.naranjo];
@@ -98,13 +100,13 @@ const mapaAdentro = (sede, k) => {
     <path d="${PROVINCIAS.alajuela}" fill="#CFD08E"/>
     <path d="${LIMITES}" fill="none" stroke="#7A5636" stroke-width=".55" stroke-dasharray="1.6 1.1" opacity=".7"/>
     <path d="${CONTORNO}" fill="none" stroke="#6B4A2E" stroke-width=".8"/>
-    <g transform="translate(150 113)"><path d="M-5 3 L-1.4 -3 H1.4 L5 3Z" fill="#8C9496"/><path d="M-1.4 -3 Q0 -2 1.4 -3 L.6 -1 L-.6 -1Z" fill="#E8683A"/><circle cx="1.2" cy="-5" r="1.4" fill="#C9D2D4"/><circle cx="2.6" cy="-6.8" r="1.1" fill="#C9D2D4"/></g>
-    <g fill="#6E9A48"><circle cx="196" cy="117" r="2"/><circle cx="198.6" cy="118" r="1.6"/><circle cx="141" cy="128" r="1.8"/><circle cx="164" cy="121" r="1.6"/><circle cx="208" cy="131" r="1.8"/></g>
+    <g transform="translate(152 120)"><path d="M-5 3 L-1.4 -3 H1.4 L5 3Z" fill="#8C9496"/><path d="M-1.4 -3 Q0 -2 1.4 -3 L.6 -1 L-.6 -1Z" fill="#E8683A"/><circle cx="1.2" cy="-5" r="1.4" fill="#C9D2D4"/><circle cx="2.6" cy="-6.8" r="1.1" fill="#C9D2D4"/></g>
+    <g fill="#6E9A48"><circle cx="196" cy="118" r="2"/><circle cx="198.6" cy="119" r="1.6"/><circle cx="143" cy="130" r="1.8"/><circle cx="164" cy="124" r="1.6"/><circle cx="204" cy="131" r="1.8"/><circle cx="170" cy="160" r="1.8"/><circle cx="196" cy="158" r="1.6"/></g>
     <path d="M${sr[0]} ${sr[1]} Q${sr[0] + 2} ${sr[1] + 7} ${(sr[0] + na[0]) / 2} ${sr[1] + 7.5} Q${na[0] - 1} ${na[1] + 7} ${na[0]} ${na[1]}" fill="none" stroke="${C.morado}" stroke-width=".55" stroke-dasharray="1.3 1"/>
     ${pin(sr[0], sr[1], C.lima, 0.32)}${pin(na[0], na[1], C.morado, 0.32)}
     <circle cx="${yo[0]}" cy="${yo[1] - 4.3}" r="3.6" fill="none" stroke="${C.oro}" stroke-width=".6"/>
-    ${corazon(181.4, 147.4, 0.32)}${estrellita(137, 109, 0.36)}${estrellita(207, 110, 0.3, '#FFFFFF')}
-    <g transform="translate(206 140)"><circle r="3" fill="#FFFBF2" stroke="#6B4A2E" stroke-width=".3"/><path d="M0 -2.4 L.7 0 H-.7Z" fill="#E8683A"/><path d="M0 2.4 L.7 0 H-.7Z" fill="#6B4A2E"/></g>
+    ${corazon(181.4, 147.4, 0.32)}${estrellita(140, 115, 0.36)}${estrellita(205, 116, 0.3, '#FFFFFF')}
+    <g transform="translate(204 160)"><circle r="3" fill="#FFFBF2" stroke="#6B4A2E" stroke-width=".3"/><path d="M0 -2.4 L.7 0 H-.7Z" fill="#E8683A"/><path d="M0 2.4 L.7 0 H-.7Z" fill="#6B4A2E"/></g>
   </svg>`;
 };
 
@@ -125,22 +127,40 @@ export const folleto = (sede) => `
     </span>
   </span>`;
 
-// ── Modalidades: la medalla (lo competitivo) colgada y la cinta, con la tela que se cae al piso ──
-export const medallaYCinta = () => `
+// ── Modalidades: la medalla colgada de su cinta (lo competitivo) y un trofeo ──
+const ORO = (id) => `
+  <linearGradient id="${id}" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#D99A14"/><stop offset=".32" stop-color="#FFE38F"/><stop offset=".6" stop-color="#F5C443"/><stop offset="1" stop-color="#C98410"/>
+  </linearGradient>`;
+const ESTRELLA = 'M0 -6.4 L1.9 -2.4 L6.2 -2 L2.9 .8 L3.9 5 L0 2.8 L-3.9 5 L-2.9 .8 L-6.2 -2 L-1.9 -2.4Z';
+/** Una tira de la cinta de la medalla: flaquita, morada con su rayita lima en el centro. */
+const tira = (d) => `<path d="${d}" ${linea(T, 4.4)}/><path d="${d}" ${linea(C.morado, 3)}/><path d="${d}" ${linea(C.limaClaro, 0.9)}/>`;
+export const medallaYTrofeo = () => `
   <svg class="cj-dibujo" viewBox="0 0 100 105" aria-hidden="true">
-    <defs>${degradado('cjCinta', 0, 30, 0, 100)}</defs>
-    <circle cx="33" cy="16" r="2.4" fill="#9A8F86" ${tr(1)}/>
+    <defs>${ORO('cjOro')}${ORO('cjOroM')}</defs>
+    <circle cx="30" cy="14" r="2.4" fill="#9A8F86" ${tr(1)}/>
     <g class="cj-cae" style="--d:0"><g class="cj-medalla">
-      <path d="M33 16 L25 42 H31 L36 24Z" fill="${C.morado}" ${tr(1.4)}/>
-      <path d="M33 16 L41 42 H35 L30 24Z" fill="${C.limaClaro}" ${tr(1.4)}/>
-      <circle cx="33" cy="52" r="12" fill="${C.oro}" ${tr(1.8)}/>
-      <circle cx="33" cy="52" r="8.6" fill="#FBD873" stroke="#D9A21F" stroke-width="1.2"/>
-      <path d="M33 45.6 L34.9 49.6 L39.2 50 L35.9 52.8 L36.9 57 L33 54.8 L29.1 57 L30.1 52.8 L26.8 50 L31.1 49.6Z" fill="#E9AE22"/>
-      <path d="M25.6 46 A9 9 0 0 1 31 42.4" ${linea('#FFFFFF', 1.6)} opacity=".7"/>
+      ${tira('M29 14.5 Q22.5 30 28.8 45')}${tira('M31 14.5 Q37.5 30 31.2 45')}
+      <circle cx="30" cy="46.6" r="2.1" fill="none" stroke="${T}" stroke-width="2.4"/>
+      <circle cx="30" cy="46.6" r="2.1" fill="none" stroke="#E9B530" stroke-width="1.1"/>
+      <circle cx="30" cy="58.6" r="10.2" fill="url(#cjOroM)" ${tr(1.7)}/>
+      <circle cx="30" cy="58.6" r="7.2" fill="none" stroke="#C98410" stroke-width=".9"/>
+      <path transform="translate(30 59) scale(.8)" d="${ESTRELLA}" fill="#E3A21F"/>
+      <path d="M23.2 54 A7.6 7.6 0 0 1 27.4 51.4" ${linea('#FFFFFF', 1.5)} opacity=".75"/>
     </g></g>
-    <g class="cj-cae" style="--d:1"><path d="M58 98 L79 27" ${linea(T, 4.6)}/><path d="M58 98 L79 27" ${linea('#FFFFFF', 2.8)}/>
-    <path d="M58.6 96 L62.6 82" ${linea(T, 5.4)}/><path d="M58.6 96 L62.6 82" ${linea(C.morado, 3.6)}/></g>
-    ${cuerda('M79 27 C70 34 88 42 78 50 C68 58 86 64 76 72 C66 80 82 86 72 92 C62 98 50 92 56 88 C62 84 74 94 66 98 C58 102 44 99 48 95', 'cjCinta', 4.2, 'cj-tela')}
+    <g class="cj-cae" style="--d:1">
+      <rect x="56" y="86" width="28" height="9" rx="2" fill="${C.morado}" ${tr(1.6)}/>
+      <rect x="63" y="88.6" width="14" height="3.8" rx="1" fill="${C.oro}"/>
+      <rect x="60" y="81" width="20" height="6" rx="1.6" fill="url(#cjOro)" ${tr(1.4)}/>
+      <path d="M66.4 81.4 L68 70.6 H72 L73.6 81.4Z" fill="url(#cjOro)" ${tr(1.4)}/>
+      <path d="M54.5 46 Q44 46.5 46 56 Q48 63 57.5 63 M85.5 46 Q96 46.5 94 56 Q92 63 82.5 63" ${linea(T, 4.6)}/>
+      <path d="M54.5 46 Q44 46.5 46 56 Q48 63 57.5 63 M85.5 46 Q96 46.5 94 56 Q92 63 82.5 63" ${linea('#F0BB3A', 2.4)}/>
+      <path d="M53 42 H87 Q87 60 76 68 Q73 71 70 71 Q67 71 64 68 Q53 60 53 42Z" fill="url(#cjOro)" ${tr(1.8)}/>
+      <ellipse cx="70" cy="42" rx="17" ry="2.6" fill="#FFE38F" ${tr(1.4)}/>
+      <path transform="translate(70 54) scale(.95)" d="${ESTRELLA}" fill="#E3A21F"/>
+      <path d="M58 47 Q58.5 57 64.5 64" ${linea('#FFFFFF', 1.8)} opacity=".7"/>
+    </g>
+    <path class="cj-destello" transform="translate(86 37)" d="M0 -5 L1.2 -1.2 L5 0 L1.2 1.2 L0 5 L-1.2 1.2 L-5 0 L-1.2 -1.2Z" fill="#FFFFFF"/>
   </svg>`;
 
 // ── Horarios: el reloj deportivo (con la hora de verdad) colgado de un clavito, y su mecate ──
@@ -183,40 +203,57 @@ export function ponerHora(svg, ahora = new Date()) {
 }
 
 // ── Las niñas en clase: sus cosas ──
+/** Una puntera (media zapatilla de gimnasia) vista de lado: la punta, la suelita y el elástico del talón. */
+const puntera = (x, y, k = 1, tono = '#EFD8C2') => `
+  <g transform="translate(${x} ${(95 - 95 * k + y).toFixed(2)}) scale(${k})">
+    <path d="M5 86.4 Q11 80.6 18 82.4" ${linea(T, 3.6)}/><path d="M5 86.4 Q11 80.6 18 82.4" ${linea('#DDBB9B', 2)}/>
+    <path d="M2 95 Q-1 89 2.6 85.6 Q5 84.2 6.4 86 Q4.2 90 6.2 95Z" fill="#E6C8AB" ${tr(1.3)}/>
+    <path d="M16 95 V86.4 Q16 80.6 22 80.6 H26 Q33.4 81 34.2 88 Q34.6 95 29 95Z" fill="${tono}" ${tr(1.6)}/>
+    <path d="M17.2 95 H30.6 Q33 95 33.2 93.4 H17.2Z" fill="#B98861"/>
+    <path d="M18.6 87 Q19 83.2 23 82.8 H26" fill="none" stroke="#C9A27F" stroke-width=".8" stroke-dasharray="1.2 1"/>
+    <path d="M22 83 Q28 83.4 30.6 86.6" ${linea('#FFFFFF', 1.2)} opacity=".6"/>
+  </g>`;
 const COSAS_NINA = {
-  // Sofi: mochila, botellita y su moñito
+  // Sofi: su pelota y su cinta, con la tela que se cae al piso
   ninaA: `
     <svg class="cj-dibujo" viewBox="0 0 100 105" aria-hidden="true">
+      <defs>${degradado('cjCinta', 0, 30, 0, 100)}
+        <radialGradient id="cjBola" cx=".36" cy=".3" r=".78"><stop offset="0" stop-color="#F8E8FB"/><stop offset=".45" stop-color="#C9A6D6"/><stop offset="1" stop-color="#7A529E"/></radialGradient>
+        <clipPath id="cjBolaCorte"><circle cx="31" cy="77" r="17.5"/></clipPath>
+      </defs>
+      <ellipse cx="31" cy="95.6" rx="14" ry="2.2" fill="#0B3550" opacity=".2"/>
       <g class="cj-cae" style="--d:0">
-        <path d="M30 64 Q30 52 41 52 Q52 52 52 64" ${linea(T, 3.2)}/>
-        <rect x="20" y="62" width="42" height="32" rx="11" fill="${C.turquesa}" ${tr(2)}/>
-        <rect x="27" y="75" width="28" height="13" rx="5" fill="${C.menta}" ${tr(1.6)}/>
-        <path d="M35 67 L37 70 L41 65" ${linea('#FFFFFF', 1.6)}/>
-        <ellipse cx="29" cy="67" rx="4" ry="2.2" ${BRILLO}/>
+        <circle cx="31" cy="77" r="17.5" fill="url(#cjBola)" ${tr(1.8)}/>
+        <g clip-path="url(#cjBolaCorte)" ${linea('#FFFFFF', 1.6)} opacity=".6"><path d="M12 72 Q31 63 50 74"/><path d="M12 85 Q31 77 50 87"/></g>
+        <ellipse cx="25" cy="69" rx="4.2" ry="2.6" fill="#FFFFFF" opacity=".75" transform="rotate(-28 25 69)"/>
       </g>
-      <g class="cj-cae" style="--d:1">
-        <rect x="66" y="62" width="14" height="32" rx="5" fill="${C.lila}" ${tr(1.8)}/>
-        <rect x="68" y="56" width="10" height="7" rx="2" fill="${C.morado}" ${tr(1.6)}/>
-        <rect x="68.5" y="68" width="4" height="16" rx="2" fill="#FFFFFF" opacity=".45"/>
-      </g>
-      <g class="cj-cae" style="--d:2">
-        <path d="M38 50 Q30 44 34 38 Q40 36 46 46 Q52 36 58 38 Q62 44 54 50 Q46 54 38 50Z" fill="${C.rosa}" ${tr(1.6)}/>
-        <circle cx="46" cy="47" r="3.2" fill="#F7C2D6" ${tr(1.4)}/>
-      </g>
+      <g class="cj-cae" style="--d:1"><path d="M58 98 L79 27" ${linea(T, 4.6)}/><path d="M58 98 L79 27" ${linea('#FFFFFF', 2.8)}/>
+      <path d="M58.6 96 L62.6 82" ${linea(T, 5.4)}/><path d="M58.6 96 L62.6 82" ${linea(C.morado, 3.6)}/></g>
+      ${cuerda('M79 27 C70 34 88 42 78 50 C68 58 86 64 76 72 C66 80 82 86 72 92 C62 98 50 92 56 88 C62 84 74 94 66 98 C58 102 44 99 48 95', 'cjCinta', 4.2, 'cj-tela')}
     </svg>`,
-  // Vale: su aro y sus zapatillas
+  // Vale: sus punteras, su pañito doblado y su botella de agua
   ninaB: `
     <svg class="cj-dibujo" viewBox="0 0 100 105" aria-hidden="true">
-      <g class="cj-cae" style="--d:0">
-        <circle cx="58" cy="62" r="26" fill="none" stroke="${T}" stroke-width="7"/>
-        <circle cx="58" cy="62" r="26" fill="none" stroke="${C.turquesa}" stroke-width="4.4"/>
-        <circle cx="58" cy="62" r="26" fill="none" stroke="#FFFFFF" stroke-width="4.4" stroke-dasharray="5 12" opacity=".75"/>
-      </g>
+      <defs>
+        <linearGradient id="cjBotella" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8E6BB0"/><stop offset=".3" stop-color="#DCC8E8"/><stop offset=".62" stop-color="#BC9BC7"/><stop offset="1" stop-color="#7E5AA3"/></linearGradient>
+      </defs>
+      <g class="cj-cae" style="--d:0">${puntera(19, -3.6, 1.08, '#E8CFB7')}${puntera(7, 0, 1.22)}</g>
       <g class="cj-cae" style="--d:1">
-        <path d="M20 94 Q18 82 28 80 Q36 80 42 86 Q46 90 44 94Z" fill="${C.lila}" ${tr(1.8)}/>
-        <path d="M38 94 Q36 84 45 82 Q52 82 57 87 Q60 91 59 94Z" fill="${C.lila}" ${tr(1.8)}/>
-        <path d="M26 84 Q32 86 36 83" ${linea('#FFFFFF', 1.4)} opacity=".8"/>
+        <path d="M58 95 V87 Q58 84 61 84 H89 Q92 84 92 87 V95Z" fill="#F4AFC8" ${tr(1.6)}/>
+        <path d="M58 89.6 H92" stroke="${T}" stroke-width=".8" opacity=".3"/>
+        <path d="M63 84 V95 M66.4 84 V95" stroke="#FFFFFF" stroke-width="1.4" opacity=".75"/>
+        <path d="M61 85.8 H88" ${linea('#FFFFFF', 1)} opacity=".5"/>
       </g>
+      <g class="cj-cae" style="--d:2"><g transform="translate(4.5 0)">
+        <rect x="68.6" y="39.6" width="5" height="5" rx="1.5" fill="${C.limaClaro}" ${tr(1.2)}/>
+        <rect x="65.6" y="43.6" width="11" height="8.4" rx="2" fill="${C.morado}" ${tr(1.4)}/>
+        <path d="M68 45 V50.6 M71.1 45 V50.6 M74.2 45 V50.6" stroke="#FFFFFF" stroke-width=".8" opacity=".35"/>
+        <path d="M66 52 H76.2 Q80.4 54 80.4 59 V80 Q80.4 84 76.4 84 H65.8 Q61.8 84 61.8 80 V59 Q61.8 54 66 52Z" fill="url(#cjBotella)" ${tr(1.6)}/>
+        <path d="M63.3 64 Q71 66.4 78.9 64 V80 Q78.9 82.6 76.2 82.6 H66 Q63.3 82.6 63.3 80Z" fill="#7FC8E4" opacity=".45"/>
+        <rect x="62.6" y="68" width="17" height="8.4" fill="${C.menta}"/>
+        ${corazon(71.1, 72.6, 0.65, '#FFFFFF')}
+        <path d="M65 57 V80" ${linea('#FFFFFF', 1.7)} opacity=".65"/><path d="M77.6 59.6 V65.4" ${linea('#FFFFFF', 1)} opacity=".45"/>
+      </g></g>
     </svg>`,
 };
 export const cosasDeNina = (clave) => COSAS_NINA[clave];

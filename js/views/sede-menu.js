@@ -2,7 +2,7 @@ import { CONTENIDO } from '../data/contenido.js';
 import { getSede, abierto, gruposDeSede, libres } from '../services/grupos.js';
 import { reducirMovimiento } from '../ui/movimiento.js';
 import { esc } from '../utils/format.js';
-import { cosasDeNina, folleto, fondoCajon, medallaYCinta, ponerHora, relojYMecate } from './casilleros.js';
+import { cosasDeNina, folleto, fondoCajon, medallaYTrofeo, ponerHora, relojYMecate } from './casilleros.js';
 import { encabezado, guia, imagen } from './components.js';
 import { icono } from './icons.js';
 
@@ -43,7 +43,7 @@ export const vistaSedeMenu = {
         <nav class="casilleros" aria-label="Opciones de la sede ${esc(s.nombre)}">
           <span class="cs-corona" aria-hidden="true"></span>
           ${cajon(s, 'ubicacion', 0, folleto(s.id))}
-          ${cajon(s, 'modalidades', 1, medallaYCinta())}
+          ${cajon(s, 'modalidades', 1, medallaYTrofeo())}
           ${deNina('ninaA', 2)}
           ${cajon(s, 'horarios', 3, relojYMecate())}
           ${deNina('ninaB', 4)}

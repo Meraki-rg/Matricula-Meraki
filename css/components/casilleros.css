@@ -10,10 +10,10 @@
   --mueble-osc: #4E9EC0;
   --marco: #3F8DB0;
   /* la madera del cajón por dentro: fondo, paredes, techo (en sombra) y piso */
-  --cj-fondo: #DDF0F9;
-  --cj-lado: #BEE1F1;
-  --cj-techo: #86BFD9;
-  --cj-piso: #CDE8F5;
+  --cj-fondo: #519FC2; /* el fondo, en sombra: más oscuro que el frente del mueble */
+  --cj-lado: #5FADCF;
+  --cj-techo: #3F86A8; /* el techo, lo más oscuro: no le llega la luz */
+  --cj-piso: #69B7D7; /* el piso, a medio camino entre el fondo y el frente */
   position: relative;
   display: grid;
   grid-template-columns: repeat(2, 1fr);
@@ -100,11 +100,11 @@ a.casillero:is(:hover, :focus-visible) .cs-placa { scale: 1.07; }
 /* ── Ubicación: el folleto tríptico (una hoja horizontal doblada en tres) con el mapa ──
    cerrado: el panel derecho va doblado debajo y el izquierdo (la portada) encima del centro.
    Se despliega panel por panel, como el brochure, y se achica para caber abierto en el cajón. */
-.mf-escena { position: absolute; left: 50%; bottom: 14%; width: 42%; translate: -50% 0; perspective: 600px; }
+.mf-escena { position: absolute; left: 50%; bottom: 14%; width: 27%; translate: -50% 0; perspective: 600px; }
 .mf {
   position: relative;
   display: block;
-  aspect-ratio: 72 / 100;
+  aspect-ratio: 43 / 100; /* un tercio de la hoja */
   transform-style: preserve-3d;
   transform: rotateY(-16deg) rotateX(8deg) rotateZ(-2deg);
   transition: transform .8s cubic-bezier(.4, 0, .2, 1), scale .8s cubic-bezier(.4, 0, .2, 1), translate .6s cubic-bezier(.4, 0, .2, 1);
@@ -136,14 +136,14 @@ a.casillero:is(:hover, :focus-visible) .cs-placa { scale: 1.07; }
 .mf-brillos i:nth-child(4) { right: 10%; bottom: 6%; --c: #A2B81B; width: 13%; }
 
 /* abierto (al pasar el mouse o al tocarlo) */
-.cs-ubicacion:is(:hover, :focus-visible, .abriendo) .mf { animation: none; scale: .58; translate: 0 -10%; transform: rotateY(-6deg) rotateX(6deg) rotateZ(-1deg); }
+.cs-ubicacion:is(:hover, :focus-visible, .abriendo) .mf { animation: none; scale: .82; translate: 0 -8%; transform: rotateY(-6deg) rotateX(6deg) rotateZ(-1deg); }
 .cs-ubicacion:is(:hover, :focus-visible, .abriendo) .mf-izq { animation: none; transform: rotateY(0) translateZ(0); }
 .cs-ubicacion:is(:hover, :focus-visible, .abriendo) .mf-der { animation: none; transform: rotateY(0) translateZ(0); transition-delay: .25s; }
 .cs-ubicacion:is(:hover, :focus-visible, .abriendo) .mf-brillos i { animation: mf-brilla 1.6s .5s infinite; }
 
 /* ── Modalidades: la medalla (lo competitivo) y la cinta, con la tela que se cae al piso ── */
 .cj-dibujo :is(.cj-medalla, .rj-cuelga) { transform-box: view-box; }
-.cj-medalla { transform-origin: 33px 16px; transition: rotate .6s var(--ease-spring); }
+.cj-medalla { transform-origin: 30px 14px; transition: rotate .6s var(--ease-spring); }
 .cs-modalidades:is(:hover, :focus-visible) .cj-medalla { animation: none; rotate: 12deg; }
 .cs-modalidades.abriendo .cj-medalla { animation: none; rotate: -14deg; }
 
@@ -152,11 +152,13 @@ a.casillero:is(:hover, :focus-visible) .cs-placa { scale: 1.07; }
 .cs-horarios:is(:hover, :focus-visible) .rj-cuelga { animation: none; rotate: -8deg; }
 .cs-horarios.abriendo .rj-cuelga { animation: none; rotate: 10deg; }
 
-/* ── Matrícula: el botón morado, sentado en el piso de su cajón ── */
+/* ── Matrícula: el botón morado, centrado en su cajón ── */
 .cs-matricula {
   position: absolute;
   z-index: 2;
-  inset: auto 8% 15%;
+  inset: 0 8%;
+  height: fit-content;
+  margin: auto 0;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -223,9 +225,9 @@ a.casillero:is(:hover, :focus-visible) .cs-placa { scale: 1.07; }
 }
 @keyframes mf-achica {
   0%, 12% { scale: 1; translate: 0 0; }
-  26% { scale: .58; translate: 0 -10%; }
-  30% { scale: .62; translate: 0 -12%; }
-  34%, 60% { scale: .58; translate: 0 -10%; }
+  26% { scale: .82; translate: 0 -8%; }
+  30% { scale: .86; translate: 0 -10%; }
+  34%, 60% { scale: .82; translate: 0 -8%; }
   76%, 100% { scale: 1; translate: 0 0; }
 }
 @keyframes mf-brilla {
@@ -253,6 +255,11 @@ a.casillero:is(:hover, :focus-visible) .cs-placa { scale: 1.07; }
   32% { rotate: -2deg; }
   40% { rotate: 0deg; }
 }
+
+/* el trofeo brilla cada tanto */
+.cj-destello { transform-box: fill-box; transform-origin: center; opacity: 0; }
+.motion .cj-destello { animation: cj-destello 4s 2.6s infinite; }
+@keyframes cj-destello { 0%, 60%, 100% { opacity: 0; scale: 0; rotate: 0deg; } 70% { opacity: 1; scale: 1.2; } 80% { opacity: .9; scale: .8; rotate: 45deg; } 90% { opacity: 0; scale: 0; rotate: 90deg; } }
 
 /* el mecate cae de detrás del reloj y se enrolla en el piso */
 .motion .cj-mecate .cj-trazo { animation: cj-tela 9s 1.3s ease-in infinite both; }

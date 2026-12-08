@@ -125,10 +125,98 @@ function actualizarBarra(ruta) {
   if (params.sede) guardarSede(params.sede);
   const sede = params.sede ?? sedeElegida();
   const B = CONTENIDO.barra;
-  ctaBar.hidden = caminoActual() !== 'equipo' || !sede || vista.id === 'sede' || vista.id === 'matricula';
+  const ver = menuVisible(vista, sede);
+  ctaBar.hidden = !ver;
   ctaBar.href = sede ? `#sede/${sede}` : '#sedes';
   ctaBar.innerHTML = `${icono('menu')}<span>${B.menu}</span>`;
   if (sede) ctaBar.setAttribute('aria-label', B.aria.replace('{sede}', getSede(sede).nombre));
+  if (ver && !menuYaDesbloqueado()) {
+    desbloquearMenu();
+    festejarMenu();
+  }
+}
+
+/*
+ * El botón Menú se gana: quien entra por "Ya soy parte del equipo" lo desbloquea apenas escoge su sede;
+ * quien entra por "Es mi primera vez", al llegar a los horarios. Antes de eso no se muestra. La primera
+ * vez que se desbloquea (en cada camino) sale grandote al centro de la pantalla, se encoge hasta su
+ * lugar arriba a la derecha y rebota.
+ */
+const claveMenu = () => `meraki-menu-${caminoActual() || 'ninguno'}`;
+const menuYaDesbloqueado = () => {
+  try { return sessionStorage.getItem(claveMenu()) === '1'; } catch { return true; }
+};
+const desbloquearMenu = () => {
+  try { sessionStorage.setItem(claveMenu(), '1'); } catch { /* sin almacenamiento */ }
+};
+
+function menuVisible(vista, sede) {
+  if (!sede || vista.id === 'sede' || vista.id === 'matricula') return false;
+  const camino = caminoActual();
+  if (camino === 'equipo') return true;
+  if (camino === 'nuevo') return vista.id === 'horarios' || menuYaDesbloqueado();
+  return false;
+}
+
+let festejo = null;
+function festejarMenu() {
+  const B = CONTENIDO.barra;
+  festejo?.remove();
+  // dejamos que la pantalla nueva entre primero
+  setTimeout(() => {
+    if (ctaBar.hidden) return;
+    if (reducirMovimiento()) {
+      ctaBar.animate([{ scale: 1 }, { scale: 1.15 }, { scale: 1 }], { duration: 400 });
+      return;
+    }
+    const r = ctaBar.getBoundingClientRect();
+    const capa = document.createElement('div');
+    capa.className = 'menu-festejo';
+    capa.setAttribute('aria-hidden', 'true');
+    capa.innerHTML = `
+      <div class="mf-fondo"></div>
+      <div class="mf-texto"><b>${B.desbloqueo}</b><span>${B.desbloqueoTexto}</span></div>
+      <span class="btn btn-chico bar-menu mf-boton">${icono('menu')}<span>${B.menu}</span></span>`;
+    const boton = capa.querySelector('.mf-boton');
+    Object.assign(boton.style, { left: `${r.left}px`, top: `${r.top}px`, width: `${r.width}px`, height: `${r.height}px` });
+    document.body.append(capa);
+    festejo = capa;
+    ctaBar.style.visibility = 'hidden';
+
+    const dx = innerWidth / 2 - (r.left + r.width / 2);
+    const dy = innerHeight * 0.56 - (r.top + r.height / 2);
+    const S = Math.min((innerWidth * 0.72) / r.width, 4.2);
+    const centro = `translate(${dx}px, ${dy}px)`;
+    const total = 2600;
+    boton.animate([
+      { transform: `${centro} scale(0)`, offset: 0 },
+      { transform: `${centro} scale(${S * 1.12})`, offset: 0.14, easing: 'ease-in-out' },
+      { transform: `${centro} scale(${S * 0.96})`, offset: 0.2 },
+      { transform: `${centro} scale(${S})`, offset: 0.25 },
+      { transform: `${centro} scale(${S})`, offset: 0.58, easing: 'cubic-bezier(.6, 0, .3, 1)' },
+      { transform: 'translate(0, 0) scale(1)', offset: 1 },
+    ], { duration: total, fill: 'forwards' });
+    capa.querySelector('.mf-fondo').animate(
+      [{ opacity: 0 }, { opacity: 1, offset: 0.12 }, { opacity: 1, offset: 0.6 }, { opacity: 0 }],
+      { duration: total, fill: 'forwards' });
+    capa.querySelector('.mf-texto').animate(
+      [{ opacity: 0, transform: 'translateY(16px)' }, { opacity: 0, offset: 0.12 }, { opacity: 1, transform: 'none', offset: 0.24 }, { opacity: 1, offset: 0.52 }, { opacity: 0, transform: 'translateY(-10px)', offset: 0.62 }, { opacity: 0 }],
+      { duration: total, fill: 'forwards' });
+
+    setTimeout(() => {
+      ctaBar.style.visibility = '';
+      capa.remove();
+      if (festejo === capa) festejo = null;
+      // al llegar a su lugar, rebota
+      ctaBar.animate([
+        { transform: 'translateY(0) scale(1)' },
+        { transform: 'translateY(-14px) scale(1.06)', offset: 0.25 },
+        { transform: 'translateY(0) scale(.96, 1.04)', offset: 0.5 },
+        { transform: 'translateY(-6px) scale(1.02)', offset: 0.7 },
+        { transform: 'translateY(0) scale(1)' },
+      ], { duration: 700, easing: 'ease-out' });
+    }, total);
+  }, 700);
 }
 
 /** Pinta una ruta en #app. */

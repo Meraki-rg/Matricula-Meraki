@@ -71,7 +71,7 @@ export const CONTENIDO = {
   },
 
   // el botón de arriba a la derecha: lleva al menú de la sede (o a escoger sede si todavía no tiene)
-  barra: { menu: 'Menú', aria: 'Ir al menú de la sede {sede}', ariaSinSede: 'Escoger sede' },
+  barra: { menu: 'Menú', desbloqueo: '¡Desbloqueó el menú!', desbloqueoTexto: 'Desde aquí puede ver las modalidades, la ubicación y los horarios de su sede.', aria: 'Ir al menú de la sede {sede}', ariaSinSede: 'Escoger sede' },
 
   sedes: {
     kicker: 'Meraki',

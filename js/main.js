@@ -23,6 +23,8 @@ initRouter();
 if (backendListo()) {
   rpc('ocupacion').then((lista) => {
     ponerOcupacion(lista);
+    // la portada no muestra cupos: si se vuelve a pintar, se corta la bienvenida (el truco de magia)
+    if (document.querySelector('#app [data-hero]')) return;
     if (!document.querySelector('#app :is(input, select, textarea):focus')) render();
   }).catch(() => { /* sin internet: quedan los cupos de este navegador */ });
 }

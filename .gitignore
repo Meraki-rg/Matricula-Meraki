@@ -5,3 +5,8 @@ Thumbs.db
 .idea/
 *.log
 .env
+
+# Locales: materiales originales, config de Claude y lockfile
+recursos_meraki/
+.claude/
+package-lock.json

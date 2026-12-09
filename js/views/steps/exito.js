@@ -1,4 +1,3 @@
-import { HOJA_URL } from '../../config/constants.js';
 import { CONTENIDO } from '../../data/contenido.js';
 import { DIAS } from '../../data/grupos.js';
 import { edadTexto, getGrupo, getModalidad, getSede, horaDelDia, nombresDeDias } from '../../services/grupos.js';
@@ -14,7 +13,6 @@ export function mensajeRegistro(r) {
   return `Hola, acabo de matricular a ${r.nombre} en ${g.nombre} (${m.nombre}), sede ${s.nombre}. Días: ${nombresDeDias(dias).toLowerCase()}. Pagué ${crc(r.total)} por SINPE con el código «${r.codigoPago}».`;
 }
 
-const F = CONTENIDO.formulario;
 
 /** Lo que se despliega al tocar un día del calendario: todo lo de esa clase. */
 export function detalleDia(r, dia) {
@@ -38,7 +36,7 @@ function miHorario(r) {
   const g = getGrupo(r.grupo);
   const dias = r.dias?.length ? r.dias : g.dias;
   return `
-    <section class="mi-horario" data-mi-horario hidden aria-labelledby="t-mi-horario">
+    <section class="mi-horario" data-mi-horario aria-labelledby="t-mi-horario">
       <h3 id="t-mi-horario">${icono('calendario')} Su horario</h3>
       <p class="note">Toque su día para ver todo.</p>
       <div class="mh-semana">
@@ -56,8 +54,8 @@ function miHorario(r) {
 export function pasoExito() {
   const r = ultimoRegistro();
   const msg = mensajeRegistro(r);
-  // si no llegó a la academia (o todavía no hay hoja conectada), que manden el mensaje y el comprobante por WhatsApp
-  const porWhats = r.enviada !== true || !HOJA_URL;
+  // si todavía no hay backend conectado, que manden el mensaje y el comprobante por WhatsApp
+  const porWhats = r.enviada !== true;
 
   return `
     <div class="ok">
@@ -67,12 +65,8 @@ export function pasoExito() {
         ? 'Envíenos el mensaje por WhatsApp junto con el comprobante del SINPE.'
         : 'Ya le llegó a la academia, con el comprobante del SINPE.'}</p>
     </div>
-    ${r.enviada === false ? `<p class="aviso" role="alert">${esc(F.noEnviada)}</p>` : ''}
     <div class="acts-final">
-      <a class="btn ghost" href="${esc(F.hojaAceptacion)}" target="_blank" rel="noopener">${icono('libro')} Hoja de aceptación</a>
       <a class="btn btn-whatsapp" href="${whatsapp(CONTENIDO.contacto.whatsapp, msg)}" target="_blank" rel="noopener">${icono('whatsapp')} Enviar por WhatsApp</a>
-      <button class="btn" type="button" data-a="terminar">${icono('check')} Terminar matrícula</button>
-      <button class="btn ghost" type="button" data-a="nueva">${icono('persona')} Matricular a otra</button>
     </div>
     ${miHorario(r)}`;
 }

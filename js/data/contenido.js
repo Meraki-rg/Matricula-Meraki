@@ -311,7 +311,7 @@ export const CONTENIDO = {
     hojaAceptacion: 'https://drive.google.com/file/d/1c3oN9e_59XB8EGEaKVfg2rmiedVro8EN/view?usp=sharing',
     hojaAceptacionTexto: 'Descargar la hoja de aceptación',
     enviando: 'Enviando…',
-    noEnviada: 'No pudimos enviar la matrícula a la academia (revise el internet). Envíe el mensaje y el comprobante por WhatsApp para que no se pierda.',
+    noEnviada: 'No pudimos enviar la matrícula. Revise el internet y toque otra vez «Terminar matrícula»; si sigue sin salir, escríbanos por WhatsApp.',
   },
 
   precios: {

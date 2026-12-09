@@ -1,14 +1,14 @@
-import { HOJA_URL, MATRICULA } from '../config/constants.js';
+import { MATRICULA } from '../config/constants.js';
 import { CONTENIDO } from '../data/contenido.js';
 import { edadDe } from '../utils/dates.js';
-import { getGrupo, getModalidad, getSede, horarioDeDias, nombresDeDias } from './grupos.js';
+import { getGrupo, getModalidad, getSede, horarioDeDias, nombresDeDias, sumarOcupado } from './grupos.js';
+import { backendListo, rpc, subirArchivo } from './supabase.js';
 
 /*
- * Envía cada matrícula a la hoja de cálculo de la academia en Google Drive, por medio de una
- * aplicación web de Google Apps Script (el código está en apps-script/Codigo.gs). Cada sede tiene su
- * pestaña y cada llave de la fila es una columna (en este orden). El comprobante del SINPE va aparte
- * (en _comprobante): Apps Script lo guarda en una carpeta de Drive y pone el enlace en la columna
- * «Comprobante».
+ * Envía cada matrícula a la academia (Supabase): primero sube el comprobante del SINPE al
+ * almacenamiento privado y luego registra la matrícula con registrar_matricula(), que revisa todo en
+ * la base de datos. La "fila" (cada llave es una columna, en este orden) es lo que después sale en el
+ * Excel de la página de administración (admin.html).
  */
 
 const F = CONTENIDO.formulario;
@@ -58,24 +58,48 @@ export function filaDeMatricula(r) {
   };
 }
 
+const EXTENSION = {
+  'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'image/heic': 'heic', 'image/heif': 'heif', 'application/pdf': 'pdf',
+};
+
+/** El tipo del comprobante (algunos celulares no lo dicen: se adivina por la extensión). */
+function tipoDe(c) {
+  if (EXTENSION[c.tipo]) return c.tipo;
+  const ext = c.nombre.split('.').pop().toLowerCase();
+  return Object.keys(EXTENSION).find((t) => EXTENSION[t] === ext || (ext === 'jpeg' && t === 'image/jpeg')) ?? '';
+}
+
 /**
- * Manda la fila (y el comprobante). Devuelve true si salió, false si no se pudo, o null si todavía no
- * hay hoja configurada (HOJA_URL vacía). Apps Script no deja leer la respuesta desde otra página
- * (no-cors), así que "salió" quiere decir que el envío llegó a Google sin errores de red.
+ * Manda la matrícula. Devuelve true si llegó, null si todavía no hay backend configurado; si no se
+ * pudo, lanza un error con un mensaje para la familia. Si el comprobante ya había subido en un
+ * intento anterior, no lo vuelve a subir.
  */
-export async function enviarMatricula(fila) {
-  if (!HOJA_URL) return null;
-  try {
-    await fetch(HOJA_URL, {
-      method: 'POST',
-      mode: 'no-cors',
-      headers: { 'Content-Type': 'text/plain;charset=utf-8' }, // así no hay "preflight" (Apps Script no lo contesta)
-      body: JSON.stringify(fila),
-    });
-    return true;
-  } catch {
-    return false;
+export async function enviarMatricula(registro, fila, comprobante, trampa) {
+  if (!backendListo()) return null;
+  if (trampa) return true; // un robot llenó el campo escondido: se hace como que salió
+  const tipo = tipoDe(comprobante);
+  if (!tipo) throw new Error('El comprobante tiene que ser una foto o un PDF.');
+  if (!comprobante.subido) {
+    const blob = new Blob([await (await fetch(comprobante.datos)).arrayBuffer()], { type: tipo });
+    const nombre = `${crypto.randomUUID()}.${EXTENSION[tipo]}`;
+    await subirArchivo('comprobantes', nombre, blob);
+    comprobante.subido = nombre;
   }
+  await rpc('registrar_matricula', {
+    matricula: {
+      codigo_pago: registro.codigoPago,
+      sede: registro.sede,
+      modalidad: registro.modalidad,
+      grupo: registro.grupo,
+      atleta: registro.nombre,
+      correo: registro.correo,
+      total: registro.total,
+      datos: fila,
+      comprobante: comprobante.subido,
+    },
+  });
+  sumarOcupado(registro.grupo);
+  return true;
 }
 
 /**

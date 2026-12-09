@@ -1,5 +1,7 @@
 import { initEventos } from './events/handlers.js';
-import { initRouter } from './router.js';
+import { initRouter, render } from './router.js';
+import { ponerOcupacion } from './services/grupos.js';
+import { backendListo, rpc } from './services/supabase.js';
 import { initMovimiento } from './ui/movimiento.js';
 import { initStackTables } from './ui/stack-tables.js';
 import { initToques } from './ui/toques.js';
@@ -16,3 +18,11 @@ document.querySelector('.saltar').addEventListener('click', (e) => {
 
 initEventos(document.getElementById('app'));
 initRouter();
+
+// los cupos reales (cuántas ya se matricularon en cada grupo); llegan después y se vuelve a pintar
+if (backendListo()) {
+  rpc('ocupacion').then((lista) => {
+    ponerOcupacion(lista);
+    if (!document.querySelector('#app :is(input, select, textarea):focus')) render();
+  }).catch(() => { /* sin internet: quedan los cupos de este navegador */ });
+}

@@ -80,11 +80,3 @@ export function prepararMatricula({ sede = null, modalidad = null, grupo = null,
   }
 }
 
-/** Empieza otra matrícula con la misma sede y modalidad preescogidas (sin grupo: se escoge de nuevo). */
-export function nuevaMatricula() {
-  const { sede, modalidad, fijos } = state;
-  resetState();
-  state.fijos = { ...fijos, grupo: false };
-  if (fijos.sede) state.sede = sede;
-  if (fijos.modalidad) state.modalidad = modalidad;
-}

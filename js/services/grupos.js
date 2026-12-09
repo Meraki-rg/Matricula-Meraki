@@ -22,8 +22,20 @@ export const filtrarGrupos = (sedeId, { modalidad, edad, dia, soloIngreso } = {}
       (!soloIngreso || abierto(g)),
   );
 
-/** Cupos ocupados: los iniciales más las matrículas registradas. */
-export const ocupados = (g) => g.ocup + getRegistros().filter((r) => r.grupo === g.id).length;
+/*
+ * Matrículas por grupo que ya están en la base de datos (las anuladas no cuentan). Mientras no
+ * llegan (o si no hay backend), se cuentan las guardadas en este navegador.
+ */
+let enLinea = null;
+export function ponerOcupacion(lista) {
+  enLinea = Object.fromEntries(lista.map((f) => [f.grupo, f.ocupados]));
+}
+export function sumarOcupado(grupo) {
+  if (enLinea) enLinea[grupo] = (enLinea[grupo] ?? 0) + 1;
+}
+
+/** Cupos ocupados: los iniciales (alumnas que ya estaban) más las matrículas registradas. */
+export const ocupados = (g) => g.ocup + (enLinea ? enLinea[g.id] ?? 0 : getRegistros().filter((r) => r.grupo === g.id).length);
 
 /** Cupos libres (nunca negativo). */
 export const libres = (g) => Math.max(0, g.cupo - ocupados(g));

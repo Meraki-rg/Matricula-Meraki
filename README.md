@@ -14,7 +14,8 @@ Sitio de matrícula para las familias de la academia (sedes **Naranjo** y **San 
 | `#sede/:id/modalidades` · `#modalidades` | Recreativa vs Competitiva + mini test "¿No sabe cuál escoger?" |
 | `#sede/:id/matricula` | Matrícula con la sede ya escogida (pasos: modalidad → edad con Kiki → grupo → correo → reglamento → sus datos → grupal (solo Competitiva) → su grupo → atleta → familia → fotos → pago). Desde Horarios (`?grupo=…&dias=…`) se salta hasta «correo» |
 | `#matricula` | Matrícula completa, empezando por la sede |
-| `#cupos` | Vista interna de la academia: cupos y matrículas guardadas |
+| `#cupos` | Vista interna de la academia: cupos y matrículas guardadas en este navegador |
+| `admin.html` | **Administración de matrículas** (con usuario y contraseña): ver, filtrar, revisar el comprobante, confirmar o anular, notas y **Descargar Excel**. Ver [`supabase/LEEME.md`](supabase/LEEME.md) |
 
 ## Dónde se cambia cada cosa
 
@@ -22,15 +23,18 @@ Sitio de matrícula para las familias de la academia (sedes **Naranjo** y **San 
 - **Sedes:** `js/data/sedes.js` (dirección, enlaces de mapas).
 - **Modalidades:** `js/data/modalidades.js`.
 - **Grupos, horarios, precios y cupos:** `js/data/grupos.js`.
-- **Precio de matrícula, hoja de cálculo de las matrículas (`HOJA_URL`) y número de SINPE (`PAGO`):** `js/config/constants.js`.
+- **Precio de matrícula, conexión a Supabase (`SUPABASE`) y número de SINPE (`PAGO`):** `js/config/constants.js`.
 - **Códigos para el detalle del SINPE:** `cod` de cada sede (`js/data/sedes.js`) y de cada grupo (`js/data/grupos.js`). El código queda como «SRR1 VictoriaC Matricula».
-- **Preguntas del formulario y reglamento:** `js/data/contenido.js` (`formulario`); columnas de la hoja en `js/services/envio.js`.
+- **Preguntas del formulario y reglamento:** `js/data/contenido.js` (`formulario`); columnas del Excel en `js/services/envio.js` (`filaDeMatricula`).
 - **Colores y fuentes:** `css/base/variables.css` y `css/base/typography.css`.
 
 ## Estructura
 
 ```
 ├── index.html
+├── admin.html            # administración de matrículas (js/admin/, css/admin.css)
+├── supabase/migrations/  # base de datos, reglas de acceso y almacenamiento de comprobantes
+├── tools/precargas.mjs   # precarga de CSS/JS en index.html (correrlo al agregar o renombrar archivos)
 ├── assets/
 │   ├── img/      # logos, aparatos y fotos del equipo (WebP optimizado)
 │   └── fonts/    # Mont, Mont Heavy, Mont ExtraLight y Eyeful (woff2, recortadas)
@@ -69,5 +73,5 @@ O con la extensión **Live Server** de VS Code (clic derecho en `index.html` →
 ## Notas
 
 - **Fuentes:** Mont Heavy y Mont ExtraLight son versiones *DEMO*; las letras con tilde, ñ, ¿ ¡ se muestran con la fuente del sistema. Para usar la tipografía completa hay que comprar la licencia.
-- **Datos:** horarios y precios 2026 tomados del Canva; los cupos todavía son de ejemplo. Las matrículas se mandan a una hoja de cálculo de Google Drive (una pestaña por sede) con Google Apps Script: ver [`apps-script/LEEME.md`](apps-script/LEEME.md). Mientras `HOJA_URL` esté vacía, solo se guardan en el navegador (`localStorage`).
+- **Datos:** horarios y precios 2026 tomados del Canva; los cupos iniciales (`ocup` en `js/data/grupos.js`) todavía son de ejemplo y a eso se le suman las matrículas reales. Las matrículas y los comprobantes se guardan en **Supabase**: ver [`supabase/LEEME.md`](supabase/LEEME.md). Si `SUPABASE` queda vacío, solo se guardan en el navegador (`localStorage`).
 - `recursos_meraki/` contiene los originales de marca (pesados); el sitio solo usa `assets/`.

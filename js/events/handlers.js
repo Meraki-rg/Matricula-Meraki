@@ -5,7 +5,7 @@ import { enviarMatricula, filaDeMatricula, leerComprobante } from '../services/e
 import { getGrupo, libres } from '../services/grupos.js';
 import { agregarRegistro, borrarRegistros, ultimoRegistro } from '../services/storage.js';
 import { detalleDia } from '../views/steps/exito.js';
-import { indicePaso, nuevaMatricula, pasoActual, pasosActivos, state } from '../state/store.js';
+import { indicePaso, pasoActual, pasosActivos, state } from '../state/store.js';
 import { render } from '../router.js';
 import { ROLES, abrirRueda, avisoEdad, contacto, cuentaCompromisos, escogerParte, familia, fechaHTML, formatoCedula, leerDatos, revisarEdad, validarDatos } from '../views/steps/datos.js';
 import { reducirMovimiento } from '../ui/movimiento.js';
@@ -168,36 +168,27 @@ const acciones = {
       total,
       fecha: new Date().toLocaleString('es-CR'),
     };
-    // a la hoja de cálculo de la academia (si está configurada); se guarda también en este navegador (sin el comprobante)
+    // a la academia (Supabase); se guarda también en este navegador (sin el comprobante) para la pantalla final
+    const texto = boton.innerHTML;
     boton.disabled = true;
     boton.textContent = CONTENIDO.formulario.enviando;
-    const c = state.comprobante;
-    registro.enviada = await enviarMatricula({
-      ...filaDeMatricula(registro),
-      _trampa,
-      _comprobante: { nombre: `${registro.codigoPago} - ${c.nombre}`, tipo: c.tipo, datos: c.datos.split(',')[1] },
-    });
+    try {
+      registro.enviada = await enviarMatricula(registro, filaDeMatricula(registro), state.comprobante, _trampa);
+    } catch (e) {
+      boton.disabled = false;
+      boton.innerHTML = texto;
+      return mostrarError(`${CONTENIDO.formulario.noEnviada} ${e.estado === 0 ? '' : `(${e.message})`}`.trim());
+    }
     agregarRegistro(registro);
     irAPaso(pasosActivos().length, 'adelante');
   },
-  // la pantalla final: «Terminar matrícula» muestra su horario; cada día se despliega con todo
-  terminar(boton) {
-    const sec = document.querySelector('#app [data-mi-horario]');
-    sec.hidden = false;
-    boton.disabled = true;
-    sec.scrollIntoView({ behavior: reducirMovimiento() ? 'auto' : 'smooth', block: 'start' });
-    sec.querySelector('.mh-dia.si')?.focus({ preventScroll: true });
-  },
+  // la pantalla final: cada día de su horario se despliega con todo
   verDia(boton) {
     const abierto = boton.getAttribute('aria-expanded') === 'true';
     document.querySelectorAll('#app .mh-dia.si').forEach((b) => b.setAttribute('aria-expanded', 'false'));
     const caja = document.getElementById('mh-detalle');
     caja.innerHTML = abierto ? '' : detalleDia(ultimoRegistro(), boton.dataset.dia);
     if (!abierto) boton.setAttribute('aria-expanded', 'true');
-  },
-  nueva() {
-    nuevaMatricula();
-    irAPaso(0, 'atras');
   },
   copiar(boton) {
     navigator.clipboard.writeText(document.getElementById('msg').textContent).then(

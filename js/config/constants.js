@@ -2,10 +2,14 @@
 export const MATRICULA = 12000;
 
 /**
- * Dirección de la aplicación web de Google Apps Script que anota cada matrícula en la hoja de cálculo
- * de Drive (ver apps-script/LEEME.md). Mientras esté vacía, las matrículas solo quedan en este navegador.
+ * El proyecto de Supabase donde se guardan las matrículas y los comprobantes (ver supabase/LEEME.md).
+ * La llave es la "publicable": está hecha para ir en la página; lo que el público puede hacer lo
+ * limitan las reglas de la base de datos. Si se dejan vacías, las matrículas solo quedan en este navegador.
  */
-export const HOJA_URL = '';
+export const SUPABASE = {
+  url: 'https://tedcfcvmqprtlqmxeuzq.supabase.co',
+  llave: 'sb_publishable_TfXdGQjL7Zg2ETWIXrWdLg_z1IBYuS_',
+};
 
 /** Clave de localStorage donde se guardan las matrículas de prueba (v3: grupos reales 2026). */
 export const STORAGE_KEY = 'meraki-matriculas-demo-v3';

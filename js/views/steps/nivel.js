@@ -15,7 +15,7 @@ const entradas = (sede) =>
 
 /** Una opción grande: [título, texto]. */
 const opcion = (camino, [titulo, texto], dibujo) => `
-      <button class="opt opt-grande opt-nivel tono-${camino === 'nueva' ? 'turquesa' : 'morado'}" data-camino="${camino}" aria-pressed="${state.camino === camino}">
+      <button class="opt opt-grande opt-nivel tono-${camino === 'nueva' ? 'turquesa' : 'morado'}" data-tipo-atleta="${camino}" aria-pressed="${state.camino === camino}">
         <span class="opt-img">${imagen(dibujo)}</span>
         <b>${esc(titulo)}</b>
         <small>${esc(texto)}</small>

@@ -5,7 +5,7 @@ import { enviarMatricula, filaDeMatricula, leerComprobante } from '../services/e
 import { getGrupo, libres } from '../services/grupos.js';
 import { agregarRegistro, borrarRegistros, ultimoRegistro } from '../services/storage.js';
 import { detalleDia } from '../views/steps/exito.js';
-import { indicePaso, pasoActual, pasosActivos, state } from '../state/store.js';
+import { confirmaNivel, indicePaso, pasoActual, pasosActivos, state } from '../state/store.js';
 import { render } from '../router.js';
 import { ROLES, abrirRueda, avisoEdad, contacto, cuentaCompromisos, escogerParte, familia, fechaHTML, formatoCedula, leerDatos, revisarEdad, validarDatos } from '../views/steps/datos.js';
 import { reducirMovimiento } from '../ui/movimiento.js';
@@ -48,6 +48,18 @@ function revisarPaso() {
 
 /** Al cambiar algo de lo escogido (sede, modalidad, edad o grupo), los pasos de adelante hay que volver a hacerlos. */
 const olvidarAdelante = () => { state.alcanzado = state.paso; };
+
+/*
+ * Escoger una opción que tiene dibujos (sede, modalidad, nivel, edad): solo se marca la tocada y se
+ * activa «Continuar», sin volver a pintar el paso (si no, las imágenes se recargan y parpadean).
+ * La barra de pasos se pone al día al pasar al siguiente.
+ */
+function marcar(boton, atributo) {
+  document.querySelectorAll(`#app [${atributo}]`).forEach((b) => b.setAttribute('aria-pressed', String(b === boton)));
+  const seguir = document.querySelector('#app .acts [data-a=next]');
+  if (seguir) seguir.disabled = false;
+  mostrarError('');
+}
 
 /** Re-pinta tras escoger una opción, sin animar el paso y dejando el foco en la opción. */
 function seleccionar(selector) {
@@ -208,17 +220,19 @@ const acciones = {
 function onClick(e) {
   const boton = e.target.closest('button');
   if (!boton || !boton.closest('#app')) return;
-  const { sede, modalidad, camino, grupo, edad, a } = boton.dataset;
+  const { sede, modalidad, grupo, edad, a } = boton.dataset;
+  // ¿nueva o ya entrena? (data-tipo-atleta; "data-camino" es de los botones de Elige tu camino en Modalidades)
+  const camino = boton.closest('.card-matricula') ? boton.dataset.tipoAtleta : undefined;
 
   if (sede) {
     if (state.sede !== sede) { state.grupo = null; state.camino = null; olvidarAdelante(); }
     state.sede = sede;
-    return seleccionar(`[data-sede="${sede}"]`);
+    return marcar(boton, 'data-sede');
   }
   if (modalidad) {
     if (state.modalidad !== modalidad) { state.grupo = null; state.camino = null; olvidarAdelante(); }
     state.modalidad = modalidad;
-    return seleccionar(`[data-modalidad="${modalidad}"]`);
+    return marcar(boton, 'data-modalidad');
   }
   if (camino) {
     if (state.camino !== camino) {
@@ -227,7 +241,9 @@ function onClick(e) {
       olvidarAdelante();
     }
     state.camino = camino;
-    return seleccionar(`[data-camino="${camino}"]`);
+    // si viene de Horarios con un nivel, "es nueva" muestra un aviso: ahí sí se vuelve a pintar
+    if (confirmaNivel()) return seleccionar(`[data-tipo-atleta="${camino}"]`);
+    return marcar(boton, 'data-tipo-atleta');
   }
   if (edad != null && boton.closest('.edades-paso')) {
     const n = Number(edad);
@@ -236,7 +252,7 @@ function onClick(e) {
     if (state.edad !== n) olvidarAdelante();
     state.edad = n;
     guardarEdad(n);
-    return seleccionar(`[data-edad="${edad}"]`);
+    return marcar(boton, 'data-edad');
   }
   if (grupo) {
     if (state.grupo !== grupo) { state.dias = null; olvidarAdelante(); }

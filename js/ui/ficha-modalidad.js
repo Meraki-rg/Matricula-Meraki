@@ -161,6 +161,7 @@ export function fichaHTML(m, sede) {
       <div class="f-cierre-btns">
         ${botonCierre(m, sede, horarios, matricula)}
         ${otra ? `<button class="btn f-btn-otra f-otra-${otra.id}" type="button" data-otra="${otra.id}"><span class="f-bolita" aria-hidden="true">${bolaHTML(GROSOR_MINI)}</span> ${esc(TXT.verOtra)} ${esc(otra.nombre)}</button>` : ''}
+        ${otra && !sede && !modalidadElegida() ? `<a class="btn f-btn-otra f-btn-escoger-otra f-otra-${otra.id}" href="#modalidad/${otra.id}">${icono('check')} ${esc(TXT.escogerOtra.replace('{modalidad}', otra.nombre))}</a>` : ''}
       </div>
       ${sede && !modalidadElegida() ? `<a class="btn ghost btn-chico" href="${matricula}">Matricular ${icono('derecha')}</a>` : ''}
     </div>`;

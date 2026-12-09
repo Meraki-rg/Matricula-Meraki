@@ -194,7 +194,8 @@ export const CONTENIDO = {
       seguirSede: 'Seguir: escoger sede',
       cambiarA: 'Cambiarme a {modalidad}',
       verOtra: 'Ver', // a la par de "Ver sedes": "Ver Competitiva" o "Ver Recreativa"
-      quedarme: '¡Me quedo con {modalidad}!', // sin sede: la escoge como su modalidad (y sigue a escoger la sede)
+      quedarme: 'Escoger {modalidad}', // sin sede: la escoge como su modalidad (y sigue a escoger la sede)
+      escogerOtra: 'Escoger {modalidad}', // sin sede y sin escoger: escoger la otra desde esta misma hoja
       cierreSinSede: '¿Es la suya? Escoja esta modalidad y le ayudamos con el siguiente paso', // va en Eyeful: sin tildes // sin sede, antes de "¡Me quedo con…!"
     },
     quiz: {

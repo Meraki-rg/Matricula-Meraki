@@ -554,3 +554,6 @@
   .mp-pista-raton { display: none; }
   .mp-pista-dedo { display: inline; }
 }
+
+/* los dibujitos descansan mientras se mueve el mapa o cuando no se ve (js/ui/mapa-sedes.js) */
+.mapa-sedes:is(.moviendo, .fuera) svg * { animation-play-state: paused !important; }

@@ -83,20 +83,47 @@ export const flecha = () => `<span class="flecha">${icono('derecha')}</span>`;
 
 // ── Asistente de matrícula ──
 
+/*
+ * La barra de pasos como un juego: Kiki va avanzando por una pista y cada paso es un banderín de
+ * "partida guardada" (gris si falta, verde si ya lo pasó). Debajo, una bolita por paso con su dibujito:
+ * gris si falta, verde si ya se cumplió y naranja la que está viendo. Las bolitas de los pasos a los
+ * que ya llegó se pueden tocar para ir y volver por la matrícula.
+ */
+let kikiDesde = null; // dónde estaba Kiki en el pintado anterior (para que camine hasta el paso nuevo)
+
 export const stepper = () => {
   const pasos = pasosActivos();
-  const pct = Math.round((state.paso / pasos.length) * 100);
+  const n = pasos.length;
+  const x = (i) => (n > 1 ? Math.round((i / (n - 1)) * 1000) / 10 : 0);
+  const ahora = x(state.paso);
+  const desde = kikiDesde ?? ahora;
+  kikiDesde = ahora;
+  const alcanzado = Math.max(state.alcanzado, state.paso);
+  const pct = Math.round((state.paso / n) * 100);
   return `
-    <div class="progreso" role="progressbar" aria-label="Avance de la matrícula" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}">
-      <i style="--p:${pct}%"></i>
+    <div class="juego" role="progressbar" aria-label="Avance de la matrícula" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"
+      style="--x:${ahora / 100}; --desde:${desde / 100}">
+      <div class="juego-pista">
+        <i class="juego-avance"></i>
+        ${pasos.map((p, i) => `<span class="juego-bandera ${i < alcanzado && i !== state.paso ? 'lista' : ''} ${i === state.paso ? 'aqui' : ''}" style="--bx:${x(i)}%">${icono('bandera')}</span>`).join('')}
+        <img class="juego-kiki ${desde !== ahora ? 'camina' : ''} ${desde > ahora ? 'atras' : ''}" src="${img('kiki-saludo')}" alt="" width="240" height="599" decoding="async">
+      </div>
     </div>
-    <ol class="steps">
+    <ol class="steps" aria-label="Pasos de la matrícula">
       ${pasos.map((p, i) => {
-        const cls = i === state.paso ? 'on' : i < state.paso ? 'done' : '';
-        return `<li class="${cls}" ${i === state.paso ? 'aria-current="step"' : ''}><b>${i < state.paso ? icono('check') : i + 1}</b><span>${p.label}</span></li>`;
+        const cls = i === state.paso ? 'on' : i < alcanzado ? 'done' : '';
+        const estado = i === state.paso ? 'aquí está' : i < alcanzado ? 'listo' : 'falta';
+        const puede = i !== state.paso && i <= alcanzado;
+        return `<li class="${cls}" ${i === state.paso ? 'aria-current="step"' : ''}>
+          <button type="button" class="paso-bolita" data-a="irA" data-ir="${i}" ${puede ? '' : 'disabled'}
+            aria-label="Paso ${i + 1}: ${esc(p.label)} (${estado})" title="${esc(p.label)}">${icono(p.icono)}</button>
+        </li>`;
       }).join('')}
     </ol>`;
 };
+
+/** Para que Kiki aparezca quieta en el primer paso de una matrícula nueva. */
+export const reiniciarKiki = () => { kikiDesde = null; };
 
 /** Barra de acciones (Atrás / Continuar) con área de error. */
 export const acciones = (accion, habilitado = true, etiqueta = 'Continuar') => {

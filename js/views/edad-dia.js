@@ -2,7 +2,7 @@ import { CONTENIDO } from '../data/contenido.js';
 import { DIAS } from '../data/grupos.js';
 import { diaElegido, edadElegida, guardarDia, guardarEdad, modalidadElegida } from '../services/eleccion.js';
 import { filtrarGrupos, getModalidad, getSede } from '../services/grupos.js';
-import { colorEdad, columnasEdad, HOY, medirEstaturas, puntosEdad, kikiHTML, MESES, numRango, rangoDe, rangos, semana, tamKiki, textoRango } from '../ui/edades.js';
+import { colorEdad, columnasEdad, HOY, kikiHTML, MESES, numRango, rangoDe, rangos, semana, tamKiki, textoRango } from '../ui/edades.js';
 import { reducirMovimiento } from '../ui/movimiento.js';
 import { esc } from '../utils/format.js';
 import { encabezado, guia } from './components.js';
@@ -48,8 +48,6 @@ export const vistaEdad = {
         ${encabezado({ kicker: kicker(s, m), titulo: T.edadTitulo, texto: T.edadTexto })}
         <div class="edades edades-grande" role="group" aria-label="${esc(T.edadTitulo)}">
           ${columnasEdad(r, edadElegida())}
-          ${puntosEdad(r)}
-          <p class="edades-desliza" aria-hidden="true">${icono('izquierda')} ${esc(T.desliza)} ${icono('derecha')}</p>
         </div>
         <a class="edad-saltar" href="#sede/${s.id}/dia?${conMod(m)}" data-todas>${esc(T.todas)} ${icono('derecha')}</a>
       </div>`;
@@ -57,27 +55,10 @@ export const vistaEdad = {
   montar(root, { sede, query }) {
     const m = modDe(query);
     let t = 0;
-    const fila = root.querySelector('.edades-cols');
-    // en el cel las columnas se deslizan de lado: la que ya había escogido queda al centro
-    const deslizable = () => fila.scrollWidth > fila.clientWidth + 4;
-    const centrar = (col, suave) => {
-      fila.scrollTo({ left: col.offsetLeft - (fila.clientWidth - col.offsetWidth) / 2, behavior: suave && !reducirMovimiento() ? 'smooth' : 'instant' });
-    };
-    const marcada = root.querySelector('.edad-col[aria-pressed=true]');
-    if (marcada && deslizable()) centrar(marcada, false);
-    const dejarDeMedir = medirEstaturas(root);
-
     const alTocar = (e) => {
       if (e.target.closest('[data-todas]')) { guardarEdad(null); return; }
       const col = e.target.closest('.edad-col');
       if (!col) return;
-      // tocar una columna que se asoma de lado (en el cel) primero la trae al centro
-      if (deslizable()) {
-        const f = fila.getBoundingClientRect();
-        const c = col.getBoundingClientRect();
-        const visible = (Math.min(c.right, f.right) - Math.max(c.left, f.left)) / c.width;
-        if (visible < 0.85) { centrar(col, true); return; }
-      }
       guardarEdad(col.dataset.edad);
       root.querySelectorAll('.edad-col').forEach((b) => b.setAttribute('aria-pressed', String(b === col)));
       brinca(col);
@@ -85,7 +66,7 @@ export const vistaEdad = {
       t = setTimeout(() => { location.hash = `#sede/${sede}/edad?${conMod(m)}&e=${col.dataset.edad}`; }, espera(650));
     };
     root.addEventListener('click', alTocar);
-    return () => { clearTimeout(t); dejarDeMedir(); root.removeEventListener('click', alTocar); };
+    return () => { clearTimeout(t); root.removeEventListener('click', alTocar); };
   },
 };
 

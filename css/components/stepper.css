@@ -1,55 +1,100 @@
-.progreso {
+/*
+ * La barra de pasos de la matrícula, como un juego: la pista con los banderines de "partida guardada"
+ * y Kiki caminando, y debajo una bolita por paso (gris: falta · verde: listo · naranja: aquí).
+ */
+:root { --paso-listo: #8DB31F; --paso-aqui: #F2922B; --paso-falta: #D3D0D0; }
+
+.juego { position: relative; height: 64px; margin: 0 14px 10px; }
+.juego-pista {
+  position: absolute;
+  container-type: inline-size;
+  inset: auto 0 10px;
   height: 8px;
   border-radius: 99px;
-  background: var(--gris-claro);
-  overflow: hidden;
-  margin-bottom: 14px;
+  background: repeating-linear-gradient(90deg, var(--gris-claro) 0 10px, #E6E3E3 10px 20px);
+  box-shadow: inset 0 1px 2px rgba(42, 38, 39, .12);
 }
-
-.progreso i {
-  display: block;
-  height: 100%;
-  width: max(var(--p), 8px);
+/* el avance y Kiki se mueven con transform (sin recalcular la página en cada cuadro) */
+.juego-avance {
+  position: absolute;
+  inset: 0;
   border-radius: inherit;
   background: var(--degradado);
-  background-size: 300px 100%;
-  transition: width .6s var(--ease-out);
+  transform-origin: 0 50%;
+  scale: var(--x) 1;
+}
+.motion .juego-avance { animation: juego-llena .9s var(--ease-out) both; }
+@keyframes juego-llena { from { scale: var(--desde) 1; } to { scale: var(--x) 1; } }
+
+/* los banderines: uno por paso */
+.juego-bandera {
+  position: absolute;
+  left: var(--bx);
+  bottom: 2px;
+  translate: -3px 0;
+  color: #BDB8B9;
+  line-height: 0;
+  transition: color .3s;
+}
+.juego-bandera .ic { width: 24px; height: 24px; stroke-width: 2.4; fill: currentColor; fill-opacity: .35; }
+.juego-bandera.lista { color: var(--paso-listo); }
+.juego-bandera.lista .ic { fill-opacity: .9; }
+.juego-bandera.aqui { color: var(--paso-aqui); }
+.juego-bandera.aqui .ic { fill-opacity: .9; }
+.motion .juego-bandera.lista .ic { animation: bandera-ondea 2.4s ease-in-out infinite; transform-origin: 5px 21px; }
+@keyframes bandera-ondea { 0%, 100% { rotate: 0deg; } 50% { rotate: -6deg; } }
+
+/* Kiki, parada en el paso actual (camina desde el anterior dando brinquitos) */
+.juego-kiki {
+  position: absolute;
+  left: 0;
+  bottom: 4px;
+  height: 54px;
+  width: auto;
+  translate: calc(var(--x) * 100cqi - 50%) 0;
+  filter: drop-shadow(0 3px 3px rgba(42, 38, 39, .2));
+  pointer-events: none;
+}
+.juego-kiki.atras { scale: -1 1; }
+.motion .juego-kiki.camina { animation: kiki-camina .9s var(--ease-out) both; }
+@keyframes kiki-camina {
+  0% { translate: calc(var(--desde) * 100cqi - 50%) 0; }
+  17% { translate: calc((var(--desde) + (var(--x) - var(--desde)) * .38) * 100cqi - 50%) -9px; }
+  34% { translate: calc((var(--desde) + (var(--x) - var(--desde)) * .66) * 100cqi - 50%) 0; }
+  51% { translate: calc((var(--desde) + (var(--x) - var(--desde)) * .85) * 100cqi - 50%) -7px; }
+  68% { translate: calc((var(--desde) + (var(--x) - var(--desde)) * .96) * 100cqi - 50%) 0; }
+  84% { translate: calc(var(--x) * 100cqi - 50%) -4px; }
+  100% { translate: calc(var(--x) * 100cqi - 50%) 0; }
 }
 
+/* las bolitas */
 .steps {
   display: flex;
-  gap: 4px;
+  justify-content: space-between;
+  gap: 2px;
   margin: 0 0 24px;
   padding: 0;
   list-style: none;
 }
-
-.steps li {
-  flex: 1;
-  display: grid;
-  justify-items: center;
-  gap: 4px;
-  text-align: center;
-  font-size: 12px;
-  color: var(--mute);
-}
-
-.steps b {
-  width: 30px;
-  height: 30px;
-  border-radius: 50%;
+.steps li { flex: 1; display: grid; justify-items: center; }
+.paso-bolita {
   display: grid;
   place-items: center;
-  background: var(--gris-claro);
-  font-size: 13px;
-  transition: background .3s, color .3s, scale .4s var(--ease-spring);
+  width: min(34px, 100%);
+  aspect-ratio: 1;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--paso-falta);
+  color: var(--blanco);
+  cursor: pointer;
+  transition: background .3s, scale .4s var(--ease-spring), box-shadow .3s;
+  -webkit-tap-highlight-color: transparent;
 }
-
-.steps b .ic { width: 16px; height: 16px; stroke-width: 3; }
-.steps li.on { color: var(--ink); font-weight: 700; }
-.steps li.on b { background: var(--morado); color: var(--blanco); scale: 1.12; }
-.steps li.done b { background: var(--turquesa); color: var(--negro); }
-
-@media (max-width: 520px) {
-  .steps li:not(.on) span { display: none; }
-}
+.paso-bolita .ic { width: 58%; height: 58%; stroke-width: 2.2; }
+.paso-bolita:disabled { cursor: default; }
+.steps li.done .paso-bolita { background: var(--paso-listo); }
+.steps li.on .paso-bolita { background: var(--paso-aqui); scale: 1.18; box-shadow: 0 0 0 4px rgba(242, 146, 43, .25); }
+.paso-bolita:not(:disabled):hover { scale: 1.12; box-shadow: 0 4px 10px rgba(42, 38, 39, .2); }
+.paso-bolita:not(:disabled):active { scale: .92; }
+.paso-bolita:focus-visible { outline: 3px solid var(--foco); outline-offset: 2px; }

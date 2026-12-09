@@ -6,11 +6,17 @@
  * "San Ramón"; si no existe, la crea). La primera fila son los títulos de las columnas y se arman
  * solos; si la página manda una columna nueva, se agrega al final.
  *
+ * El comprobante del SINPE se guarda en Drive (Mi unidad → "Comprobantes de matrícula" → la sede) y en
+ * la columna «Comprobante» queda el enlace para abrirlo.
+ *
  * Instrucciones completas en LEEME.md.
  */
 
 /** Correo al que llega un aviso por cada matrícula nueva (déjelo vacío para no mandar avisos). */
 const AVISAR_A = '';
+
+/** Carpeta de Drive donde se guardan los comprobantes del SINPE (si no existe, se crea). */
+const CARPETA = 'Comprobantes de matrícula';
 
 function doPost(e) {
   const lock = LockService.getScriptLock();
@@ -22,6 +28,7 @@ function doPost(e) {
     const libro = SpreadsheetApp.getActiveSpreadsheet();
     const nombre = String(datos['Sede'] || 'Matrículas').slice(0, 60);
     const hoja = libro.getSheetByName(nombre) || libro.insertSheet(nombre);
+    if (datos._comprobante) datos['Comprobante'] = guardarComprobante(datos._comprobante, nombre);
     const campos = Object.keys(datos).filter((k) => !k.startsWith('_'));
 
     let titulos = hoja.getLastRow() ? hoja.getRange(1, 1, 1, hoja.getLastColumn()).getValues()[0] : [];
@@ -48,6 +55,26 @@ function doPost(e) {
   } finally {
     lock.releaseLock();
   }
+}
+
+/**
+ * Guarda el comprobante ({ nombre, tipo, datos en base64 }) en la carpeta de la sede, adentro de
+ * CARPETA, y devuelve el enlace. Si algo falla, la matrícula igual se anota (con el error).
+ */
+function guardarComprobante(c, sede) {
+  try {
+    const raiz = carpeta(DriveApp.getRootFolder(), CARPETA);
+    const destino = carpeta(raiz, sede);
+    const blob = Utilities.newBlob(Utilities.base64Decode(c.datos), c.tipo || 'application/octet-stream', String(c.nombre || 'comprobante').slice(0, 120));
+    return destino.createFile(blob).getUrl();
+  } catch (err) {
+    return 'No se pudo guardar: ' + err;
+  }
+}
+
+function carpeta(padre, nombre) {
+  const it = padre.getFoldersByName(nombre);
+  return it.hasNext() ? it.next() : padre.createFolder(nombre);
 }
 
 /** Para probar que está publicado: al abrir la dirección en el navegador dice "listo". */

@@ -557,9 +557,25 @@ export function montarMapa(root) {
     mover();
   }
 
+  /*
+   * Mientras la persona arrastra, pellizca o usa la rueda, los dibujitos del mapa (árboles, ballena,
+   * nubes…) se quedan quietos: así el navegador solo vuelve a dibujar el mapa que se mueve y en
+   * tablets y celulares no se traba. Siguen moviéndose un ratito después de soltar.
+   */
+  let tQuieto = 0;
+  const moviendo = () => {
+    fig.classList.add('moviendo');
+    clearTimeout(tQuieto);
+    tQuieto = setTimeout(() => fig.classList.remove('moviendo'), 450);
+  };
+  // y si el mapa no se ve (bajó en la página), también descansan
+  const alaVista = new IntersectionObserver(([e]) => fig.classList.toggle('fuera', !e.isIntersecting), { threshold: 0.05 });
+  alaVista.observe(fig);
+
   // la rueda dentro del mapa solo acerca o aleja (nunca mueve la página)
   const alRodar = (e) => {
     e.preventDefault();
+    moviendo();
     zoomEn(punto(e), Math.exp(-clamp(e.deltaY, -120, 120) * 0.0022));
   };
   svg.addEventListener('wheel', alRodar, { passive: false });
@@ -587,6 +603,7 @@ export function montarMapa(root) {
       const d = Math.hypot(a.x - b.x, a.y - b.y);
       if (pellizco) zoomEn(punto({ clientX: (a.x + b.x) / 2, clientY: (a.y + b.y) / 2 }), d / pellizco);
       pellizco = d;
+      moviendo();
       arrastro = 99;
       return;
     }
@@ -598,6 +615,7 @@ export function montarMapa(root) {
       svg.setPointerCapture(e.pointerId);
       cerrarKiki();
     }
+    if (arrastro > 4) moviendo();
     const [wx, wy] = alDibujo((dx / r.width) * (ANCHO / cam.z), (dy / r.height) * (ALTO / cam.z));
     meta.x -= wx;
     meta.y -= wy;
@@ -948,6 +966,8 @@ export function montarMapa(root) {
 
   pintar();
   return () => {
+    alaVista.disconnect();
+    clearTimeout(tQuieto);
     cancelAnimationFrame(raf);
     cancelAnimationFrame(rafCarro);
     for (const t of timers) clearTimeout(t);

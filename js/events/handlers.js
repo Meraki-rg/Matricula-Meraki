@@ -1,23 +1,51 @@
-import { getGrupo, libres } from '../services/grupos.js';
-import { agregarRegistro, borrarRegistros } from '../services/storage.js';
-import { nuevaMatricula, pasoActual, pasosActivos, state } from '../state/store.js';
-import { edadDe } from '../utils/dates.js';
-import { render } from '../router.js';
-import { textoEdad } from '../views/steps/edad.js';
-import { contacto, leerDatos, validarDatos } from '../views/steps/datos.js';
+import { MAX_COMPROBANTE_MB } from '../config/constants.js';
 import { CONTENIDO } from '../data/contenido.js';
-import { enviarMatricula, filaDeMatricula } from '../services/envio.js';
+import { guardarEdad } from '../services/eleccion.js';
+import { enviarMatricula, filaDeMatricula, leerComprobante } from '../services/envio.js';
+import { getGrupo, libres } from '../services/grupos.js';
+import { agregarRegistro, borrarRegistros, ultimoRegistro } from '../services/storage.js';
+import { detalleDia } from '../views/steps/exito.js';
+import { indicePaso, nuevaMatricula, pasoActual, pasosActivos, state } from '../state/store.js';
+import { render } from '../router.js';
+import { ROLES, abrirRueda, avisoEdad, contacto, cuentaCompromisos, escogerParte, familia, fechaHTML, formatoCedula, leerDatos, revisarEdad, validarDatos } from '../views/steps/datos.js';
+import { reducirMovimiento } from '../ui/movimiento.js';
+import { codigoPago, cuadroComprobante } from '../views/steps/pago.js';
+import { diasQueViene, montos } from '../views/steps/su-grupo.js';
+
+const P = CONTENIDO.formulario.pago;
 
 const mostrarError = (msg) => {
   document.getElementById('err').textContent = msg;
 };
 
+/** Los pasos donde se escriben datos (al salir de ellos se guarda lo escrito). */
+const DE_DATOS = ['correo', 'reglamento', 'responsable', 'grupal', 'atleta', 'familia', 'fotos'];
+
 /** Cambia de paso con animación en la dirección indicada. */
 function irAPaso(paso, dir) {
+  state.alcanzado = Math.max(state.alcanzado, state.paso, paso);
   state.paso = paso;
   state.dir = dir;
   render();
 }
+
+/** Revisa el paso actual antes de dejarlo hacia adelante. Devuelve un mensaje de error, o null. */
+function revisarPaso() {
+  const paso = pasoActual();
+  if (DE_DATOS.includes(paso)) {
+    leerDatos();
+    return validarDatos(paso, state.datos);
+  }
+  if (paso === 'sede' && !state.sede) return 'Escoja la sede.';
+  if (paso === 'modalidad' && !state.modalidad) return 'Escoja la modalidad.';
+  if (paso === 'edad' && state.edad == null) return 'Escoja la edad.';
+  if (paso === 'grupo' && !state.grupo) return 'Escoja el grupo.';
+  if (paso === 'su-grupo' && !diasQueViene().length) return 'Marque al menos un día.';
+  return null;
+}
+
+/** Al cambiar algo de lo escogido (sede, modalidad, edad o grupo), los pasos de adelante hay que volver a hacerlos. */
+const olvidarAdelante = () => { state.alcanzado = state.paso; };
 
 /** Re-pinta tras escoger una opción, sin animar el paso y dejando el foco en la opción. */
 function seleccionar(selector) {
@@ -27,11 +55,25 @@ function seleccionar(selector) {
 
 const acciones = {
   back() {
-    if (['atleta', 'familia', 'reglamento'].includes(pasoActual())) leerDatos();
+    if (DE_DATOS.includes(pasoActual())) leerDatos();
     irAPaso(state.paso - 1, 'atras');
   },
   next() {
+    const error = revisarPaso();
+    if (error) return mostrarError(error);
     irAPaso(state.paso + 1, 'adelante');
+  },
+  /** Tocar una bolita de la barra de pasos: hacia atrás siempre; hacia adelante, si el paso actual está bien. */
+  irA(boton) {
+    const destino = Number(boton.dataset.ir);
+    if (destino === state.paso || destino > Math.max(state.alcanzado, state.paso)) return;
+    if (destino < state.paso) {
+      if (DE_DATOS.includes(pasoActual())) leerDatos();
+      return irAPaso(destino, 'atras');
+    }
+    const error = revisarPaso();
+    if (error) return mostrarError(error);
+    irAPaso(destino, 'adelante');
   },
   datos() {
     leerDatos();
@@ -39,32 +81,119 @@ const acciones = {
     if (error) return mostrarError(error);
     irAPaso(state.paso + 1, 'adelante');
   },
+  suGrupo() {
+    if (!diasQueViene().length) return mostrarError('Marque al menos un día.');
+    irAPaso(state.paso + 1, 'adelante');
+  },
+
+  // la familia: agregar (hasta 3) y quitar personas
+  agregarFam(boton) {
+    const ops = boton.nextElementSibling;
+    const faltan = ops.querySelectorAll('[data-rol]');
+    if (faltan.length === 1) return acciones.agregarRol(faltan[0]);
+    ops.hidden = !ops.hidden;
+    boton.setAttribute('aria-expanded', String(!ops.hidden));
+    if (!ops.hidden) faltan[0]?.focus();
+  },
+  agregarRol(boton) {
+    leerDatos();
+    const fam = familia();
+    if (!fam.includes(boton.dataset.rol)) fam.push(boton.dataset.rol);
+    state.datos.familia = ROLES.filter((r) => fam.includes(r));
+    seleccionar(`#f-${boton.dataset.rol}`);
+  },
+  quitarFam(boton) {
+    leerDatos();
+    const fam = familia().filter((r) => r !== boton.dataset.rol);
+    state.datos.familia = fam;
+    if (!fam.includes(state.datos.whatsapp)) state.datos.whatsapp = fam.length === 1 ? fam[0] : '';
+    seleccionar('[data-a=agregarFam]');
+  },
+
+  // la edad no calza con el grupo: a escoger la edad otra vez (con Kiki), sin perder lo escrito
+  otraEdad() {
+    leerDatos();
+    guardarEdad(null);
+    if (state.fijos.grupo) {
+      location.hash = `#sede/${state.sede}/edad?modalidad=${state.modalidad}`;
+      return;
+    }
+    state.grupo = null;
+    state.dias = null;
+    state.paso = indicePaso('edad');
+    olvidarAdelante();
+    irAPaso(state.paso, 'atras');
+  },
+
+  // la fecha de nacimiento: los tres cuadritos y su carrusel
+  fechaAbrir(boton) {
+    abrirRueda(boton.dataset.parte);
+    pintarFecha(`[data-parte="${boton.dataset.parte}"].fecha-caja`);
+  },
+  fechaElegir(boton) {
+    escogerParte(boton.dataset.parte, boton.dataset.v);
+    pintarFecha();
+    actualizarEdad(state.datos.nac);
+  },
+  ruedaMover(boton) {
+    const ops = boton.parentElement.querySelector('.rueda-ops');
+    ops.scrollBy({ left: Number(boton.dataset.dir) * ops.clientWidth * 0.8, behavior: reducirMovimiento() ? 'auto' : 'smooth' });
+  },
+
+  copiarCodigo(boton) {
+    navigator.clipboard.writeText(document.getElementById('codigoPago').textContent).then(
+      () => { boton.textContent = P.copiado; },
+      () => { boton.textContent = 'Seleccione y copie el código'; },
+    );
+  },
+
   async fin(boton) {
     if (!libres(getGrupo(state.grupo))) {
       return mostrarError('Este grupo se llenó. Vuelva atrás y escoja otro.');
     }
+    if (!state.comprobante) return mostrarError('Adjunte el comprobante del SINPE.');
     if (boton.disabled) return;
     const { _trampa, ...datos } = state.datos;
+    const { mensual, total } = montos();
     const registro = {
       cod: 'M-' + String(Date.now()).slice(-5),
       sede: state.sede,
       modalidad: state.modalidad,
       grupo: state.grupo,
-      dias: state.dias,
-      nac: state.nac,
+      dias: diasQueViene(),
       ...datos,
       ...contacto(datos),
+      codigoPago: codigoPago(),
+      mensual,
+      total,
       fecha: new Date().toLocaleString('es-CR'),
     };
-    // a la hoja de cálculo de la academia (si está configurada); se guarda también en este navegador
+    // a la hoja de cálculo de la academia (si está configurada); se guarda también en este navegador (sin el comprobante)
     boton.disabled = true;
     boton.textContent = CONTENIDO.formulario.enviando;
-    registro.enviada = await enviarMatricula({ ...filaDeMatricula(registro), _trampa });
+    const c = state.comprobante;
+    registro.enviada = await enviarMatricula({
+      ...filaDeMatricula(registro),
+      _trampa,
+      _comprobante: { nombre: `${registro.codigoPago} - ${c.nombre}`, tipo: c.tipo, datos: c.datos.split(',')[1] },
+    });
     agregarRegistro(registro);
     irAPaso(pasosActivos().length, 'adelante');
   },
-  todos() {
-    document.querySelectorAll('#app [name=compromisos]').forEach((c) => { c.checked = true; });
+  // la pantalla final: «Terminar matrícula» muestra su horario; cada día se despliega con todo
+  terminar(boton) {
+    const sec = document.querySelector('#app [data-mi-horario]');
+    sec.hidden = false;
+    boton.disabled = true;
+    sec.scrollIntoView({ behavior: reducirMovimiento() ? 'auto' : 'smooth', block: 'start' });
+    sec.querySelector('.mh-dia.si')?.focus({ preventScroll: true });
+  },
+  verDia(boton) {
+    const abierto = boton.getAttribute('aria-expanded') === 'true';
+    document.querySelectorAll('#app .mh-dia.si').forEach((b) => b.setAttribute('aria-expanded', 'false'));
+    const caja = document.getElementById('mh-detalle');
+    caja.innerHTML = abierto ? '' : detalleDia(ultimoRegistro(), boton.dataset.dia);
+    if (!abierto) boton.setAttribute('aria-expanded', 'true');
   },
   nueva() {
     nuevaMatricula();
@@ -85,42 +214,153 @@ const acciones = {
 function onClick(e) {
   const boton = e.target.closest('button');
   if (!boton || !boton.closest('#app')) return;
-  const { sede, modalidad, grupo, a } = boton.dataset;
+  const { sede, modalidad, grupo, edad, a } = boton.dataset;
 
   if (sede) {
-    if (state.sede !== sede) state.grupo = null;
+    if (state.sede !== sede) { state.grupo = null; olvidarAdelante(); }
     state.sede = sede;
     return seleccionar(`[data-sede="${sede}"]`);
   }
   if (modalidad) {
-    if (state.modalidad !== modalidad) state.grupo = null;
+    if (state.modalidad !== modalidad) { state.grupo = null; olvidarAdelante(); }
     state.modalidad = modalidad;
     return seleccionar(`[data-modalidad="${modalidad}"]`);
   }
+  if (edad != null && boton.closest('.edades-paso')) {
+    const n = Number(edad);
+    const g = getGrupo(state.grupo);
+    if (g && (n < g.min || n > g.max)) { state.grupo = null; state.dias = null; }
+    if (state.edad !== n) olvidarAdelante();
+    state.edad = n;
+    guardarEdad(n);
+    return seleccionar(`[data-edad="${edad}"]`);
+  }
   if (grupo) {
-    if (state.grupo !== grupo) state.dias = null;
+    if (state.grupo !== grupo) { state.dias = null; olvidarAdelante(); }
     state.grupo = grupo;
     return seleccionar(`[data-grupo="${grupo}"]`);
   }
   acciones[a]?.(boton);
 }
 
-function onInput(e) {
-  if (e.target.id !== 'nac') return;
-  state.nac = e.target.value;
-  const edad = edadDe(state.nac);
-  // el grupo que traía de Horarios se conserva si es de su edad
-  const g = getGrupo(state.grupo);
-  if (!g || edad == null || (g.min != null && (edad < g.min || edad > g.max))) {
-    state.grupo = null;
-    state.dias = null;
+/** Vuelve a pintar los cuadritos de la fecha (y centra el carrusel en lo escogido). */
+function pintarFecha(enfocar) {
+  const caja = document.querySelector('#app [data-fecha-nac]');
+  caja.innerHTML = fechaHTML();
+  const ops = caja.querySelector('.rueda-ops');
+  const centro = ops?.querySelector('[aria-selected=true], [data-centro]');
+  if (ops && centro) ops.scrollLeft = centro.offsetLeft - (ops.clientWidth - centro.offsetWidth) / 2;
+  const foco = enfocar ? caja.querySelector(enfocar) : centro ?? caja.querySelector('.fecha-caja:not(.llena)') ?? caja.querySelector('.fecha-caja');
+  foco?.focus({ preventScroll: true });
+  if (ops && !reducirMovimiento()) caja.querySelector('.rueda').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+}
+
+/** La edad real según la fecha: el aviso y el botón de continuar (solo si calza con el grupo). */
+function actualizarEdad(nac) {
+  state.nac = nac;
+  document.getElementById('edadAviso').innerHTML = avisoEdad(nac);
+  document.querySelector('#app [data-a=datos]').disabled = !revisarEdad(nac).ok;
+}
+
+/** Los cuadritos de la cédula: cada número pasa solo al siguiente; se guarda con los guiones. */
+function guardarCedula(grupo) {
+  const id = grupo.querySelector('.ced-d').dataset.ced;
+  const digitos = [...grupo.querySelectorAll('.ced-d')].map((i) => i.value).join('');
+  grupo.closest('.campo-cedula').querySelector(`input[name="${id}"]`).value = formatoCedula(digitos);
+}
+function escribirCedula(input, texto) {
+  const cajas = [...input.closest('.cedula').querySelectorAll('.ced-d')];
+  let k = Number(input.dataset.k);
+  for (const c of texto.replace(/\D/g, '')) {
+    if (k > 8) break;
+    cajas[k].value = c;
+    k++;
   }
-  const valida = edad != null && edad >= 0 && edad < 100;
-  document.getElementById('edadTxt').innerHTML = valida ? textoEdad(edad) : '';
-  document.querySelector('#app [data-a=next]').disabled = !valida;
+  input.value = input.value.replace(/\D/g, '').slice(-1);
+  guardarCedula(input.closest('.cedula'));
+  cajas[Math.min(k, 8)].focus();
+  if (k <= 8) cajas[k].select();
+}
+function teclaCedula(e) {
+  const t = e.target;
+  if (!t.classList?.contains('ced-d')) return;
+  const cajas = [...t.closest('.cedula').querySelectorAll('.ced-d')];
+  const k = Number(t.dataset.k);
+  if (e.key === 'Backspace' && !t.value && k > 0) {
+    e.preventDefault();
+    cajas[k - 1].value = '';
+    cajas[k - 1].focus();
+    guardarCedula(t.closest('.cedula'));
+  } else if (e.key === 'ArrowLeft' && k > 0) cajas[k - 1].focus();
+  else if (e.key === 'ArrowRight' && k < 8) cajas[k + 1].focus();
+}
+function pegarCedula(e) {
+  if (!e.target.classList?.contains('ced-d')) return;
+  e.preventDefault();
+  escribirCedula(e.target, e.clipboardData.getData('text'));
+}
+
+/** Re-pinta el total de «Su grupo» al marcar o desmarcar un día. */
+function cambiarDias(input) {
+  const g = getGrupo(state.grupo);
+  const marcados = [...document.querySelectorAll('#app [data-dia-viene]:checked')].map((i) => i.value);
+  state.dias = g.dias.filter((d) => marcados.includes(d));
+  state.dir = 'quieto';
+  render({ enfocar: `[data-dia-viene][value="${input.value}"]` });
+}
+
+async function cambiarComprobante(input) {
+  const archivo = input.files?.[0];
+  if (!archivo) return;
+  if (!/^image\/|^application\/pdf$/.test(archivo.type) && !/\.(pdf|heic|heif)$/i.test(archivo.name)) return mostrarError(P.tipo);
+  if (archivo.size > MAX_COMPROBANTE_MB * 2 ** 20 && !archivo.type.startsWith('image/')) {
+    return mostrarError(P.grande.replace('{mb}', MAX_COMPROBANTE_MB));
+  }
+  const c = await leerComprobante(archivo);
+  if (c.datos.length * 0.75 > MAX_COMPROBANTE_MB * 2 ** 20) return mostrarError(P.grande.replace('{mb}', MAX_COMPROBANTE_MB));
+  state.comprobante = c;
+  document.querySelector('#app [data-caja-comprobante]').innerHTML = cuadroComprobante();
+  document.querySelector('#app [data-a=fin]').disabled = false;
+  mostrarError('');
+}
+
+function onInput(e) {
+  const t = e.target;
+  // la cédula: un número por cuadrito
+  if (t.classList.contains('ced-d')) {
+    const v = t.value.replace(/\D/g, '');
+    if (v.length > 1) return escribirCedula(t, v);
+    t.value = v;
+    guardarCedula(t.closest('.cedula'));
+    if (v && Number(t.dataset.k) < 8) t.closest('.cedula').querySelectorAll('.ced-d')[Number(t.dataset.k) + 1].focus();
+    return;
+  }
+  // Sí / No: con Sí se abre el espacio para el detalle
+  if (t.dataset.sino) {
+    const det = document.querySelector(`#app [data-detalle="${t.dataset.sino}"]`);
+    det.hidden = t.value !== 'Sí';
+    if (!det.hidden) det.querySelector('textarea').focus();
+  }
+}
+
+function onChange(e) {
+  const t = e.target;
+  if (t.name === 'compromisos') {
+    const todos = [...document.querySelectorAll('#app [name=compromisos]')];
+    const n = todos.filter((c) => c.checked).length;
+    const cuenta = document.querySelector('#app [data-cuenta]');
+    cuenta.innerHTML = cuentaCompromisos(n);
+    cuenta.classList.toggle('completo', n === todos.length);
+    document.querySelector('#app [data-a=datos]').disabled = n < todos.length;
+  } else if (t.matches('[data-dia-viene]')) cambiarDias(t);
+  else if (t.matches('[data-comprobante]')) cambiarComprobante(t);
 }
 
 export function initEventos(app) {
   app.addEventListener('click', onClick);
   app.addEventListener('input', onInput);
+  app.addEventListener('change', onChange);
+  app.addEventListener('keydown', teclaCedula);
+  app.addEventListener('paste', pegarCedula);
+  app.addEventListener('focusin', (e) => { if (e.target.classList?.contains('ced-d')) e.target.select(); });
 }

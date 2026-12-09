@@ -540,17 +540,25 @@ html:has(.hoja[open]) { overflow: hidden; }
   rotate: var(--tilt, 0deg);
   container-type: inline-size;
 }
-/* ya a la vista, la sombra de color "respira": se intensifica y vuelve a bajar */
-.motion .f-card.visto, .motion .f-cab.visto .f-papel { animation: f-respira 3.6s ease-in-out infinite; }
-.motion .f-compromiso.visto, .motion .f-actividades.visto { animation-delay: -1.2s; }
-.motion .f-inversion.visto, .motion .f-perfil.visto { animation-delay: -2.4s; }
-@keyframes f-respira {
-  50% {
-    box-shadow:
-      0 1px 2px rgba(42, 38, 39, .05),
-      0 30px 60px -16px color-mix(in srgb, var(--pill) 100%, rgba(42, 38, 39, .5));
-  }
+/*
+ * Ya a la vista, la sombra de color "respira": se intensifica y vuelve a bajar. La sombra fuerte va
+ * en una capa aparte (::before) y solo cambia su opacidad: así la tarjeta no se vuelve a pintar en
+ * cada cuadro (en tablets eso trababa el scroll de la hoja).
+ */
+.f-card::before, .f-papel::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  box-shadow: 0 30px 60px -16px color-mix(in srgb, var(--pill) 100%, rgba(42, 38, 39, .5));
+  opacity: 0;
+  pointer-events: none;
 }
+.motion .f-card.visto::before, .motion .f-cab.visto .f-papel::before { animation: f-respira 3.6s ease-in-out infinite; }
+.motion .f-compromiso.visto::before, .motion .f-actividades.visto::before { animation-delay: -1.2s; }
+.motion .f-inversion.visto::before, .motion .f-perfil.visto::before { animation-delay: -2.4s; }
+@keyframes f-respira { 50% { opacity: 1; } }
 .f-card-cab { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
 .f-pill {
   margin: 0;

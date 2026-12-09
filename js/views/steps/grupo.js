@@ -2,7 +2,7 @@ import { CONTENIDO } from '../../data/contenido.js';
 import { DIAS } from '../../data/grupos.js';
 import { edadTexto, filtrarGrupos, getModalidad, getSede, horarioTexto, libres, nombresDeDias, ocupados, precioPorDias, precioTexto } from '../../services/grupos.js';
 import { state } from '../../state/store.js';
-import { edadDe } from '../../utils/dates.js';
+import { rangoDe, rangos, textoRango } from '../../ui/edades.js';
 import { crc, esc, whatsapp } from '../../utils/format.js';
 import { acciones } from '../components.js';
 import { icono } from '../icons.js';
@@ -23,21 +23,23 @@ function tarjetaGrupo(g) {
 }
 
 export function pasoGrupo() {
-  const edad = edadDe(state.nac);
+  const edad = state.edad;
+  const rg = rangoDe(edad, rangos(filtrarGrupos(state.sede, { modalidad: state.modalidad, soloIngreso: true })));
+  const edadTxt = rg ? textoRango(rg) : `${edad} años`;
   const s = getSede(state.sede);
   const m = getModalidad(state.modalidad);
   const grupos = filtrarGrupos(state.sede, { modalidad: state.modalidad, edad, soloIngreso: true });
-  const aviso = `Hola, busco grupo ${m.nombre.toLowerCase()} para ${edad} años en la sede de ${s.nombre}.`;
+  const aviso = `Hola, busco grupo ${m.nombre.toLowerCase()} para ${edadTxt} en la sede de ${s.nombre}.`;
   const contenido = grupos.length
     ? `<div class="opts">${grupos.map(tarjetaGrupo).join('')}</div>`
     : `<div class="vacio">
-        <p>No hay grupos de modalidad ${esc(m.nombre.toLowerCase())} para ${edad} años en esta sede.</p>
+        <p>No hay grupos de modalidad ${esc(m.nombre.toLowerCase())} para ${esc(edadTxt)} en esta sede.</p>
         <a class="btn ghost" href="${whatsapp(CONTENIDO.contacto.whatsapp, aviso)}" target="_blank" rel="noopener">${icono('whatsapp')} Avísenme cuando abra uno</a>
       </div>`;
 
   return `
     <h2 tabindex="-1">Escoja el grupo</h2>
-    <p class="lead">${esc(s.nombre)} · ${esc(m.nombre)} · ${edad} años</p>
+    <p class="lead">${esc(s.nombre)} · ${esc(m.nombre)} · ${esc(edadTxt)}</p>
     ${contenido}
     ${acciones('next', !!state.grupo)}`;
 }

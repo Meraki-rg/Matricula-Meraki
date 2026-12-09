@@ -3,9 +3,8 @@
   position: fixed;
   inset: 0 0 auto;
   z-index: 50;
-  background: color-mix(in srgb, var(--gris-claro) 82%, transparent);
-  backdrop-filter: blur(14px) saturate(1.4);
-  -webkit-backdrop-filter: blur(14px) saturate(1.4);
+  /* casi opaca y sin desenfoque: el blur detrás de la barra se recalculaba en cada cuadro del scroll (en tablets trababa) */
+  background: color-mix(in srgb, var(--gris-claro) 96%, transparent);
   border-bottom: 1px solid color-mix(in srgb, var(--gris) 70%, transparent);
   transition: translate .45s var(--ease-out), opacity .3s;
   view-transition-name: barra;
@@ -73,8 +72,7 @@ body[data-vista=inicio] .marca img { view-transition-name: none; }
 .mf-fondo {
   position: absolute;
   inset: 0;
-  background: radial-gradient(circle at 50% 56%, rgba(255, 255, 255, .96), rgba(243, 236, 249, .94) 45%, rgba(94, 52, 139, .35));
-  backdrop-filter: blur(4px);
+  background: radial-gradient(circle at 50% 56%, rgba(255, 255, 255, .97), rgba(243, 236, 249, .96) 45%, rgba(94, 52, 139, .45));
 }
 .mf-texto {
   position: absolute;

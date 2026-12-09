@@ -59,7 +59,7 @@
 /* las barras de cupo se llenan al aparecer (no al re-pintar por escoger una opción) */
 .motion .meter i { animation: llenar 1.1s .2s var(--ease-out) both; }
 .motion .paso-quieto .meter i { animation: none; }
-@keyframes llenar { from { width: 0; } }
+@keyframes llenar { from { scale: 0 1; } }
 
 /* pasos de la matrícula: deslizan según la dirección */
 .motion .paso-adelante { animation: paso-entra-der .5s var(--ease-out) both; }

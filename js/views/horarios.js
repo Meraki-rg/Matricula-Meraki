@@ -32,15 +32,20 @@ const nombresDias = (g) => {
   return n.length > 1 ? `${n.slice(0, -1).join(', ')} y ${n.at(-1)}` : n[0];
 };
 
-/** Los días marcados de un grupo de "uno o ambos días": lo que ya escogió, o el día de esta casilla. */
+/** Los días marcados de un grupo de "uno o ambos días": lo que ya escogió (aunque sea ninguno), o el día de esta casilla. */
 const diasMarcados = (g, dia) => {
-  const guardados = diasDeGrupo(g.id)?.filter((d) => g.dias.includes(d));
-  return guardados?.length ? guardados : [dia];
+  const guardados = diasDeGrupo(g.id);
+  return Array.isArray(guardados) ? g.dias.filter((d) => guardados.includes(d)) : [dia];
 };
 const escogeDias = (g) => g.o && g.dias.length > 1 && g.precios;
 const enlaceMatricula = (s, g, dias) =>
   `#sede/${s.id}/matricula?modalidad=${g.modalidad}&grupo=${g.id}${dias ? `&dias=${dias.join(',')}` : ''}`;
-const etqDias = (n) => (n === 1 ? 'por 1 día a la semana' : `por ${n} días a la semana`);
+const etqDias = (n) => (n === 0 ? H.marqueDia : n === 1 ? 'al mes · por 1 día a la semana' : `al mes · por ${n} días a la semana`);
+
+/** El botón Matricular de una ficha: sin días marcados queda apagado. */
+const botonMatricular = (s, g, dias) => dias.length
+  ? `<a class="btn btn-chico fc-btn" data-matricular="${g.id}" href="${enlaceMatricula(s, g, dias)}">Matricular ${icono('derecha')}</a>`
+  : `<a class="btn btn-chico fc-btn" data-matricular="${g.id}" role="link" aria-disabled="true">Matricular ${icono('derecha')}</a>`;
 
 /* "¿Qué días viene?": un cuadrito por día; el de esta casilla ya viene marcado en verde y el otro es opcional. */
 function cuadritosDias(g, dia, marcados) {
@@ -65,7 +70,7 @@ function ficha(g, s, dia, r, n) {
   const conDias = escogeDias(g) && abierto(g) && libres(g) > 0;
   const marcados = conDias ? diasMarcados(g, dia) : null;
   const precios = conDias
-    ? `<p class="fc-precio"><b data-monto>${crc(precioPorDias(g, marcados.length))}</b></p><small data-etq>al mes · ${etqDias(marcados.length)}</small>`
+    ? `<p class="fc-precio"><b data-monto>${crc(precioPorDias(g, Math.max(1, marcados.length)))}</b></p><small data-etq>${etqDias(marcados.length)}</small>`
     : g.precios
     ? `<ul class="fc-precios">${g.precios.map(([etq, monto]) => `<li><span>${esc(etq)}</span><b>${crc(monto)}</b></li>`).join('')}</ul>`
     : `<p class="fc-precio"><b>${crc(g.precio)}</b></p>`;
@@ -75,11 +80,11 @@ function ficha(g, s, dia, r, n) {
     : quedan
       ? `<div class="fc-cupos"><span class="meter"><i style="--w:${pct}%"></i></span><small>Quedan <b>${quedan}</b> de ${g.cupo} cupos</small></div>
         ${conDias ? cuadritosDias(g, dia, marcados) : ''}
-        <a class="btn btn-chico fc-btn" data-matricular="${g.id}" href="${enlaceMatricula(s, g, marcados)}">Matricular ${icono('derecha')}</a>`
+        ${conDias ? botonMatricular(s, g, marcados) : `<a class="btn btn-chico fc-btn" data-matricular="${g.id}" href="${enlaceMatricula(s, g, null)}">Matricular ${icono('derecha')}</a>`}`
       : `<div class="fc-cupos"><span class="meter"><i class="full" style="--w:100%"></i></span><small><b>Grupo lleno</b></small></div>
         <a class="btn btn-chico ghost fc-btn" href="${whatsapp(CONTENIDO.contacto.whatsapp, `Hola, quisiera estar en lista de espera para ${g.nombre} (${s.nombre}).`)}" target="_blank" rel="noopener">${icono('whatsapp')} Lista de espera</a>`;
   return `
-          <article class="hficha ${abre && !quedan ? 'lleno' : ''}" style="--c:${color}; --i:${n}">
+          <article class="hficha ${abre && !quedan ? 'lleno' : ''} ${conDias && !marcados.length ? 'sin-dias' : ''}" style="--c:${color}; --i:${n}">
             <p class="fc-hora">${icono('reloj')} ${esc(horaDelDia(g, dia))}</p>
             <h3>${esc(g.nombre)}</h3>
             <span class="fc-edad">${edadTexto(g)}</span>
@@ -190,6 +195,42 @@ function menuSede(s, m) {
       <div class="hoja-sola">${historiaHTML()}</div>`;
 }
 
+/*
+ * La ventanita de "esa edad no tiene grupos en esta modalidad": por ejemplo, escogió 3–5 años en
+ * Recreativa y se cambió a Competitiva (que es desde los 5). Así no llega a la matrícula sin horarios.
+ * Ofrece volver a la modalidad que sí tiene grupos para esa edad, escoger otra edad o ver todas.
+ */
+const conGrupos = (s, modalidad, edad) => filtrarGrupos(s.id, { modalidad, edad, soloIngreso: true }).length > 0;
+
+function avisoEdadHTML(s) {
+  const m = getModalidad(filtro.modalidad);
+  const otra = MODALIDADES.find((x) => x.id !== m.id && conGrupos(s, x.id, filtro.edad));
+  const rg = rangoDe(filtro.edad, rangos(filtrarGrupos(s.id, { modalidad: otra?.id ?? m.id })));
+  const edad = rg ? textoRango(rg) : `${filtro.edad} años`;
+  const desde = Math.min(...filtrarGrupos(s.id, { modalidad: m.id, soloIngreso: true }).map((g) => g.min ?? 99));
+  const t = (x) => x.replaceAll('{modalidad}', m.nombre).replaceAll('{sede}', s.nombre).replaceAll('{edad}', edad);
+  const op = (attrs, ic, [titulo, texto], k, otraM = m) => `
+          <li style="--k:${k}"><${attrs.startsWith('href') ? 'a' : 'button type="button"'} class="ms-op" ${attrs}>
+            <span class="ms-ic">${icono(ic)}</span>
+            <span class="ms-txt"><b>${esc(t(titulo).replaceAll(m.nombre, otraM.nombre))}</b><small>${esc(t(texto))}</small></span>
+            ${icono('derecha')}
+          </${attrs.startsWith('href') ? 'a' : 'button'}></li>`;
+  return `
+        <div class="ms-hoja">
+          <span class="ms-asa" aria-hidden="true"></span>
+          <header class="ms-cab">
+            <h2 id="t-aviso-edad">${esc(t(H.edadNoTitulo))}</h2>
+            <button class="ms-cerrar" type="button" aria-label="${esc(H.cerrar)}" data-aviso="cerrar">${icono('cerrar')}</button>
+          </header>
+          <p class="ae-texto">${esc(t(H.edadNoTexto).replace('{desde}', filtro.edad < desde && desde < 99 ? t(H.edadNoDesde).replace('{n}', desde) : ''))}</p>
+          <ul class="ms-lista">
+            ${otra ? op(filtro.solo ? `href="#sede/${s.id}/horarios?modalidad=${otra.id}"` : `data-aviso="volver" data-a-mod="${otra.id}"`, 'aparatos', H.edadNoQuedarme, 0, otra) : ''}
+            ${op(`href="#sede/${s.id}/edad?modalidad=${m.id}"`, 'sonrisa', H.edadNoCambiar, 1)}
+            ${op('data-aviso="todas"', 'calendario', H.edadNoTodas, 2)}
+          </ul>
+        </div>`;
+}
+
 export const vistaHorarios = {
   id: 'horarios',
   nivel: 3,
@@ -220,6 +261,7 @@ export const vistaHorarios = {
         ${encabezado({ kicker: `Sede ${s.nombre}`, titulo: `${H.titulo} · ${m.horarios}`, texto: H.textoSolo, extra: solo })}
         <div class="filtros" data-filtros>${filtros(s)}</div>
         <div class="horario-semana" data-lista aria-live="polite">${lista(s)}</div>
+        <dialog class="menu-sede aviso-edad" aria-labelledby="t-aviso-edad" data-aviso-edad></dialog>
       </div>`;
     }
     const seg = `
@@ -234,6 +276,7 @@ export const vistaHorarios = {
         ${encabezado({ kicker: `Sede ${s.nombre}`, titulo: H.titulo, texto: H.texto, extra: seg })}
         <div class="filtros" data-filtros>${filtros(s)}</div>
         <div class="horario-semana" data-lista aria-live="polite">${lista(s)}</div>
+        <dialog class="menu-sede aviso-edad" aria-labelledby="t-aviso-edad" data-aviso-edad></dialog>
       </div>`;
   },
   montar(root, { sede }) {
@@ -281,34 +324,83 @@ export const vistaHorarios = {
       caja.classList.add('cambio');
     };
 
+    // si la edad escogida no tiene grupos en esta modalidad, la ventanita de aviso
+    const aviso = root.querySelector('[data-aviso-edad]');
+    let tAviso = 0;
+    const cerrarAviso = () => {
+      if (!aviso.open) return;
+      if (reducirMovimiento()) { aviso.close(); return; }
+      aviso.classList.add('cerrando');
+      setTimeout(() => { aviso.classList.remove('cerrando'); aviso.close(); }, 220);
+    };
+    const revisarEdad = (espera = 0) => {
+      clearTimeout(tAviso);
+      if (filtro.edad == null || conGrupos(s, filtro.modalidad, filtro.edad)) return;
+      tAviso = setTimeout(() => {
+        aviso.innerHTML = avisoEdadHTML(s);
+        if (!aviso.open) aviso.showModal();
+      }, reducirMovimiento() ? 0 : espera);
+    };
+    const cambiarModalidad = (id) => {
+      filtro.modalidad = id;
+      seg.querySelectorAll('[data-mod]').forEach((x) => x.setAttribute('aria-selected', String(x.dataset.mod === id)));
+      seg.dataset.pos = MODALIDADES.findIndex((m) => m.id === id);
+    };
+    aviso.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-aviso]');
+      if (e.target === aviso || b?.dataset.aviso === 'cerrar') return cerrarAviso();
+      if (b?.dataset.aviso === 'volver') {
+        if (modalidadElegida() === filtro.modalidad) guardarModalidad(b.dataset.aMod);
+        cambiarModalidad(b.dataset.aMod);
+        refrescar(true);
+        cerrarAviso();
+      } else if (b?.dataset.aviso === 'todas') {
+        filtro.edad = null;
+        guardarEdad(null);
+        refrescar(true);
+        cerrarAviso();
+      }
+    });
+    aviso.addEventListener('cancel', (e) => { e.preventDefault(); cerrarAviso(); });
+    revisarEdad(500);
+
     seg.addEventListener('click', (e) => {
       if (filtro.solo) return;
       const b = e.target.closest('[data-mod]');
       if (!b || b.dataset.mod === filtro.modalidad) return;
-      filtro.modalidad = b.dataset.mod;
-      seg.querySelectorAll('[data-mod]').forEach((x) => x.setAttribute('aria-selected', String(x === b)));
-      seg.dataset.pos = MODALIDADES.findIndex((m) => m.id === filtro.modalidad);
+      cambiarModalidad(b.dataset.mod);
       refrescar(true);
+      revisarEdad(350);
     });
 
-    // los cuadritos de los días: al menos uno marcado; se recuerda y cambia el precio y el enlace a la matrícula
+    // los cuadritos de los días: se recuerdan y cambian el precio y el enlace a la matrícula; sin ningún
+    // día marcado, el botón Matricular se apaga
     caja.addEventListener('change', (e) => {
       const caja1 = e.target.closest('.fc-dias');
       if (!caja1) return;
       const g = getGrupo(caja1.dataset.grupo);
-      let dias = [...caja1.querySelectorAll('input:checked')].map((i) => i.value);
-      if (!dias.length) { e.target.checked = true; dias = [e.target.value]; }
-      dias = g.dias.filter((d) => dias.includes(d));
+      const marcados = [...caja1.querySelectorAll('input:checked')].map((i) => i.value);
+      const dias = g.dias.filter((d) => marcados.includes(d));
       guardarDiasDeGrupo(g.id, dias);
       // el mismo grupo sale en la casilla de cada uno de sus días: se actualizan todas
       for (const fs of caja.querySelectorAll(`.fc-dias[data-grupo="${g.id}"]`)) {
         fs.querySelectorAll('input').forEach((i) => { i.checked = dias.includes(i.value); });
         const f = fs.closest('.hficha');
         const monto = f.querySelector('[data-monto]');
-        const nuevo = precioPorDias(g, dias.length);
+        const nuevo = precioPorDias(g, Math.max(1, dias.length));
         if (Number(monto.textContent.replace(/\D/g, '')) !== nuevo) contarMonto(monto, nuevo);
-        f.querySelector('[data-etq]').textContent = `al mes · ${etqDias(dias.length)}`;
-        f.querySelector('[data-matricular]').href = enlaceMatricula(s, g, dias);
+        f.classList.toggle('sin-dias', !dias.length);
+        f.querySelector('[data-etq]').textContent = etqDias(dias.length);
+        const btn = f.querySelector('[data-matricular]');
+        if (dias.length) {
+          btn.href = enlaceMatricula(s, g, dias);
+          btn.removeAttribute('aria-disabled');
+          btn.removeAttribute('role');
+        } else {
+          btn.removeAttribute('href');
+          btn.setAttribute('aria-disabled', 'true');
+          btn.setAttribute('role', 'link');
+        }
       }
     });
 
@@ -330,6 +422,8 @@ export const vistaHorarios = {
     });
 
     return () => {
+      clearTimeout(tAviso);
+      if (aviso.open) aviso.close();
       historia?.destruir();
       if (menu?.open) menu.close();
     };

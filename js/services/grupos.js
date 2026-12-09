@@ -38,6 +38,12 @@ export function diasTexto(dias, o = false) {
 export const horaTexto = (g) =>
   g.tramos ? g.tramos.map((t) => `${diasTexto(t.dias)} ${t.hora}`).join(g.o ? ' y/o ' : ' · ') : g.hora;
 
+/** La hora de la clase de un día (si cada día tiene su hora, la de ese día). */
+export const horaDelDia = (g, dia) => g.tramos?.find((t) => t.dias.includes(dia))?.hora ?? g.hora;
+
+/** "Mar 5:30 – 7:00 pm · Sáb 11:00 am – 12:30 pm": el horario solo de los días a los que viene. */
+export const horarioDeDias = (g, dias) => dias.map((d) => `${DIAS[d][1]} ${horaDelDia(g, d)}`).join(' · ');
+
 /** "Lun y Mié · 3:00 – 4:00 pm" */
 export const horarioTexto = (g) => (g.tramos ? horaTexto(g) : `${diasTexto(g.dias, g.o)} · ${g.hora}`);
 

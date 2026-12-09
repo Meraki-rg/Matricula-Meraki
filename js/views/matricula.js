@@ -1,7 +1,7 @@
 import { getSede } from '../services/grupos.js';
 import { celebrar } from '../ui/celebrar.js';
 import { pasoActual, prepararMatricula, state } from '../state/store.js';
-import { encabezado, nota, stepper } from './components.js';
+import { encabezado, nota, reiniciarKiki, stepper } from './components.js';
 import { PASOS_VISTAS } from './steps/index.js';
 
 export const vistaMatricula = {
@@ -10,6 +10,7 @@ export const vistaMatricula = {
   titulo: ({ sede }) => (sede ? `Matrícula · Sede ${getSede(sede).nombre}` : 'Matrícula · Meraki'),
   padre: ({ sede }) => (sede ? [`#sede/${sede}`, `Sede ${getSede(sede).nombre}`] : ['#inicio', 'Inicio']),
   entrar({ sede, query }) {
+    reiniciarKiki();
     prepararMatricula({ sede, modalidad: query.modalidad, grupo: query.grupo || null, dias: query.dias ? query.dias.split(',') : null });
   },
   html({ sede }) {

@@ -12,7 +12,7 @@ Sitio de matrícula para las familias de la academia (sedes **Naranjo** y **San 
 | `#sede/:id/ubicacion` | Dirección, botones a Google Maps / Waze / WhatsApp y mapa a pedido |
 | `#sede/:id/horarios?modalidad=competitiva` | Grupos por modalidad, filtros por edad y día, cupos |
 | `#sede/:id/modalidades` · `#modalidades` | Recreativa vs Competitiva + mini test "¿No sabe cuál escoger?" |
-| `#sede/:id/matricula` | Matrícula con la sede ya escogida (pasos: modalidad → edad → grupo → atleta → familia → reglamento → confirmar) |
+| `#sede/:id/matricula` | Matrícula con la sede ya escogida (pasos: modalidad → edad con Kiki → grupo → correo → reglamento → sus datos → grupal (solo Competitiva) → su grupo → atleta → familia → fotos → pago). Desde Horarios (`?grupo=…&dias=…`) se salta hasta «correo» |
 | `#matricula` | Matrícula completa, empezando por la sede |
 | `#cupos` | Vista interna de la academia: cupos y matrículas guardadas |
 
@@ -22,7 +22,8 @@ Sitio de matrícula para las familias de la academia (sedes **Naranjo** y **San 
 - **Sedes:** `js/data/sedes.js` (dirección, enlaces de mapas).
 - **Modalidades:** `js/data/modalidades.js`.
 - **Grupos, horarios, precios y cupos:** `js/data/grupos.js`.
-- **Precio de matrícula y hoja de cálculo de las matrículas (`HOJA_URL`):** `js/config/constants.js`.
+- **Precio de matrícula, hoja de cálculo de las matrículas (`HOJA_URL`) y número de SINPE (`PAGO`):** `js/config/constants.js`.
+- **Códigos para el detalle del SINPE:** `cod` de cada sede (`js/data/sedes.js`) y de cada grupo (`js/data/grupos.js`). El código queda como «SRR1 VictoriaC Matricula».
 - **Preguntas del formulario y reglamento:** `js/data/contenido.js` (`formulario`); columnas de la hoja en `js/services/envio.js`.
 - **Colores y fuentes:** `css/base/variables.css` y `css/base/typography.css`.
 

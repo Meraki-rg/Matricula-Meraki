@@ -377,3 +377,6 @@ html.en-intro, html.en-intro body { overflow: hidden; overscroll-behavior: none;
   filter: blur(1.5px);
   transform-origin: 50% 50%;
 }
+
+/* al bajar por la página (el hero ya no se ve), todo lo del hero descansa: no gasta batería ni traba el scroll */
+body:not(.hero-visible) .hero :is(*, *::before, *::after) { animation-play-state: paused !important; }

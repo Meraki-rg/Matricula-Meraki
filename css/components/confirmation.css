@@ -41,3 +41,62 @@ pre {
 }
 
 .celebracion i { position: absolute; left: 0; top: 0; display: block; }
+
+/* los 4 botones del final: del mismo tamaño y centrados */
+.acts-final { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; max-width: 520px; margin: 24px auto 0; }
+.acts-final .btn { width: 100%; min-height: 54px; padding: 8px 12px; font-size: 15px; text-align: center; line-height: 1.15; }
+.acts-final .btn:hover .ic:last-child { translate: none; }
+@media (max-width: 380px) { .acts-final { grid-template-columns: 1fr; } }
+
+/* su horario: la semana como calendario, con sus días en color */
+.mi-horario { max-width: 520px; margin: 28px auto 0; text-align: center; }
+.motion .mi-horario:not([hidden]) { animation: aparece-abajo .5s var(--ease-out) both; }
+.mi-horario h3 { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 0; font-family: var(--font-display); font-size: 24px; color: var(--morado); }
+.mi-horario h3 .ic { width: 26px; height: 26px; }
+.mi-horario > .note { margin: 4px 0 12px; }
+.mh-semana {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 6px;
+  padding: 22px 10px 12px;
+  border-radius: 22px;
+  background: var(--blanco);
+  box-shadow: var(--sombra-alta);
+  border-top: 14px solid var(--morado);
+}
+.mh-aros { position: absolute; top: -22px; left: 0; right: 0; display: flex; justify-content: space-around; padding: 0 25%; }
+.mh-aros i { width: 10px; height: 20px; border-radius: 6px; background: var(--gris); box-shadow: inset 0 -3px 0 rgba(42, 38, 39, .15); }
+.mh-dia {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 2px;
+  min-height: 84px;
+  padding: 8px 2px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--gris-claro);
+  color: #B5B0B1;
+  font: inherit;
+}
+.mh-dia small { font-size: 12px; font-weight: 700; }
+.mh-dia b { font-family: var(--font-display); font-size: 22px; line-height: 1.1; }
+.mh-dia.si { background: var(--lima-claro); color: var(--ink); cursor: pointer; box-shadow: 0 6px 14px rgba(122, 140, 20, .3); transition: scale .25s var(--ease-spring), background .2s; }
+.mh-dia.si em { font-style: normal; font-size: 11px; font-weight: 700; }
+.mh-dia.si:hover { scale: 1.06; }
+.mh-dia.si[aria-expanded=true] { background: var(--paso-aqui, #F2922B); color: var(--blanco); scale: 1.08; }
+.motion .mh-dia.si { animation: cm-brinco .6s .4s var(--ease-spring) both; }
+.mh-dia:focus-visible { outline: 3px solid var(--foco); outline-offset: 2px; }
+
+.mh-detalle { margin-top: 14px; padding: 18px; border-radius: 22px; background: var(--tono-suave); box-shadow: inset 0 0 0 2px var(--tono); text-align: left; }
+.motion .mh-detalle { animation: aparece-abajo .4s var(--ease-out) both; }
+.mh-cuando { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 12px; margin: 0 0 10px; }
+.mh-cuando b { font-family: var(--font-display); font-size: 28px; color: var(--morado); }
+.mh-cuando span { display: inline-flex; align-items: center; gap: 6px; font-weight: 800; font-size: 18px; }
+.mh-lista { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.mh-lista li { display: flex; gap: 10px; align-items: flex-start; }
+.mh-lista .ic { flex: none; width: 20px; height: 20px; margin-top: 2px; color: var(--morado); }
+.mh-lista a { font-weight: 700; color: var(--morado); }
+.mh-fin { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 16px 0 0; font-family: var(--font-display); font-size: 22px; color: var(--morado); }
+.mh-fin .ic { width: 28px; height: 28px; }

@@ -15,7 +15,6 @@ Sitio de matrícula para las familias de la academia (sedes **Naranjo** y **San 
 | `#sede/:id/matricula` | Matrícula con la sede ya escogida (pasos: modalidad → edad con Kiki → grupo → correo → reglamento → sus datos → grupal (solo Competitiva) → su grupo → atleta → familia → fotos → pago). Desde Horarios (`?grupo=…&dias=…`) se salta hasta «correo» |
 | `#matricula` | Matrícula completa, empezando por la sede |
 | `#cupos` | Vista interna de la academia: cupos y matrículas guardadas en este navegador |
-| `admin.html` | **Administración de matrículas** (con usuario y contraseña): ver, filtrar, revisar el comprobante, confirmar o anular, notas y **Descargar Excel**. Ver [`supabase/LEEME.md`](supabase/LEEME.md) |
 
 ## Dónde se cambia cada cosa
 
@@ -32,7 +31,6 @@ Sitio de matrícula para las familias de la academia (sedes **Naranjo** y **San 
 
 ```
 ├── index.html
-├── admin.html            # administración de matrículas (js/admin/, css/admin.css)
 ├── supabase/migrations/  # base de datos, reglas de acceso y almacenamiento de comprobantes
 ├── tools/precargas.mjs   # precarga de CSS/JS en index.html (correrlo al agregar o renombrar archivos)
 ├── assets/
@@ -73,5 +71,5 @@ O con la extensión **Live Server** de VS Code (clic derecho en `index.html` →
 ## Notas
 
 - **Fuentes:** Mont Heavy y Mont ExtraLight son versiones *DEMO*; las letras con tilde, ñ, ¿ ¡ se muestran con la fuente del sistema. Para usar la tipografía completa hay que comprar la licencia.
-- **Datos:** horarios y precios 2026 tomados del Canva; los cupos iniciales (`ocup` en `js/data/grupos.js`) todavía son de ejemplo y a eso se le suman las matrículas reales. Las matrículas y los comprobantes se guardan en **Supabase**: ver [`supabase/LEEME.md`](supabase/LEEME.md). Si `SUPABASE` queda vacío, solo se guardan en el navegador (`localStorage`).
+- **Datos:** horarios y precios 2026 tomados del Canva; los cupos iniciales (`ocup` en `js/data/grupos.js`) todavía son de ejemplo y a eso se le suman las matrículas reales. Las matrículas y los comprobantes se guardan en **Supabase**: ver [`supabase/LEEME.md`](supabase/LEEME.md). La academia las ve y descarga en Excel desde una página aparte, en el repo **Meraki-Admin** (https://yocxanychaves.github.io/Meraki-Admin/); esta página no tiene ningún enlace hacia esa. Si `SUPABASE` queda vacío, solo se guardan en el navegador (`localStorage`).
 - `recursos_meraki/` contiene los originales de marca (pesados); el sitio solo usa `assets/`.

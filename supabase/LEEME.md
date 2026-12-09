@@ -1,7 +1,7 @@
 # Matrículas en Supabase
 
 Las matrículas y los comprobantes del SINPE se guardan en el proyecto de Supabase **matricula-meraki**.
-La academia las ve, revisa y descarga en Excel desde **`admin.html`** (por ejemplo, `https://<su-sitio>/admin.html`).
+La academia las ve, revisa y descarga en Excel desde la página de administración, que está en su propio repo (**Meraki-Admin**): https://yocxanychaves.github.io/Meraki-Admin/
 
 ## Cómo funciona
 
@@ -19,7 +19,7 @@ La academia las ve, revisa y descarga en Excel desde **`admin.html`** (por ejemp
 ## Agregar una administradora
 
 1. En Supabase: **Authentication → Users → Add user → Send invitation**, con el correo de la persona.
-   Le llega un correo; al tocar el enlace llega a `admin.html` y crea su contraseña.
+   Le llega un correo; al tocar el enlace llega a la página de administración y crea su contraseña.
    (O **Create new user** con una contraseña temporal y **Auto Confirm User** marcado.)
 2. En **SQL Editor**, anotarla como administradora (cambie el correo y el nombre):
 
@@ -33,7 +33,7 @@ Para quitarle el acceso: `delete from public.administradoras where user_id = (se
 ## Ajustes que se hacen una sola vez en el panel de Supabase
 
 - **Authentication → Sign In / Providers → Email:** desactivar **Allow new users to sign up** (las cuentas solo las crea la academia).
-- **Authentication → URL Configuration:** en **Site URL** poner la dirección de la página publicada, y en **Redirect URLs** agregar `https://<su-sitio>/admin.html` (y `http://localhost:5173/admin.html` para probar). Así los correos de invitación y de "olvidé mi contraseña" vuelven a la página correcta.
+- **Authentication → URL Configuration:** en **Site URL** poner `https://yocxanychaves.github.io/Meraki-Admin/`, y en **Redirect URLs** agregar esa misma dirección (y `http://localhost:5174/` para probar). Así los correos de invitación y de "olvidé mi contraseña" llegan a la página de administración.
 - Opcional: en **Authentication → Emails** se pueden traducir al español los correos de invitación y recuperación.
 
 ## Pasar el proyecto a la cuenta de la academia

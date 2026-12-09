@@ -161,8 +161,8 @@ export const CONTENIDO = {
     menuTodos: ['Todos los horarios', 'De las dos modalidades'],
     cerrar: 'Cerrar',
     vacio: 'No hay grupos con esos filtros. Pruebe con otra edad u otro día.',
-    nivel: 'Nivel asignado por la entrenadora',
-    niveles: 'Todas inician en el Nivel 1',
+    nivel: 'Para atletas que la entrenadora ya ubicó en este nivel',
+    niveles: 'Las nuevas empiezan en Pre Nivel o Nivel 1',
   },
 
   modalidades: {
@@ -210,8 +210,8 @@ export const CONTENIDO = {
   },
 
   matricula: {
-    nota: 'Horarios y precios 2026.',
-    notaSinHoja: 'Horarios y precios 2026. Por ahora las matrículas de prueba solo se guardan en este navegador.',
+    nota: 'Horarios y precios 2027.',
+    notaSinHoja: 'Horarios y precios 2027. Por ahora las matrículas de prueba solo se guardan en este navegador.',
   },
 
   // Las preguntas de la matrícula (las del formulario de Google de la academia), una cosa por pantalla.
@@ -241,12 +241,32 @@ export const CONTENIDO = {
       titulo: 'Persona encargada de la matrícula',
       texto: 'Sus datos, como persona adulta responsable que realiza esta matrícula. Los datos de la atleta se piden más adelante.',
     },
+    // Competitiva: ¿es nueva o ya entrena? ({entradas}: "Pre Nivel (6–7 años) o Nivel 1 (8–15 años)")
+    nivel: {
+      titulo: '¿Ya entrena en competitiva?',
+      texto: 'Así le mostramos solo los grupos que le tocan.',
+      nueva: ['Es nueva en competitiva', 'Empieza en {entradas}, según su edad.'],
+      yaEntrena: ['Ya entrena en competitiva con Meraki', 'Escoja el nivel que le indicó la entrenadora para este año.'],
+      noSabe: '¿No sabe en qué nivel quedó?',
+      preguntar: 'Pregúntenos por WhatsApp',
+      preguntarMsj: 'Hola, quiero matricular a mi atleta en competitiva en la sede de {sede}, pero no sé en qué nivel quedó.',
+      // si viene de Horarios con un grupo de nivel (Nivel 2 en adelante)
+      confirmaTitulo: '¿Ya está en {grupo}?',
+      confirmaTexto: '{grupo} es para atletas que la entrenadora ya ubicó en ese nivel.',
+      confirmaSi: ['Sí, ya está en {grupo}', 'La entrenadora la ubicó en este nivel.'],
+      confirmaNo: ['No, es nueva en competitiva', 'Todavía no ha entrenado en competitiva con Meraki.'],
+      confirmaNueva: 'Las atletas nuevas en competitiva empiezan en {entradas}, según su edad. Ahí puede escoger su grupo.',
+      verEntradas: 'Ver grupos para nuevas',
+    },
     grupal: {
-      titulo: 'Modalidad grupal',
-      pregunta: '¿Desea que la atleta sea tomada en cuenta para la modalidad grupal?',
-      nota: 'Esto solo indica el interés de la atleta en participar; no asegura su participación en esta modalidad.',
-      si: 'Sí, que la tomen en cuenta',
-      no: 'No, por ahora no',
+      titulo: 'Conjuntos y tríos',
+      texto: 'Además de su entrenamiento, la entrenadora convoca a algunas atletas para competir en grupo (conjuntos o tríos).',
+      horario: 'Las convocadas entrenan también {horario}, y pagan {adicional} más al mes.',
+      sinHorario: 'Si la convocan, la academia le avisa el horario. Las convocadas pagan {adicional} más al mes.',
+      pregunta: '¿Le gustaría que la tomen en cuenta?',
+      nota: 'Esto solo indica el interés de la atleta; no asegura que la convoquen.',
+      si: 'Sí, queremos participar en modalidad grupal',
+      no: 'No, por ahora no queremos participar en modalidad grupal',
     },
     suGrupo: {
       titulo: 'Su grupo',
@@ -259,6 +279,7 @@ export const CONTENIDO = {
       texto: 'Los datos de la niña o el niño que se matricula.',
       nac: 'Fecha de nacimiento',
       edad: 'Tiene {edad} años: {grupo} es para {rango}. ¡Perfecto!',
+      edadNivel: 'Tiene {edad} años y va en {grupo}. ¡Perfecto!',
       noCalza: 'Según la fecha, tiene {edad} años, y {grupo} es para {rango}. Revise la fecha o vuelva a escoger la edad para buscar el grupo que le toca.',
       otraEdad: 'Volver a escoger la edad',
       salud: '¿Padece de alguna enfermedad o condición?',

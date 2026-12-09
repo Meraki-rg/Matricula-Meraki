@@ -81,3 +81,6 @@
 
 .opt-check .ic { width: 18px; height: 18px; stroke-width: 3; }
 .opt[aria-pressed=true] .opt-check { scale: 1; }
+
+/* Competitiva: ¿nueva o ya entrena? (títulos más largos que los de sede o modalidad) */
+.opt-nivel b { font-size: 22px; line-height: 1.15; }

@@ -57,12 +57,12 @@ export const MODALIDADES = [
         { texto: 'Desarrollar disciplina, constancia y resiliencia.' },
       ],
       compromiso: [
-        { texto: 'De 1 a 4 entrenamientos por semana, según el nivel.' },
+        { texto: 'De 1 a 5 entrenamientos por semana, según el nivel.' },
         { texto: 'Dedicación extra en casa.' },
         { texto: 'Participación en el festival y las competencias.' },
       ],
       inversion: [
-        { etiqueta: 'Tiempo', texto: 'De 3 a 9 horas semanales.' },
+        { etiqueta: 'Tiempo', texto: 'De 1 a 15 horas semanales, según el nivel.' },
         { etiqueta: 'Económica', texto: 'Mensualidad según horas, más inscripciones, viáticos de entrenadoras y traslados.' },
         { etiqueta: 'Indumentaria', texto: 'Uniforme, leotardo de competencia y vestuario de gala.' },
       ],
@@ -77,10 +77,10 @@ export const MODALIDADES = [
         { texto: 'Familias con tiempo para acompañar el proceso.' },
       ],
     },
-    nota: 'Todas las atletas inician en el Nivel 1. El avance entre niveles lo evalúa la entrenadora según el desempeño y los requisitos técnicos.',
+    nota: 'Las atletas nuevas empiezan en Pre Nivel (6 y 7 años) o Nivel 1 (8 años o más). El avance entre niveles lo evalúa la entrenadora según el desempeño y los requisitos técnicos.',
     historia: {
       titulo: 'Superarse, rutina a rutina',
-      tiempo: { cifra: '3 a 9 horas', detalle: 'por semana' },
+      tiempo: { cifra: '1 a 15 horas', detalle: 'por semana' },
     },
   },
 ];

@@ -67,28 +67,27 @@ function ficha(g, s, dia, r, n) {
   const abre = abierto(g);
   const quedan = libres(g);
   const pct = Math.min(100, Math.round((ocupados(g) / g.cupo) * 100));
-  const conDias = escogeDias(g) && abierto(g) && libres(g) > 0;
+  const conDias = escogeDias(g) && libres(g) > 0;
   const marcados = conDias ? diasMarcados(g, dia) : null;
   const precios = conDias
     ? `<p class="fc-precio"><b data-monto>${crc(precioPorDias(g, Math.max(1, marcados.length)))}</b></p><small data-etq>${etqDias(marcados.length)}</small>`
     : g.precios
     ? `<ul class="fc-precios">${g.precios.map(([etq, monto]) => `<li><span>${esc(etq)}</span><b>${crc(monto)}</b></li>`).join('')}</ul>`
     : `<p class="fc-precio"><b>${crc(g.precio)}</b></p>`;
-  const accion = !abre
-    ? `<p class="fc-nota">${icono('trofeo')} ${esc(H.nivel)}</p>
-        <a class="btn btn-chico ghost fc-btn" href="${whatsapp(CONTENIDO.contacto.whatsapp, `Hola, quisiera información del ${g.nombre} competitivo en la sede de ${s.nombre}.`)}" target="_blank" rel="noopener">${icono('whatsapp')} Consultar</a>`
-    : quedan
+  // los niveles (de Nivel 2 en adelante) también se matriculan: en la matrícula se confirma que ya está en ese nivel
+  const accion = (abre ? '' : `<p class="fc-nota">${icono('trofeo')} ${esc(H.nivel)}</p>`) + (quedan
       ? `<div class="fc-cupos"><span class="meter"><i style="--w:${pct}%"></i></span><small>Quedan <b>${quedan}</b> de ${g.cupo} cupos</small></div>
         ${conDias ? cuadritosDias(g, dia, marcados) : ''}
         ${conDias ? botonMatricular(s, g, marcados) : `<a class="btn btn-chico fc-btn" data-matricular="${g.id}" href="${enlaceMatricula(s, g, null)}">Matricular ${icono('derecha')}</a>`}`
       : `<div class="fc-cupos"><span class="meter"><i class="full" style="--w:100%"></i></span><small><b>Grupo lleno</b></small></div>
-        <a class="btn btn-chico ghost fc-btn" href="${whatsapp(CONTENIDO.contacto.whatsapp, `Hola, quisiera estar en lista de espera para ${g.nombre} (${s.nombre}).`)}" target="_blank" rel="noopener">${icono('whatsapp')} Lista de espera</a>`;
+        <a class="btn btn-chico ghost fc-btn" href="${whatsapp(CONTENIDO.contacto.whatsapp, `Hola, quisiera estar en lista de espera para ${g.nombre} (${s.nombre}).`)}" target="_blank" rel="noopener">${icono('whatsapp')} Lista de espera</a>`);
   return `
-          <article class="hficha ${abre && !quedan ? 'lleno' : ''} ${conDias && !marcados.length ? 'sin-dias' : ''}" style="--c:${color}; --i:${n}">
+          <article class="hficha ${!quedan ? 'lleno' : ''} ${conDias && !marcados.length ? 'sin-dias' : ''}" style="--c:${color}; --i:${n}">
             <p class="fc-hora">${icono('reloj')} ${esc(horaDelDia(g, dia))}</p>
             <h3>${esc(g.nombre)}</h3>
             <span class="fc-edad">${edadTexto(g)}</span>
             ${g.o && g.dias.length > 1 && !conDias ? `<p class="fc-o">Puede venir ${nombresDias(g)}, o solo uno</p>` : ''}
+            ${g.horas ? `<p class="fc-o">${esc(g.horas)}</p>` : ''}
             <div class="fc-plata">${precios}${conDias ? '' : '<small>al mes</small>'}</div>
             ${accion}
           </article>`;

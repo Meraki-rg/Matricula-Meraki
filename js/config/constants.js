@@ -11,16 +11,19 @@ export const SUPABASE = {
   llave: 'sb_publishable_TfXdGQjL7Zg2ETWIXrWdLg_z1IBYuS_',
 };
 
-/** Clave de localStorage donde se guardan las matrículas de prueba (v3: grupos reales 2026). */
-export const STORAGE_KEY = 'meraki-matriculas-demo-v3';
+/** Clave de localStorage donde se guardan las matrículas de prueba (v4: grupos 2027). */
+export const STORAGE_KEY = 'meraki-matriculas-demo-v4';
 
 /**
  * Pasos posibles del asistente de matrícula, en orden (icono: el dibujito de su bolita en la barra de pasos). Sede y modalidad se saltan si ya vienen escogidas;
- * Edad y Grupo, si ya viene el grupo (desde Horarios); Grupal solo sale en Competitiva.
+ * Edad y Grupo, si ya viene el grupo (desde Horarios); Nivel y Grupal solo salen en Competitiva (Nivel
+ * pregunta si es nueva o ya entrena: las nuevas escogen por edad; las que ya entrenan, el nivel que
+ * les asignó la entrenadora, y entonces no se pregunta la edad).
  */
 export const PASOS = [
   { id: 'sede', label: 'Sede', icono: 'pin' },
   { id: 'modalidad', label: 'Modalidad', icono: 'aparatos' },
+  { id: 'nivel', label: 'Nivel', icono: 'trofeo' },
   { id: 'edad', label: 'Edad', icono: 'sonrisa' },
   { id: 'grupo', label: 'Grupo', icono: 'calendario' },
   { id: 'correo', label: 'Correo', icono: 'correo' },

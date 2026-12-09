@@ -1,9 +1,10 @@
 import { MAX_FAMILIA } from '../../config/constants.js';
 import { CONTENIDO } from '../../data/contenido.js';
-import { getGrupo } from '../../services/grupos.js';
+import { GRUPALES } from '../../data/grupos.js';
+import { getGrupo, nombresDeDias } from '../../services/grupos.js';
 import { state } from '../../state/store.js';
 import { edadDe } from '../../utils/dates.js';
-import { esc } from '../../utils/format.js';
+import { crc, esc } from '../../utils/format.js';
 import { textoRango } from '../../ui/edades.js';
 import { acciones } from '../components.js';
 import { icono } from '../icons.js';
@@ -203,9 +204,15 @@ export function pasoResponsable() {
 // ── Modalidad grupal (solo Competitiva) ──
 export function pasoGrupal() {
   const G = F.grupal;
+  const gr = GRUPALES[state.sede];
+  const plata = crc(gr?.adicional ?? 0);
+  const horario = gr?.tramos.length
+    ? G.horario.replace('{horario}', gr.tramos.map((t) => `los ${nombresDeDias(t.dias).toLowerCase().replace(/([^s])$/, "$1s")} (${t.hora})`).join(' y/o ')).replace('{adicional}', plata)
+    : G.sinHorario.replace('{adicional}', plata);
   return `
     <h2 tabindex="-1">${esc(G.titulo)}</h2>
-    ${pastillas('grupal', esc(G.pregunta), [[G.si, esc(G.si)], [G.no, esc(G.no)]])}
+    <p class="lead">${esc(G.texto)} ${esc(horario)}</p>
+    ${pastillas('grupal', esc(G.pregunta), [[G.si, 'Sí, que la tomen en cuenta'], [G.no, 'No, por ahora no']])}
     <p class="note">${esc(G.nota)}</p>
     ${acciones('datos')}`;
 }
@@ -217,8 +224,10 @@ export function revisarEdad(nac) {
   const g = getGrupo(state.grupo);
   const edad = edadDe(nac);
   if (edad == null || Number.isNaN(edad) || edad < 0 || edad > 99 || !g) return { edad: null, ok: false, texto: '' };
-  const ok = g.min == null || (edad >= g.min && edad <= g.max);
-  const t = (ok ? F.atleta.edad : F.atleta.noCalza)
+  // las que ya entrenan van en el nivel que les dio la entrenadora: ahí la edad no se revisa
+  const porNivel = g.min == null || (g.modalidad === 'competitiva' && state.camino === 'nivel');
+  const ok = porNivel || (edad >= g.min && edad <= g.max);
+  const t = (porNivel ? F.atleta.edadNivel : ok ? F.atleta.edad : F.atleta.noCalza)
     .replace('{edad}', edad).replace('{grupo}', g.nombre).replace('{rango}', g.min == null ? '' : textoRango([g.min, g.max]));
   return { edad, ok, texto: t };
 }

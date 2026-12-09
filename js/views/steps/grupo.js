@@ -15,6 +15,7 @@ function tarjetaGrupo(g) {
       <b>${esc(g.nombre)}</b>
       <span class="dias dias-chicos" aria-hidden="true">${Object.entries(DIAS).map(([id, [ini]]) => `<i class="${g.dias.includes(id) ? 'si' : ''}">${ini}</i>`).join('')}</span>
       <small>${icono('reloj')} ${esc(horarioTexto(g))}</small>
+      ${g.horas ? `<small>${esc(g.horas)}</small>` : ''}
       <small>${edadTexto(g)} · ${state.grupo === g.id && state.dias?.length && g.precios ? `${nombresDeDias(state.dias)} · ${crc(precioPorDias(g, state.dias.length))}` : precioTexto(g)} al mes</small>
       <span class="meter"><i class="${quedan ? '' : 'full'}" style="--w:${pct}%"></i></span>
       <span class="tag ${quedan ? '' : 'no'}">${quedan ? `Quedan ${quedan} de ${g.cupo}` : 'Grupo lleno'}</span>
@@ -22,7 +23,19 @@ function tarjetaGrupo(g) {
     </button>`;
 }
 
+/** Competitiva, ya entrena: todos los niveles de la sede, para escoger el que le dio la entrenadora. */
+function pasoNivelAsignado() {
+  const s = getSede(state.sede);
+  const grupos = filtrarGrupos(state.sede, { modalidad: 'competitiva' });
+  return `
+    <h2 tabindex="-1">¿En qué nivel está?</h2>
+    <p class="lead">${esc(s.nombre)} · Escoja el que le indicó la entrenadora para este año.</p>
+    <div class="opts">${grupos.map(tarjetaGrupo).join('')}</div>
+    ${acciones('next', !!state.grupo)}`;
+}
+
 export function pasoGrupo() {
+  if (state.modalidad === 'competitiva' && state.camino === 'nivel') return pasoNivelAsignado();
   const edad = state.edad;
   const rg = rangoDe(edad, rangos(filtrarGrupos(state.sede, { modalidad: state.modalidad, soloIngreso: true })));
   const edadTxt = rg ? textoRango(rg) : `${edad} años`;

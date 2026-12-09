@@ -1,5 +1,6 @@
 import { PASOS } from '../config/constants.js';
 import { edadElegida } from '../services/eleccion.js';
+import { abierto, getGrupo } from '../services/grupos.js';
 
 // Estado del asistente de matrícula.
 const inicial = () => ({
@@ -10,6 +11,8 @@ const inicial = () => ({
   modalidad: null,
   /** La edad aproximada (la menor del rango que tocó con Kiki); la real sale de la fecha de nacimiento. */
   edad: null,
+  /** Competitiva: 'nueva' (empieza en Pre Nivel o Nivel 1, según la edad) o 'nivel' (ya entrena: escoge su nivel). */
+  camino: null,
   grupo: null,
   /** Los días escogidos en Horarios para un grupo de "uno o ambos días" (null = no aplica / no se sabe). */
   dias: null,
@@ -29,13 +32,20 @@ export function resetState() {
   Object.assign(state, inicial());
 }
 
-/** Pasos que el asistente muestra, según lo que ya viene escogido y la modalidad. */
-export const pasosActivos = () =>
-  PASOS.filter(({ id }) =>
+/** Viene de Horarios con un grupo de nivel (no es para nuevas): hay que confirmar que ya está en ese nivel. */
+export const confirmaNivel = () => state.fijos.grupo && !abierto(getGrupo(state.grupo) ?? {});
+
+/** Pasos que el asistente muestra, según lo que ya viene escogido, la modalidad y si es nueva o ya entrena. */
+export const pasosActivos = () => {
+  const comp = state.modalidad === 'competitiva';
+  return PASOS.filter(({ id }) =>
     !(id === 'sede' && state.fijos.sede) &&
     !(id === 'modalidad' && state.fijos.modalidad) &&
-    !((id === 'edad' || id === 'grupo') && state.fijos.grupo) &&
-    !(id === 'grupal' && state.modalidad !== 'competitiva'));
+    !(id === 'nivel' && (!comp || (state.fijos.grupo && !confirmaNivel()))) &&
+    !(id === 'edad' && (state.fijos.grupo || (comp && state.camino === 'nivel'))) &&
+    !(id === 'grupo' && state.fijos.grupo) &&
+    !(id === 'grupal' && !comp));
+};
 
 /** Id del paso actual, o 'exito' si la matrícula ya se registró. */
 export const pasoActual = () => pasosActivos()[state.paso]?.id ?? 'exito';

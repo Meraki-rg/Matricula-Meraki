@@ -34,6 +34,10 @@ export function filaDeMatricula(r) {
     'Modalidad': getModalidad(r.modalidad)?.nombre ?? r.modalidad,
     'Modalidad grupal': r.modalidad === 'competitiva' ? r.grupal : 'No aplica',
     'Grupo': g?.nombre ?? r.grupo,
+    'Nueva o ya entrena': r.modalidad !== 'competitiva' ? 'No aplica'
+      : r.camino === 'nivel' ? 'Ya entrena (nivel de la entrenadora)'
+      : g?.ingreso === false ? 'Ya entrena (nivel de la entrenadora)'
+      : r.camino === 'nueva' ? 'Nueva en competitiva' : 'Sin indicar (escogió el grupo en Horarios)',
     'Días': nombresDeDias(dias),
     'Cantidad de días': dias.length,
     'Horario': g ? horarioDeDias(g, dias) : '',

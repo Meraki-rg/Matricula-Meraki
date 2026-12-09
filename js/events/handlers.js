@@ -38,6 +38,8 @@ function revisarPaso() {
   }
   if (paso === 'sede' && !state.sede) return 'Escoja la sede.';
   if (paso === 'modalidad' && !state.modalidad) return 'Escoja la modalidad.';
+  if (paso === 'nivel' && !state.camino) return 'Escoja una opción.';
+  if (paso === 'nivel' && state.camino !== 'nivel' && state.fijos.grupo) return 'Las atletas nuevas escogen su grupo en Horarios.';
   if (paso === 'edad' && state.edad == null) return 'Escoja la edad.';
   if (paso === 'grupo' && !state.grupo) return 'Escoja el grupo.';
   if (paso === 'su-grupo' && !diasQueViene().length) return 'Marque al menos un día.';
@@ -159,6 +161,7 @@ const acciones = {
       cod: 'M-' + String(Date.now()).slice(-5),
       sede: state.sede,
       modalidad: state.modalidad,
+      camino: state.camino,
       grupo: state.grupo,
       dias: diasQueViene(),
       ...datos,
@@ -205,17 +208,26 @@ const acciones = {
 function onClick(e) {
   const boton = e.target.closest('button');
   if (!boton || !boton.closest('#app')) return;
-  const { sede, modalidad, grupo, edad, a } = boton.dataset;
+  const { sede, modalidad, camino, grupo, edad, a } = boton.dataset;
 
   if (sede) {
-    if (state.sede !== sede) { state.grupo = null; olvidarAdelante(); }
+    if (state.sede !== sede) { state.grupo = null; state.camino = null; olvidarAdelante(); }
     state.sede = sede;
     return seleccionar(`[data-sede="${sede}"]`);
   }
   if (modalidad) {
-    if (state.modalidad !== modalidad) { state.grupo = null; olvidarAdelante(); }
+    if (state.modalidad !== modalidad) { state.grupo = null; state.camino = null; olvidarAdelante(); }
     state.modalidad = modalidad;
     return seleccionar(`[data-modalidad="${modalidad}"]`);
+  }
+  if (camino) {
+    if (state.camino !== camino) {
+      // si viene de Horarios, el grupo se queda; si no, al cambiar de camino se vuelve a escoger
+      if (!state.fijos.grupo) { state.grupo = null; state.dias = null; }
+      olvidarAdelante();
+    }
+    state.camino = camino;
+    return seleccionar(`[data-camino="${camino}"]`);
   }
   if (edad != null && boton.closest('.edades-paso')) {
     const n = Number(edad);

@@ -12,6 +12,18 @@
   <meta property="og:description" content="Sedes en Naranjo y San Ramón. Vea horarios y matricule en menos de 3 minutos.">
   <meta property="og:image" content="assets/img/logo-horizontal-color.webp">
 
+  <!-- Arranque de la portada: mientras baja el JavaScript ya se ve el velo morado de la bienvenida
+       (sin pantalla vacía ni la barra que se asoma y se va); la portada lo quita al montar el truco -->
+  <script>
+    if (/^#?\/?(inicio)?(\?|$)/.test(location.hash) && !matchMedia('(prefers-reduced-motion: reduce)').matches)
+      document.documentElement.classList.add('arranque');
+  </script>
+  <style>
+    html.arranque, html.arranque body { background: radial-gradient(circle 640px at 200px 380px, #6E43A0, #341A52) fixed #341A52; overflow: hidden; }
+    html.arranque .bar { translate: 0 -110%; opacity: 0; transition: none; }
+    html.arranque .saltar { display: none; }
+  </style>
+
   <link rel="icon" href="assets/img/favicon.png">
   <link rel="preload" href="assets/fonts/mont-regular.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/mont-heavy.woff2" as="font" type="font/woff2" crossorigin>

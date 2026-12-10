@@ -105,6 +105,7 @@ const nivel = (ruta) => {
 function actualizarBarra(ruta) {
   const { vista, params } = ruta;
   document.body.dataset.vista = vista.id;
+  if (vista.id !== 'inicio') document.documentElement.classList.remove('arranque'); // el velo del arranque es solo de la portada
   const padre = vista.padre?.(params);
   const antes = paso > 0 && vista.id !== 'inicio' ? pasos[paso - 1] : null;
   volver.hidden = !padre && !antes;

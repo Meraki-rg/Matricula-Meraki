@@ -265,6 +265,8 @@ export const vistaInicio = {
       rootMargin: '-35% 0px 0px 0px',
     });
     io.observe(heroEl);
+    // ya está el velo de verdad: se quita el del arranque (el de index.html, que tapaba mientras cargaba)
+    document.documentElement.classList.remove('arranque');
     limpiar.push(() => { io.disconnect(); document.body.classList.remove('hero-visible'); });
 
     return () => limpiar.forEach((f) => f());

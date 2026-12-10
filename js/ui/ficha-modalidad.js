@@ -182,13 +182,13 @@ function cierre(m, sede) {
 function botonCierre(m, sede, horarios, matricula) {
   const ya = modalidadElegida();
   if (ya === m.id) {
-    return `<a class="btn f-btn-horarios f-btn-elegir" href="${sede ? matricula : `#sedes?horarios=${m.id}`}">${icono('check')} ${esc(sede ? TXT.seguirMatricula : TXT.seguirSede)} ${icono('derecha')}</a>`;
+    return `<a class="btn f-btn-horarios f-btn-elegir f-elegir-${m.id}" href="${sede ? matricula : `#sedes?horarios=${m.id}`}">${icono('check')} ${esc(sede ? TXT.seguirMatricula : TXT.seguirSede)} ${icono('derecha')}</a>`;
   }
   if (ya) {
     const href = sede ? `#sede/${sede.id}/horarios?modalidad=${m.id}&solo=1&elegir=1` : `#modalidad/${m.id}`;
     return `<a class="btn f-btn-horarios" href="${href}">${icono('cambiar')} ${esc(TXT.cambiarA.replace('{modalidad}', m.nombre))}</a>`;
   }
-  return `<a class="btn f-btn-horarios ${sede ? '' : 'f-btn-elegir'}" href="${horarios}">${sede ? `${icono('reloj')} ${esc(TXT.verHorarios)} · ${esc(m.horarios)}` : `${icono('check')} ${esc(TXT.quedarme.replace('{modalidad}', m.nombre))}`}</a>`;
+  return `<a class="btn f-btn-horarios ${sede ? '' : `f-btn-elegir f-elegir-${m.id}`}" href="${horarios}">${sede ? `${icono('reloj')} ${esc(TXT.verHorarios)} · ${esc(m.horarios)}` : `${icono('check')} ${esc(TXT.quedarme.replace('{modalidad}', m.nombre))}`}</a>`;
 }
 
 /**

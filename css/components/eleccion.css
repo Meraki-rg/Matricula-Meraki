@@ -167,6 +167,9 @@
 .f-btn-elegir { background: var(--lima-claro); color: var(--ink); box-shadow: 0 10px 22px rgba(122, 140, 20, .3); }
 .f-btn-elegir:hover { background: #B5CD58; box-shadow: 0 12px 26px rgba(122, 140, 20, .38); }
 .f-btn-elegir .ic { stroke-width: 3; }
+/* en la hoja de competitiva el botón de escogerla va morado (su color), no verde como recreativa */
+.f-btn-elegir.f-elegir-competitiva { background: var(--morado); color: var(--blanco); box-shadow: 0 10px 22px rgba(94, 52, 139, .32); }
+.f-btn-elegir.f-elegir-competitiva:hover { background: var(--morado-oscuro); box-shadow: 0 12px 26px rgba(94, 52, 139, .4); }
 
 /* la guía con cinco pasos: en el cel, más compacta */
 @media (max-width: 520px) {

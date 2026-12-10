@@ -84,3 +84,8 @@
 
 /* Competitiva: ¿nueva o ya entrena? (títulos más largos que los de sede o modalidad) */
 .opt-nivel b { font-size: 22px; line-height: 1.15; }
+
+/* tablet: el nombre de la sede en un solo renglón ("San Ramón" se partía en dos) */
+@media (min-width: 640px) {
+  .opt-grande b { max-width: 78%; font-size: 30px; white-space: nowrap; }
+}

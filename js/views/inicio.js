@@ -1,4 +1,5 @@
 import { CONTENIDO } from '../data/contenido.js';
+import { crearCielo } from '../ui/cielo.js';
 import { crearCinta } from '../ui/cinta.js';
 import { conMouse, reducirMovimiento } from '../ui/movimiento.js';
 import { crearPelotita } from '../ui/pelotita.js';
@@ -12,13 +13,6 @@ const CLAVE_PAUSA = 'meraki-animacion-pausada';
 const ESTRELLA = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0C12.9 7.6 16.4 11.1 24 12 16.4 12.9 12.9 16.4 12 24 11.1 16.4 7.6 12.9 0 12 7.6 11.1 11.1 7.6 12 0Z"/></svg>';
 // estrella grande de rayos largos y finos, con destello en cruz
 const LUCERO = '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 0C24.8 17 31 23.2 48 24 31 24.8 24.8 31 24 48 23.2 31 17 24.8 0 24 17 23.2 23.2 17 24 0Z"/><path d="M24 14C24.4 21 27 23.6 34 24 27 24.4 24.4 27 24 34 23.6 27 21 24.4 14 24 21 23.6 23.6 21 24 14Z" transform="rotate(45 24 24)"/></svg>';
-
-// noche estrellada: cada tipo con su tamaño y su ritmo, todas a destiempo
-const CIELO = [
-  { clase: 'punto', cuantas: 34, t: [4, 7], dur: [1.6, 3.4] },
-  { clase: 'estrella', cuantas: 22, t: [14, 28], dur: [3, 6.5], svg: ESTRELLA },
-  { clase: 'lucero', cuantas: 8, t: [32, 50], dur: [5, 9], svg: LUCERO },
-];
 
 const leer = (almacen, clave) => { try { return almacen.getItem(clave); } catch { return null; } };
 const pausadoAntes = () => !!leer(localStorage, CLAVE_PAUSA);
@@ -90,34 +84,6 @@ function hero(intro) {
       <span class="sr">Que la cinta deje de seguir el mouse</span>
     </button>` : ''}
   </section>`;
-}
-
-const entre = ([a, b]) => a + Math.random() * (b - a);
-
-/** Noche estrellada: puntitos, estrellas y luceros que destellan a destiempo, cada vez en otro lugar. */
-function sembrarEstrellas(capa) {
-  const mover = (el) => {
-    el.style.left = `${2 + Math.random() * 96}%`;
-    el.style.top = `${2 + Math.random() * 96}%`;
-  };
-  for (const tipo of CIELO) {
-    for (let n = 0; n < tipo.cuantas; n++) {
-      const el = document.createElement('span');
-      el.className = `astro ${tipo.clase}`;
-      if (tipo.svg) el.innerHTML = tipo.svg;
-      const dur = entre(tipo.dur);
-      el.style.setProperty('--t', `${entre(tipo.t).toFixed(1)}px`);
-      el.style.setProperty('--dur', `${dur.toFixed(2)}s`);
-      el.style.setProperty('--del', `${(-Math.random() * dur).toFixed(2)}s`);
-      el.style.setProperty('--giro', `${(Math.random() * 90 - 45).toFixed(0)}deg`);
-      mover(el);
-      capa.append(el);
-    }
-  }
-  capa.addEventListener('animationiteration', (e) => {
-    const el = e.target.closest('.astro');
-    if (el) mover(el);
-  });
 }
 
 /** De vez en cuando un brillito se enciende sobre la cinta, como escarcha. */
@@ -211,7 +177,9 @@ export const vistaInicio = {
       });
     }
 
-    sembrarEstrellas(heroEl.querySelector('.hero-estrellas'));
+    // la noche estrellada (en un solo lienzo: liviana también en tablet)
+    const cielo = crearCielo(heroEl.querySelector('.hero-estrellas'));
+    limpiar.push(() => cielo.destruir());
 
     // la pelotita que salta sobre los botones (entra cuando termina la bienvenida)
     const pelota = crearPelotita(heroEl.querySelector('.hero-ctas'));

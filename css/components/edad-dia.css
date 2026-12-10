@@ -475,3 +475,51 @@
 .fc-dias .fc-dia { margin: 0; font-weight: 400; }
 .fc-dias legend { font-family: inherit; font-size: 14px; font-weight: 800; color: var(--ink); }
 .fc-dia input { min-height: 0; padding: 0; }
+
+/*
+ * Tablet y compu: los días con clases se reparten el ancho y los días sin clases quedan como una
+ * columnita angosta (antes cada día ocupaba lo mismo y en la tablet quedaban huecos enormes y las
+ * fichas apretadas). Si no caben, bajan a otra fila; las rayitas entre días son el espacio entre ellas.
+ */
+@media (min-width: 640px) {
+  .sc-dias {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.5px;
+    background: var(--line);
+    border-radius: 0 0 24px 24px;
+    overflow: hidden;
+  }
+  .sc-dia, .sc-dia.vacio-dia {
+    flex: 1 1 240px;
+    min-width: 0;
+    border: 0;
+    background: var(--card);
+    padding: 16px 14px 18px;
+  }
+  .sc-dia.vacio-dia { flex: 0 0 92px; background: #FAF9F9; padding-inline: 8px; }
+  .sc-dia.otro-dia:not(.vacio-dia) { flex: 0 0 132px; background: #FAF9F9; padding-inline: 10px; }
+  .semana-cal.un-dia .sc-dia.elegido { flex-basis: 100%; }
+  .sc-cab, .vacio-dia .sc-cab { grid-auto-flow: column; justify-content: start; justify-items: start; align-items: center; gap: 8px; padding: 0 4px; }
+  .vacio-dia .sc-cab, .otro-dia .sc-cab { grid-auto-flow: row; justify-content: center; justify-items: center; gap: 2px; }
+  .sc-nada {
+    min-height: 120px;
+    display: grid;
+    place-items: center;
+    align-content: center;
+    gap: 6px;
+    padding: 10px 4px;
+    text-align: center;
+    font-size: 13px;
+    line-height: 1.2;
+  }
+  .sc-nada .ic { width: 18px; height: 18px; }
+  /* en un día ancho (o el día escogido) las fichas se acomodan en columnas */
+  .sc-clases { grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); }
+}
+/* con las fichas más anchas ya caben las notas (opciones de días y "ya está en este nivel") */
+@media (min-width: 1100px) {
+  .fc-o { display: block; }
+  .fc-nota { display: flex; }
+  .fc-precio b, .fc-precios b { font-size: 19px; }
+}

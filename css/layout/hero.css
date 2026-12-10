@@ -198,16 +198,17 @@ html:not(.motion) .hero-pista { display: none; }
 /* ── Noche estrellada: puntitos, estrellas y luceros que destellan a destiempo ── */
 .hero-estrellas { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
 
-.astro, .chispa {
+.chispa {
   position: absolute;
   width: var(--t, 14px);
   height: var(--t, 14px);
   pointer-events: none;
 }
 
-.astro { translate: -50% -50%; opacity: 0; }
+/* la noche estrellada se dibuja en un lienzo (js/ui/cielo.js) */
+.cielo { position: absolute; inset: 0; width: 100%; height: 100%; }
 
-.astro svg, .chispa svg {
+.chispa svg {
   display: block;
   width: 100%;
   height: 100%;
@@ -217,44 +218,9 @@ html:not(.motion) .hero-pista { display: none; }
   filter: drop-shadow(0 0 1.5px rgba(94, 52, 139, .9)) drop-shadow(0 0 6px rgba(94, 52, 139, .4)) drop-shadow(0 0 10px #fff);
 }
 
-.punto {
-  border-radius: 50%;
-  background: radial-gradient(circle, #fff 45%, rgba(255, 255, 255, .6) 70%, transparent 72%);
-  filter: drop-shadow(0 0 1.5px rgba(94, 52, 139, .85)) drop-shadow(0 0 5px rgba(94, 52, 139, .45)) drop-shadow(0 0 8px #fff);
-}
 
-.lucero svg {
-  filter: drop-shadow(0 0 2px rgba(94, 52, 139, .95)) drop-shadow(0 0 9px rgba(94, 52, 139, .45)) drop-shadow(0 0 16px #fff);
-}
-
-.motion .punto { animation: titilar var(--dur, 2s) var(--del, 0s) ease-in-out infinite; }
-.motion .estrella { animation: destello var(--dur, 5s) var(--del, 0s) ease-in-out infinite; }
-.motion .lucero { animation: lucero var(--dur, 7s) var(--del, 0s) ease-in-out infinite; }
-html:not(.motion) .astro { opacity: .85; }
 .chispa { z-index: 6; }
 
-@keyframes titilar {
-  0%, 100% { opacity: 0; scale: .3; }
-  30% { opacity: 1; scale: 1; }
-  45% { opacity: .35; scale: .7; }
-  60% { opacity: 1; scale: 1.1; }
-  80% { opacity: 0; scale: .4; }
-}
-
-@keyframes destello {
-  0%, 55%, 100% { opacity: 0; scale: .2; rotate: var(--giro, 0deg); }
-  68% { opacity: 1; scale: 1; rotate: calc(var(--giro, 0deg) + 35deg); }
-  74% { opacity: .7; scale: .85; }
-  86% { opacity: 0; scale: .4; rotate: calc(var(--giro, 0deg) + 80deg); }
-}
-
-@keyframes lucero {
-  0%, 50%, 100% { opacity: 0; scale: .1; rotate: 0deg; }
-  62% { opacity: 1; scale: 1.1; rotate: 20deg; }
-  70% { opacity: .85; scale: .9; rotate: 28deg; }
-  78% { opacity: 1; scale: 1; rotate: 36deg; }
-  92% { opacity: 0; scale: .2; rotate: 60deg; }
-}
 
 /* ── Intro: el velo morado que la cinta va borrando ─────────────────────── */
 .hero-velo {
@@ -380,3 +346,36 @@ html.en-intro, html.en-intro body { overflow: hidden; overscroll-behavior: none;
 
 /* al bajar por la página (el hero ya no se ve), todo lo del hero descansa: no gasta batería ni traba el scroll */
 body:not(.hero-visible) .hero :is(*, *::before, *::after) { animation-play-state: paused !important; }
+
+/* ── Tablet ─────────────────────────────────────────────────────────────── */
+/* vertical: la tarjeta y las letras más grandes, para que la pantalla no se vea vacía */
+@media (min-width: 700px) and (orientation: portrait) {
+  .hero-in { max-width: 580px; gap: 20px; }
+  .hero-logo { height: clamp(170px, 20svh, 250px); margin-bottom: 34px; }
+  .hero-texto { gap: 14px; padding: 34px 40px 30px; border-radius: 36px; }
+  .hero-hola { font-size: 52px; }
+  .hero h1 { font-size: 50px; }
+  .hero-lead { font-size: 18px; }
+  .hero-pregunta { font-size: 26px; }
+  .hero-ctas { max-width: 420px; margin-top: 38px; gap: 32px; }
+  .hero-ctas .btn { min-height: 60px; font-size: 19px; }
+}
+/* horizontal (y compu): el logo grandote a un lado y la tarjeta al otro, todo cabe sin bajar */
+@media (min-width: 900px) and (min-height: 600px) and (orientation: landscape) {
+  .hero { padding: 40px 48px; }
+  .hero-in {
+    max-width: 1040px;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 520px);
+    align-items: center;
+    column-gap: clamp(48px, 7vw, 110px);
+  }
+  .hero-logo { height: clamp(240px, 52svh, 440px); margin: 0; justify-self: center; }
+  .hero-texto { gap: 12px; padding: 30px 38px 26px; border-radius: 34px; }
+  .hero-hola { font-size: 48px; }
+  .hero h1 { font-size: clamp(38px, 4.2vw, 48px); }
+  .hero-lead { font-size: 17px; }
+  .hero-pregunta { font-size: 24px; }
+  .hero-ctas { margin-top: 32px; gap: 30px; }
+  .hero-ctas .btn { min-height: 58px; font-size: 18px; }
+  .hero-pista { display: none; }
+}

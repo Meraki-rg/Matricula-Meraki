@@ -211,3 +211,8 @@
 .mod-card-top > :not(.mod-card-img) { position: relative; z-index: 1; }
 .mod-card-top h2 { font-size: clamp(34px, 8vw, 46px); }
 .mod-card-img { width: 32%; max-width: 140px; right: -22px; top: -22px; opacity: .95; }
+
+/* tablet y compu: la bola entera, adentro de la página (antes la cortaban la barra de arriba y el borde) */
+@media (min-width: 640px) {
+  .sede-menu-deco { top: 6px; right: max(2vw, 8px); width: clamp(180px, 24vw, 250px); }
+}

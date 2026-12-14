@@ -1,7 +1,7 @@
 import { CONTENIDO } from '../data/contenido.js';
 import { MODALIDADES } from '../data/modalidades.js';
 import { modalidadElegida } from '../services/eleccion.js';
-import { bolaHTML, GROSOR_MINI } from './rayas.js';
+import { dibujoCamino } from './dibujos-camino.js';
 import { img } from '../views/components.js';
 import { icono } from '../views/icons.js';
 import { esc } from '../utils/format.js';
@@ -63,6 +63,17 @@ export const maza = (clase = '') => `
 
 /** Una zapatilla de punta (recortada del dibujo de aparatos de la academia). */
 const zapatilla = (lado) => `<img class="zapatilla zapatilla-${lado}" src="${img(`zapatilla-${lado}`)}" alt="" width="${lado === 'izq' ? 23 : 25}" height="60" decoding="async">`;
+
+/** Los colores del aro, repetidos a lo largo (lima → celeste → lila → lima, para que la vuelta no se corte). */
+export const PARADAS_ARO = '<stop offset="0" stop-color="#C3D86F"/><stop offset=".33" stop-color="#50BBB8"/><stop offset=".66" stop-color="#8A68B8"/><stop offset="1" stop-color="#C3D86F"/>';
+
+/* El hula hula de Actividades: sus colores corren a lo largo del aro (hacia arriba por un lado y hacia
+   abajo por el otro), así se nota que gira. */
+const gradAroFicha = (id, dir) => `
+            <linearGradient id="${id}" gradientUnits="userSpaceOnUse" spreadMethod="repeat" x1="0" y1="0" x2="0" y2="50">
+              ${PARADAS_ARO}
+              <animateTransform attributeName="gradientTransform" type="translate" from="0 0" to="0 ${dir * 50}" dur=".8s" repeatCount="indefinite"/>
+            </linearGradient>`;
 
 const vinetas = (lista) => `<ul class="f-lista">${lista.map((v) => `
   <li>${v.etiqueta ? `<u>${esc(v.etiqueta)}:</u> ` : ''}${esc(v.texto)}</li>`).join('')}</ul>`;
@@ -140,14 +151,12 @@ export function fichaHTML(m, sede) {
     <div class="f-par">
       <div class="f-con-aro f-aparece">
         <svg class="f-aro f-aro-atras" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">
-          <defs><linearGradient id="fGradAro" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="100">
-            <stop offset="0" stop-color="#C3D86F"/><stop offset=".5" stop-color="#50BBB8"/><stop offset="1" stop-color="#7E62A8"/>
-          </linearGradient></defs>
-          <path class="f-aro-base" d="M50 98A48 48 0 0 1 50 2"/><path class="f-aro-raya" d="M50 98A48 48 0 0 1 50 2"/>
+          <defs>${gradAroFicha('fGradAro', -1)}${gradAroFicha('fGradAroAd', 1)}</defs>
+          <path class="f-aro-base" d="M50 98A48 48 0 0 1 50 2" stroke="url(#fGradAro)"/>
         </svg>
         ${card('actividades', t.actividades)}
         <svg class="f-aro f-aro-adelante" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">
-          <path class="f-aro-base" d="M50 2A48 48 0 0 1 50 98"/><path class="f-aro-raya" d="M50 2A48 48 0 0 1 50 98"/>
+          <path class="f-aro-base" d="M50 2A48 48 0 0 1 50 98" stroke="url(#fGradAroAd)"/>
         </svg>
       </div>
       ${flecha('sube', 'f-entre')}
@@ -160,7 +169,7 @@ export function fichaHTML(m, sede) {
       ${cierre(m, sede, horarios, matricula)}
       <div class="f-cierre-btns">
         ${botonCierre(m, sede, horarios, matricula)}
-        ${otra ? `<button class="btn f-btn-otra f-otra-${otra.id}" type="button" data-otra="${otra.id}"><span class="f-bolita" aria-hidden="true">${bolaHTML(GROSOR_MINI)}</span> ${esc(TXT.verOtra)} ${esc(otra.nombre)}</button>` : ''}
+        ${otra ? `<button class="btn f-btn-otra f-otra-${otra.id}" type="button" data-otra="${otra.id}"><span class="f-bolita f-dibujo-${otra.id}" aria-hidden="true">${dibujoCamino(otra.id)}</span> ${esc(TXT.verOtra)} ${esc(otra.nombre)}</button>` : ''}
         ${otra && !sede && !modalidadElegida() ? `<a class="btn f-btn-otra f-btn-escoger-otra f-otra-${otra.id}" href="#modalidad/${otra.id}">${icono('check')} ${esc(TXT.escogerOtra.replace('{modalidad}', otra.nombre))}</a>` : ''}
       </div>
       ${sede && !modalidadElegida() ? `<a class="btn ghost btn-chico" href="${matricula}">Matricular ${icono('derecha')}</a>` : ''}
@@ -197,6 +206,7 @@ function botonCierre(m, sede, horarios, matricula) {
  */
 export function crearFicha(ficha, hoja) {
   const quieto = reducirMovimiento();
+  if (quieto) ficha.querySelectorAll('.f-aro').forEach((a) => a.pauseAnimations?.()); // el aro quieto
   const vivos = []; // { el, paso(dt), visible }
   let raf = 0;
   let antes = 0;

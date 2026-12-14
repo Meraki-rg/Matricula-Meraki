@@ -4,11 +4,13 @@ import { ponerOcupacion } from './services/grupos.js';
 import { backendListo, rpc } from './services/supabase.js';
 import { initMovimiento } from './ui/movimiento.js';
 import { initStackTables } from './ui/stack-tables.js';
+import { initTipografia } from './ui/tipografia.js';
 import { initToques } from './ui/toques.js';
 
 initMovimiento();
 initToques();
 initStackTables();
+initTipografia(); // ¿ ¡ y tildes fuera de las letras de títulos (son DEMO y no las traen)
 
 // "Saltar al contenido" sin tocar el hash (el hash es la ruta)
 document.querySelector('.saltar').addEventListener('click', (e) => {

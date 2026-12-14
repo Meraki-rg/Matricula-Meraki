@@ -19,7 +19,7 @@ export const CONTENIDO = {
   },
 
   inicio: {
-    saludo: 'hola!', // Eyeful DEMO: sin tildes ni ¡¿
+    saludo: 'Hola!', // Eyeful DEMO: sin tildes ni ¡¿
     titulo: '¡Los esperamos para empezar esta aventura gimnástica!',
     texto: 'Muchas gracias por su interés en nuestra academia. Para guiarle por el camino correcto, cuéntenos:',
     pregunta: '¿Ya forma parte de la familia Meraki?',
@@ -32,8 +32,9 @@ export const CONTENIDO = {
   // (los enlaces de cada paso se arman en components.js, con la modalidad que escogió)
   guia: {
     nombre: 'Su recorrido',
-    nuevo: [['modalidades', 'Conocer'], ['elegida', 'Elegir'], ['sedes', 'Sede'], ['edad', 'Edad'], ['dia', 'Día'], ['horarios', 'Horario'], ['matricula', 'Matrícula']],
-    equipo: [['elegida', 'Modalidad'], ['sedes', 'Sede'], ['edad', 'Edad'], ['dia', 'Día'], ['horarios', 'Horario'], ['matricula', 'Matrícula']],
+    // 'nivel' sale solo en Competitiva y 'edad' se salta si ya entrena (ver guia() en components.js)
+    nuevo: [['modalidades', 'Conocer'], ['elegida', 'Elegir'], ['sedes', 'Sede'], ['nivel', 'Nivel'], ['edad', 'Edad'], ['horarios', 'Horario'], ['matricula', 'Matrícula']],
+    equipo: [['elegida', 'Modalidad'], ['sedes', 'Sede'], ['nivel', 'Nivel'], ['edad', 'Edad'], ['horarios', 'Horario'], ['matricula', 'Matrícula']],
   },
 
   // "¡Excelente elección!": la página que confirma la modalidad escogida
@@ -103,32 +104,28 @@ export const CONTENIDO = {
     whatsapp: 'Escribir por WhatsApp',
   },
 
-  // después de la sede: la edad, su confirmación y el día (los títulos van en la letra DEMO: sin tildes)
+  // después de la sede: (en Competitiva, si es nueva o ya entrena), la edad y su confirmación
   edadDia: {
     edadTitulo: 'Escoja la edad',
     edadTexto: 'Toque la edad de su atleta y le mostramos los grupos que son para ella.',
     todas: 'Ver todas las edades',
     okTitulo: '¡Perfecto!',
-    okTexto: 'Ya guardamos la edad. Ahora escojamos el día.',
+    okTexto: 'Ya guardamos la edad. Ahora vea los horarios que son para ella.',
     okGrupos: 'Hay {n} de {modalidad} para {edad} en la sede de {sede}.',
-    okDias: 'Días con clase esta semana',
-    okSigue: 'Su semana de clases',
-    okBoton: 'Escoger el día',
+    okSigue: 'Sus horarios',
+    okBoton: 'Ver horarios',
     okCambiar: 'Cambiar la edad',
     okGuardada: 'Guardada en esta visita',
-    diaTitulo: 'Su semana de clases',
-    diaTexto: 'Toque el día que mejor le acomoda.',
-    todasEdades: 'Todas las edades',
-    estaSemana: 'Esta semana',
-    hoy: 'Hoy',
-    sinClases: 'Sin clases este día',
-    cualquiera: 'Cualquier día me sirve',
   },
 
   horarios: {
     titulo: 'Horarios',
-    texto: 'Escoja la modalidad y, si quiere, filtre por edad o por día.',
-    textoSolo: 'Filtre por edad o por día, si quiere.',
+    texto: 'Escoja la modalidad y, si quiere, la edad de su atleta.',
+    textoSolo: 'Estos son los grupos para su atleta. Toque «Matricular» en el que le sirva.',
+    textoNivel: 'Busque el nivel que le indicó la entrenadora y toque «Matricular».',
+    desliza: 'Deslice para ver los demás grupos',
+    nivelChip: 'Ya entrena en competitiva',
+    nivelCambiar: 'Cambiar',
     todas: 'Ver todas las modalidades',
     edadTitulo: 'Escoja la edad', // en la letra de títulos (sin tildes ni ¿)
     edadTodas: 'Todas las edades',
@@ -189,14 +186,14 @@ export const CONTENIDO = {
       verHorarios: 'Ver horarios', // con sede: va directo a los horarios de esta modalidad en esa sede
       // si ya escogió modalidad (el texto va en Eyeful: sin tildes)
       cierreEsLaSuya: '¡Esta es su modalidad!',
-      cierreCambiar: '¿Prefiere esta modalidad? Puede cambiarse cuando quiera',
+      cierreCambiar: 'Puede cambiarse a esta modalidad cuando quiera', // va en Eyeful: sin ¿?
       seguirMatricula: 'Seguir con la matrícula',
       seguirSede: 'Seguir: escoger sede',
       cambiarA: 'Cambiarme a {modalidad}',
       verOtra: 'Ver', // a la par de "Ver sedes": "Ver Competitiva" o "Ver Recreativa"
       quedarme: 'Escoger {modalidad}', // sin sede: la escoge como su modalidad (y sigue a escoger la sede)
       escogerOtra: 'Escoger {modalidad}', // sin sede y sin escoger: escoger la otra desde esta misma hoja
-      cierreSinSede: '¿Es la suya? Escoja esta modalidad y le ayudamos con el siguiente paso', // va en Eyeful: sin tildes // sin sede, antes de "¡Me quedo con…!"
+      cierreSinSede: 'Escoja esta modalidad y le ayudamos con el siguiente paso', // va en Eyeful: sin tildes ni ¿?
     },
     quiz: {
       titulo: '¿No sabe cuál escoger?',
@@ -287,6 +284,14 @@ export const CONTENIDO = {
       saludDetalle: 'Indique cuál, si toma medicamento o si debe tener alguna precaución durante el entrenamiento.',
       lesiones: '¿Ha sufrido lesiones o quebraduras?',
       lesionesDetalle: 'Indique cuáles.',
+      sangre: 'Tipo de sangre',
+      sangreOpciones: ['A+', 'A−', 'B+', 'B−', 'AB+', 'AB−', 'O+', 'O−', 'No lo sé'],
+      mano: 'Mano predominante',
+      manoOpciones: ['Derecha', 'Izquierda'],
+      direccion: 'Dirección de la atleta',
+      direccionAyuda: 'Provincia, cantón, distrito y señas.',
+      centro: 'Centro educativo',
+      centroAyuda: 'La escuela, colegio o kínder donde estudia. Si todavía no estudia, escriba «No estudia».',
     },
     familia: {
       titulo: 'La familia',

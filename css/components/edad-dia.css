@@ -40,97 +40,6 @@
 .motion .eo-col { animation: eo-entra .7s .1s var(--ease-spring) both; }
 @keyframes eo-entra { from { opacity: 0; translate: 0 40px; scale: .9; } to { opacity: 1; translate: 0 0; scale: 1; } }
 .eo-txt { margin: 0 auto 12px; max-width: 420px; font-size: 17px; text-wrap: balance; }
-.eo-semana { display: inline-block; margin-bottom: 4px; }
-
-/* ── Día: la semana como agenda, una fila grande por día (cómoda en el cel) ── */
-.agenda {
-  position: relative;
-  max-width: 560px;
-  margin-top: 8px;
-  border-radius: 22px;
-  background: var(--card);
-  box-shadow: var(--sombra-alta);
-}
-.ag-lista { margin: 0; padding: 6px 10px; list-style: none; }
-.ag-lista li + li { border-top: 1px dashed var(--line); }
-.ag-dia {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  width: 100%;
-  min-height: 76px;
-  padding: 10px 8px;
-  border: 0;
-  border-radius: 16px;
-  background: transparent;
-  color: var(--ink);
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-  transition: background .2s, scale .2s var(--ease-spring);
-  -webkit-tap-highlight-color: transparent;
-}
-.ag-dia:hover:not(:disabled) { background: var(--menta-suave); }
-.ag-dia:active:not(:disabled) { scale: .98; }
-.ag-dia:focus-visible { outline: 3px solid var(--foco); outline-offset: 2px; }
-.ag-dia[aria-pressed=true] { background: var(--menta-suave); box-shadow: inset 0 0 0 2px var(--turquesa); }
-/* la hojita de calendario con el día y la fecha */
-.ag-hoja {
-  flex: none;
-  display: grid;
-  grid-template-rows: auto 1fr;
-  width: 56px;
-  height: 60px;
-  border-radius: 12px;
-  background: var(--blanco);
-  box-shadow: 0 3px 0 rgba(42, 38, 39, .12), inset 0 0 0 1.5px var(--line);
-  overflow: hidden;
-  text-align: center;
-}
-.ag-hoja small { padding: 3px 0 2px; background: var(--morado); color: var(--blanco); font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; }
-.ag-hoja b { display: grid; place-items: center; font-family: var(--font-display); font-size: 24px; line-height: 1; }
-.ag-dia.es-hoy .ag-hoja { box-shadow: 0 3px 0 rgba(42, 38, 39, .12), inset 0 0 0 2.5px var(--lima-texto); }
-.ag-info { flex: 1; min-width: 0; display: grid; gap: 2px; }
-.ag-info b { font-size: 17px; }
-.ag-info em { margin-left: 6px; padding: 1px 8px; border-radius: 99px; background: var(--lima-claro); font-style: normal; font-size: 12px; vertical-align: 2px; }
-.ag-info small { font-size: 14px; color: var(--mute); line-height: 1.35; }
-.ag-n {
-  flex: none;
-  display: grid;
-  place-items: center;
-  min-width: 30px;
-  height: 30px;
-  padding: 0 8px;
-  border-radius: 99px;
-  background: var(--turquesa);
-  color: var(--negro);
-  font-weight: 800;
-  font-size: 14px;
-}
-.ag-dia > .ic { flex: none; width: 20px; height: 20px; color: var(--morado); transition: translate .25s var(--ease-spring); }
-.ag-dia:hover > .ic { translate: 3px 0; }
-.ag-dia:disabled { cursor: default; color: #A9A4A5; }
-.ag-dia:disabled .ag-hoja { opacity: .55; }
-.ag-dia:disabled .ag-hoja small { background: #B7B2B3; }
-.motion .ag-lista li { animation: elegida-sube .45s calc(.1s + var(--k) * .06s) cubic-bezier(.22, 1, .36, 1) both; }
-.ag-cualquiera {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  width: calc(100% - 20px);
-  min-height: 52px;
-  margin: 4px 10px 12px;
-  border: 2px dashed color-mix(in srgb, var(--morado) 30%, transparent);
-  border-radius: 16px;
-  background: transparent;
-  color: var(--morado);
-  font: inherit;
-  font-weight: 700;
-  cursor: pointer;
-}
-.ag-cualquiera:hover, .ag-cualquiera[aria-pressed=true] { background: var(--lila-suave); }
-.ag-cualquiera .ic { width: 20px; height: 20px; }
 
 /* ── Horarios: "Su búsqueda" (edad y día escogidos, para cambiarlos) ── */
 .busqueda { margin-bottom: 18px; }
@@ -166,263 +75,6 @@
 }
 .bq-quitar .ic { width: 16px; height: 16px; }
 @media (max-width: 380px) { .bq-chips { grid-template-columns: 1fr; } }
-
-/* ── Horarios: la semana como calendario, con las clases adentro de cada día ── */
-.horario-semana { display: grid; gap: 16px; }
-.semana-cal {
-  position: relative;
-  border-radius: 24px;
-  background: var(--card);
-  box-shadow: var(--sombra-alta);
-}
-.semana-cal .cal-top { border-radius: 24px 24px 0 0; }
-.sc-dias { display: grid; grid-template-columns: 1fr; }
-
-/* una casilla por día: en el cel, el día a la izquierda y sus clases a la derecha */
-.sc-dia {
-  display: grid;
-  grid-template-columns: 58px 1fr;
-  gap: 12px;
-  padding: 14px 14px 14px 12px;
-}
-.sc-dia + .sc-dia { border-top: 1.5px solid var(--line); }
-.sc-cab {
-  display: grid;
-  justify-items: center;
-  align-content: start;
-  gap: 2px;
-  padding-top: 4px;
-  text-align: center;
-}
-.sc-cab small { font-size: 12px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--morado); }
-.sc-cab b {
-  display: grid;
-  place-items: center;
-  width: 46px;
-  height: 46px;
-  border-radius: 50%;
-  font-family: var(--font-display);
-  font-size: 26px;
-  line-height: 1;
-  color: var(--ink);
-}
-.sc-dia.es-hoy .sc-cab b { background: var(--lima-claro); box-shadow: inset 0 0 0 2.5px var(--lima-texto); }
-.sc-cab em { padding: 1px 8px; border-radius: 99px; background: var(--lima-claro); font-style: normal; font-size: 11px; font-weight: 700; }
-.sc-clases { display: grid; gap: 12px; align-content: start; min-width: 0; }
-
-/* días sin clases: chiquitos y rayaditos, para que no estorben */
-.sc-dia.vacio-dia { padding-block: 8px; }
-.vacio-dia .sc-cab { grid-auto-flow: column; align-items: center; gap: 6px; }
-.vacio-dia .sc-cab small, .vacio-dia .sc-cab b { color: #ADA8A9; }
-.vacio-dia .sc-cab b { width: auto; height: auto; font-size: 18px; }
-.sc-nada {
-  margin: 0;
-  align-self: center;
-  padding: 8px 12px;
-  border-radius: 12px;
-  background: repeating-linear-gradient(135deg, transparent 0 7px, rgba(42, 38, 39, .045) 7px 9px);
-  color: #9E999A;
-  font-size: 14px;
-}
-
-/* la fichita de cada clase */
-.hficha {
-  position: relative;
-  display: grid;
-  gap: 10px;
-  padding: 16px 16px 16px 20px;
-  border-radius: 18px;
-  background: var(--blanco);
-  box-shadow: 0 1px 0 rgba(42, 38, 39, .04), 0 8px 20px -12px rgba(42, 38, 39, .28), inset 0 0 0 1.5px color-mix(in srgb, var(--c) 22%, transparent);
-  overflow: hidden;
-}
-/* la franja de color de su edad, como un evento en el calendario */
-.hficha::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 6px; background: var(--c); }
-.fc-hora {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  justify-self: start;
-  margin: 0;
-  padding: 5px 12px 5px 9px;
-  border-radius: 99px;
-  background: color-mix(in srgb, var(--c) 14%, white);
-  color: color-mix(in srgb, var(--c) 55%, #2A2627);
-  font-weight: 800;
-  font-size: 15px;
-}
-.fc-hora .ic { width: 17px; height: 17px; }
-.hficha h3 { margin: 2px 0 0; font-family: var(--font-display); font-size: 21px; line-height: 1.1; }
-.fc-edad {
-  justify-self: start;
-  margin-top: -4px;
-  font-size: 15px;
-  font-weight: 600;
-  color: var(--mute);
-}
-.fc-o { margin: 0; font-size: 13.5px; color: var(--mute); line-height: 1.35; }
-.fc-plata {
-  display: flex;
-  align-items: baseline;
-  flex-wrap: wrap;
-  gap: 4px 10px;
-  padding: 10px 12px;
-  border-radius: 14px;
-  background: var(--gris-claro, #F4F2F3);
-}
-.fc-plata > small { color: var(--mute); font-size: 13px; }
-.fc-precio { margin: 0; }
-.fc-precio b, .fc-precios b { font-family: var(--font-display); font-size: 20px; }
-.fc-precios { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 0; padding: 0; list-style: none; }
-.fc-precios li { display: flex; align-items: baseline; gap: 6px; }
-.fc-precios span { font-size: 13px; font-weight: 700; color: var(--mute); }
-.fc-cupos { display: grid; gap: 6px; }
-.fc-cupos small { font-size: 14px; color: var(--mute); }
-.fc-cupos b { color: var(--ink); }
-.fc-nota { display: flex; align-items: center; gap: 6px; margin: 0; font-size: 14px; color: var(--morado); }
-.fc-nota .ic { flex: none; width: 18px; height: 18px; }
-.fc-btn { justify-content: center; width: 100%; }
-.hficha.lleno { opacity: .8; }
-.motion .hficha { animation: aparecer .5s var(--ease-out) both; animation-delay: calc(var(--i, 0) * 60ms); }
-
-/* tablet: 3 días por fila */
-@media (min-width: 640px) {
-  .sc-dias { grid-template-columns: repeat(3, 1fr); }
-  .sc-dia, .sc-dia.vacio-dia { grid-template-columns: 1fr; align-content: start; padding: 14px 12px 16px; }
-  .sc-dia + .sc-dia { border-top: 0; }
-  .sc-dia { border-left: 1.5px solid var(--line); border-bottom: 1.5px solid var(--line); }
-  .sc-dia:nth-child(3n + 1) { border-left: 0; }
-  .sc-dias > .sc-dia:nth-last-child(-n + 3) { border-bottom: 0; }
-  .sc-cab, .vacio-dia .sc-cab { grid-auto-flow: column; justify-content: start; align-items: center; gap: 8px; padding: 0 4px; }
-  .vacio-dia .sc-cab b { font-size: 26px; }
-  .sc-cab b { width: 44px; height: 44px; }
-  .sc-nada { min-height: 80px; display: grid; place-items: center; }
-}
-/* compu ancha: la semana entera en una fila, como un calendario de pared */
-@media (min-width: 1100px) {
-  .sc-dias { grid-template-columns: repeat(6, 1fr); }
-  .sc-dia { border-bottom: 0; }
-  .sc-dia:nth-child(3n + 1) { border-left: 1.5px solid var(--line); }
-  .sc-dia:first-child { border-left: 0; }
-  .sc-cab, .vacio-dia .sc-cab { grid-auto-flow: row; justify-items: center; justify-content: stretch; }
-  .sc-nada { min-height: 160px; }
-  .hficha { padding: 14px 12px 14px 16px; }
-  .hficha h3 { font-size: 19px; }
-  .fc-hora { font-size: 13.5px; padding: 4px 10px 4px 8px; }
-  .fc-precios { flex-direction: column; }
-}
-/* ajustes: precios como dos cajitas (etiqueta arriba, monto abajo) y días vacíos parejos */
-.fc-precios { gap: 6px 18px; }
-.fc-precios li { flex-direction: column; align-items: flex-start; gap: 0; }
-.fc-plata > small { flex-basis: 100%; }
-.fc-hora { white-space: nowrap; }
-.vacio-dia .sc-cab { grid-auto-flow: row; }
-.sc-dia.vacio-dia.es-hoy .sc-cab b { width: 38px; height: 38px; font-size: 18px; color: var(--ink); }
-.sc-dia.vacio-dia .sc-cab small { color: #ADA8A9; }
-@media (min-width: 640px) {
-  .sc-dia.vacio-dia.es-hoy .sc-cab b { width: 44px; height: 44px; font-size: 26px; }
-}
-/* compu ancha: el calendario sale un poco más ancho que el texto, para que cada día respire */
-@media (min-width: 1100px) {
-  body[data-vista=horarios] .pagina { max-width: 1320px; }
-  .sc-dia { padding: 14px 10px 18px; }
-  .hficha { gap: 8px; }
-  .fc-o, .fc-nota { display: none; }
-  .fc-plata { padding: 8px 10px; }
-  .fc-precio b, .fc-precios b { font-size: 17px; }
-  .fc-cupos small { font-size: 13px; }
-  .fc-btn { padding-inline: 10px; font-size: 14px; white-space: nowrap; }
-}
-@media (min-width: 640px) and (max-width: 1099px) {
-  .vacio-dia .sc-cab { grid-auto-flow: column; }
-}
-
-/* días sin clase y días no escogidos: siempre se ven, en gris pero claritos */
-.sc-dia.vacio-dia .sc-cab small,
-.sc-dia.otro-dia .sc-cab small { color: #8F8A8B; }
-.sc-dia.vacio-dia .sc-cab b,
-.sc-dia.otro-dia .sc-cab b { color: #8F8A8B; font-size: 22px; }
-.sc-dia.vacio-dia, .sc-dia.otro-dia { background: #FAF9F9; }
-.sc-nada {
-  background: repeating-linear-gradient(135deg, #F1EFF0 0 7px, #E9E6E7 7px 9px);
-  color: #7F797A;
-  font-weight: 600;
-}
-.sc-ver {
-  align-self: center;
-  justify-self: start;
-  min-height: 44px;
-  padding: 8px 16px;
-  border: 2px dashed #CFCACB;
-  border-radius: 14px;
-  background: var(--blanco);
-  color: #6F696A;
-  font: inherit;
-  font-size: 14px;
-  font-weight: 700;
-  cursor: pointer;
-  transition: border-color .2s, color .2s;
-}
-.sc-ver:hover { border-color: var(--turquesa); color: var(--ink); }
-.sc-ver:focus-visible { outline: 3px solid var(--foco); outline-offset: 2px; }
-.sc-dia.otro-dia { padding-block: 8px; }
-.sc-dia.elegido { background: color-mix(in srgb, var(--turquesa) 7%, white); }
-.sc-dia.elegido .sc-cab b { background: var(--turquesa); color: var(--negro); }
-
-/* con un día escogido (tablet y compu): la semana en fila, el día escogido ancho y los demás angostos */
-@media (min-width: 640px) {
-  .semana-cal.un-dia .sc-dias { display: flex; }
-  .un-dia .sc-dia { flex: 1 1 0; min-width: 0; border: 0; border-left: 1.5px solid var(--line); }
-  .un-dia .sc-dia:first-child { border-left: 0; }
-  .un-dia .sc-dia.elegido { flex: 4 1 0; }
-  .un-dia .sc-dia.otro-dia .sc-cab { grid-auto-flow: row; justify-items: center; justify-content: stretch; }
-  .un-dia .sc-dia.otro-dia .sc-nada { min-height: 0; padding: 10px 6px; text-align: center; font-size: 13px; }
-  .un-dia .sc-ver { justify-self: stretch; padding: 8px 6px; font-size: 13px; }
-  .un-dia .sc-dia.elegido .sc-clases { grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)); }
-  .un-dia .sc-dia.elegido .sc-cab { grid-auto-flow: column; justify-content: start; }
-}
-@media (min-width: 1100px) {
-  .un-dia .elegido .fc-precios { flex-direction: row; }
-  .un-dia .elegido .fc-o, .un-dia .elegido .fc-nota { display: flex; }
-}
-
-/* "Sin clases": en rojo, que se note de una vez */
-.sc-nada {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  background: #FDECEC;
-  box-shadow: inset 0 0 0 1.5px #F4B5B5;
-  color: #C62828;
-  font-weight: 800;
-}
-.sc-nada .ic { flex: none; width: 16px; height: 16px; stroke-width: 3; }
-.sc-dia.vacio-dia .sc-cab small, .sc-dia.vacio-dia .sc-cab b { color: #D27A7A; }
-.sc-dia.vacio-dia { background: #FFF8F8; }
-
-/* "N clases · Ver": un botón turquesa bien visible para pasarse a ese día */
-.sc-ver {
-  display: inline-flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: 4px 6px;
-  border: 0;
-  background: var(--turquesa);
-  color: var(--negro);
-  box-shadow: 0 4px 0 #3A9592, 0 8px 16px -8px rgba(42, 38, 39, .4);
-  font-weight: 700;
-  transition: translate .15s, box-shadow .15s;
-}
-.sc-ver b { font-family: var(--font-display); font-size: 17px; }
-.sc-ver span { display: inline-flex; align-items: center; gap: 4px; font-weight: 800; }
-.sc-ver .ic { width: 16px; height: 16px; }
-.sc-ver:hover { color: var(--negro); translate: 0 -1px; box-shadow: 0 5px 0 #3A9592, 0 10px 18px -8px rgba(42, 38, 39, .45); }
-.sc-ver:active { translate: 0 3px; box-shadow: 0 1px 0 #3A9592; }
-.motion .sc-ver span .ic { animation: ver-empuja 1.6s ease-in-out infinite; }
-@keyframes ver-empuja { 0%, 60%, 100% { translate: 0 0; } 30% { translate: 3px 0; } }
-.sc-nada { background: #FCE2E2; box-shadow: inset 0 0 0 2px #EF9A9A; color: #B71C1C; }
 
 /* "¿Qué días viene?": cuadritos de check; el marcado se pone verde */
 .fc-dias { display: grid; gap: 8px; margin: 0; padding: 0; border: 0; min-width: 0; }
@@ -476,50 +128,118 @@
 .fc-dias legend { font-family: inherit; font-size: 14px; font-weight: 800; color: var(--ink); }
 .fc-dia input { min-height: 0; padding: 0; }
 
-/*
- * Tablet y compu: los días con clases se reparten el ancho y los días sin clases quedan como una
- * columnita angosta (antes cada día ocupaba lo mismo y en la tablet quedaban huecos enormes y las
- * fichas apretadas). Si no caben, bajan a otra fila; las rayitas entre días son el espacio entre ellas.
- */
-@media (min-width: 640px) {
-  .sc-dias {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 1.5px;
-    background: var(--line);
-    border-radius: 0 0 24px 24px;
-    overflow: hidden;
-  }
-  .sc-dia, .sc-dia.vacio-dia {
-    flex: 1 1 240px;
-    min-width: 0;
-    border: 0;
-    background: var(--card);
-    padding: 16px 14px 18px;
-  }
-  .sc-dia.vacio-dia { flex: 0 0 92px; background: #FAF9F9; padding-inline: 8px; }
-  .sc-dia.otro-dia:not(.vacio-dia) { flex: 0 0 132px; background: #FAF9F9; padding-inline: 10px; }
-  .semana-cal.un-dia .sc-dia.elegido { flex-basis: 100%; }
-  .sc-cab, .vacio-dia .sc-cab { grid-auto-flow: column; justify-content: start; justify-items: start; align-items: center; gap: 8px; padding: 0 4px; }
-  .vacio-dia .sc-cab, .otro-dia .sc-cab { grid-auto-flow: row; justify-content: center; justify-items: center; gap: 2px; }
-  .sc-nada {
-    min-height: 120px;
-    display: grid;
-    place-items: center;
-    align-content: center;
-    gap: 6px;
-    padding: 10px 4px;
-    text-align: center;
-    font-size: 13px;
-    line-height: 1.2;
-  }
-  .sc-nada .ic { width: 18px; height: 18px; }
-  /* en un día ancho (o el día escogido) las fichas se acomodan en columnas */
-  .sc-clases { grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); }
+/* ── Competitiva: ¿es nueva o ya entrena? (dos opciones grandes, como en la matrícula) ── */
+.pagina-nivel .opts { max-width: 640px; }
+.pagina-nivel .note { text-align: left; max-width: 640px; }
+
+/* ── Horarios: solo las fichas, una al lado de la otra (sin calendario) ──
+   En el cel van en fila y se pasan con el dedo (se asoma la siguiente); en tablet y compu se
+   acomodan a lo ancho, centradas. */
+.horario-fichas { display: grid; gap: 14px; }
+.fichas {
+  display: flex;
+  gap: 16px;
+  margin: 0 -20px;
+  padding: 6px 20px 18px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: 20px;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
 }
-/* con las fichas más anchas ya caben las notas (opciones de días y "ya está en este nivel") */
-@media (min-width: 1100px) {
-  .fc-o { display: block; }
-  .fc-nota { display: flex; }
-  .fc-precio b, .fc-precios b { font-size: 19px; }
+.fichas > .hficha { flex: 0 0 min(300px, 80vw); scroll-snap-align: start; }
+.fichas.una > .hficha { flex-basis: min(380px, 100%); }
+.fichas-pista { display: flex; align-items: center; gap: 6px; margin: -4px 0 0; font-size: 14px; font-weight: 700; color: var(--mute); }
+.fichas-pista .ic { width: 18px; height: 18px; color: var(--turquesa-texto); }
+.motion .fichas-pista .ic { animation: ver-empuja 1.6s ease-in-out infinite; }
+@keyframes ver-empuja { 0%, 60%, 100% { translate: 0 0; } 30% { translate: 4px 0; } }
+@media (min-width: 700px) {
+  .fichas { flex-wrap: wrap; justify-content: center; margin: 0; padding: 6px 0 10px; overflow: visible; }
+  .fichas > .hficha { flex: 0 1 300px; }
+  .fichas-pista { display: none; }
 }
+
+/* la ficha decorada: arriba una cabecera del color de su edad, con el nombre, la edad y los días */
+.hficha {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: 12px;
+  padding: 0 16px 16px;
+  border-radius: 24px;
+  background: var(--blanco);
+  box-shadow: 0 1px 0 rgba(42, 38, 39, .04), 0 14px 30px -16px rgba(42, 38, 39, .4), inset 0 0 0 1.5px color-mix(in srgb, var(--c) 30%, transparent);
+  overflow: hidden;
+}
+.fc-cab {
+  position: relative;
+  display: grid;
+  gap: 4px;
+  margin: 0 -16px;
+  padding: 18px 18px 16px;
+  background:
+    radial-gradient(70% 90% at 100% 0%, rgba(255, 255, 255, .35), transparent 60%),
+    radial-gradient(circle at 92% 120%, rgba(255, 255, 255, .22) 0 34px, transparent 35px),
+    var(--c);
+  color: var(--blanco);
+  overflow: hidden;
+}
+/* una estrellita de adorno, como las del inicio */
+.fc-cab::after {
+  content: "";
+  position: absolute;
+  right: 16px;
+  top: 14px;
+  width: 22px;
+  height: 22px;
+  background: rgba(255, 255, 255, .85);
+  clip-path: polygon(50% 0, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0 50%, 39% 39%);
+}
+.motion .fc-cab::after { animation: fc-destello 3s calc(var(--i, 0) * .4s) ease-in-out infinite; }
+@keyframes fc-destello { 0%, 70%, 100% { scale: 1; rotate: 0deg; } 82% { scale: 1.35; rotate: 45deg; } }
+.hficha .fc-cab h3 { margin: 0; padding-right: 30px; font-family: var(--font-display); font-size: 24px; line-height: 1.05; color: var(--blanco); text-shadow: 0 1px 2px rgba(0, 0, 0, .15); }
+.fc-cab .fc-edad { margin: 0; font-size: 15px; font-weight: 700; color: rgba(255, 255, 255, .95); }
+.fc-semana { display: flex; gap: 4px; margin: 6px 0 0; padding: 0; list-style: none; }
+.fc-semana li {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, .22);
+  color: rgba(255, 255, 255, .75);
+  font-size: 12px;
+  font-weight: 800;
+}
+.fc-semana li.si { background: var(--blanco); color: color-mix(in srgb, var(--c) 70%, #2A2627); box-shadow: 0 2px 0 rgba(0, 0, 0, .12); }
+.fc-horas { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.fc-horas li { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 15px; }
+.fc-horas .ic { flex: none; width: 18px; height: 18px; color: color-mix(in srgb, var(--c) 65%, #2A2627); }
+.fc-horas small { font-weight: 600; color: var(--mute); }
+.fc-o { margin: 0; font-size: 13.5px; color: var(--mute); line-height: 1.35; }
+.fc-plata {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--c) 9%, white);
+}
+.fc-plata > small { flex-basis: 100%; color: var(--mute); font-size: 13px; }
+.fc-precio { margin: 0; }
+.fc-precio b, .fc-precios b { font-family: var(--font-display); font-size: 22px; }
+.fc-precios { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 0; padding: 0; list-style: none; }
+.fc-precios li { display: flex; flex-direction: column; align-items: flex-start; }
+.fc-precios span { font-size: 13px; font-weight: 700; color: var(--mute); }
+.fc-cupos { display: grid; gap: 6px; }
+.fc-cupos small { font-size: 14px; color: var(--mute); }
+.fc-cupos b { color: var(--ink); }
+.fc-nota { display: flex; align-items: center; gap: 6px; margin: 0; font-size: 14px; color: var(--morado); }
+.fc-nota .ic { flex: none; width: 18px; height: 18px; }
+.fc-btn { justify-content: center; width: 100%; min-height: 50px; font-size: 16px; }
+.hficha.lleno { opacity: .8; }
+.motion .hficha { animation: aparecer .5s var(--ease-out) both; animation-delay: calc(var(--i, 0) * 70ms); }
+/* sin ningún día marcado, Matricular queda apagado */
+.fc-btn[aria-disabled=true] { opacity: .45; cursor: not-allowed; pointer-events: none; box-shadow: none; }
+.fc-precio [data-monto].salta { display: inline-block; animation: monto-salta .4s var(--ease-spring); }

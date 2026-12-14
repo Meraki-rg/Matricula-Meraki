@@ -2,53 +2,48 @@ import { CONTENIDO } from '../data/contenido.js';
 import { DIAS } from '../data/grupos.js';
 import { MODALIDADES } from '../data/modalidades.js';
 import { MATRICULA } from '../config/constants.js';
-import { abierto, edadTexto, filtrarGrupos, getGrupo, getModalidad, getSede, libres, ocupados, precioPorDias } from '../services/grupos.js';
+import { abierto, diasTexto, edadTexto, filtrarGrupos, getGrupo, getModalidad, getSede, horaDelDia, libres, ocupados, precioPorDias } from '../services/grupos.js';
 import { crc, esc, whatsapp } from '../utils/format.js';
 import { reducirMovimiento } from '../ui/movimiento.js';
-import { diasDeGrupo, guardarDiasDeGrupo, diaElegido, edadElegida, guardarDia, guardarEdad, guardarModalidad, modalidadElegida } from '../services/eleccion.js';
-import { colorEdad, HOY, MESES, rangoDe, rangos, semana, textoRango } from '../ui/edades.js';
+import { diasDeGrupo, guardarDiasDeGrupo, edadElegida, guardarEdad, guardarModalidad, guardarTipo, modalidadElegida } from '../services/eleccion.js';
+import { colorEdad, rangoDe, rangos, textoRango } from '../ui/edades.js';
 import { crearHistoria, historiaHTML } from '../ui/historia-modalidad.js';
 import { encabezado, guia } from './components.js';
 import { icono } from './icons.js';
 
 const H = CONTENIDO.horarios;
 
-/** Filtros de la pantalla (se conservan mientras no se recargue la página). */
-const filtro = { modalidad: 'recreativa', edad: null, dia: null, solo: false };
-
+/*
+ * Filtros de la pantalla (se conservan mientras no se recargue la página).
+ * tipo (solo Competitiva): 'nueva' → solo los grupos de las nuevas (Pre Nivel y Nivel 1), por edad;
+ * 'nivel' → ya entrena: todos los niveles, sin importar la edad (escoge el que le dio la entrenadora).
+ */
+const filtro = { modalidad: 'recreativa', edad: null, solo: false, tipo: null };
+const esComp = () => filtro.modalidad === 'competitiva';
+const tipo = () => (esComp() ? filtro.tipo : null);
 
 /*
- * Los horarios como el calendario de esta semana: una casilla grande por día (de lunes a sábado, a todo
- * lo ancho) y adentro las fichitas de las clases de ese día. Si dos clases caen el mismo día, quedan una
- * debajo de la otra en la casilla, como en un calendario. En el cel las casillas van una debajo de otra.
+ * Los horarios como fichas, una al lado de la otra (sin calendario): una ficha por grupo, decorada
+ * con el color de su edad, sus días y sus horas, la mensualidad, los cupos y el botón Matricular.
  */
 
-/** La hora de un grupo ese día (si tiene horarios distintos por día, la de ese día). */
-const horaDelDia = (g, dia) => g.tramos?.find((t) => t.dias.includes(dia))?.hora ?? g.hora;
-
-/** "Martes y jueves" (los días del grupo, para "puede venir uno o ambos"). */
-const nombresDias = (g) => {
-  const n = g.dias.map((d) => DIAS[d][2].toLowerCase());
-  return n.length > 1 ? `${n.slice(0, -1).join(', ')} y ${n.at(-1)}` : n[0];
-};
-
-/** Los días marcados de un grupo de "uno o ambos días": lo que ya escogió (aunque sea ninguno), o el día de esta casilla. */
-const diasMarcados = (g, dia) => {
+/** Los días marcados de un grupo de "uno o ambos días": lo que ya escogió (aunque sea ninguno), o todos. */
+const diasMarcados = (g) => {
   const guardados = diasDeGrupo(g.id);
-  return Array.isArray(guardados) ? g.dias.filter((d) => guardados.includes(d)) : [dia];
+  return Array.isArray(guardados) ? g.dias.filter((d) => guardados.includes(d)) : [...g.dias];
 };
 const escogeDias = (g) => g.o && g.dias.length > 1 && g.precios;
 const enlaceMatricula = (s, g, dias) =>
-  `#sede/${s.id}/matricula?modalidad=${g.modalidad}&grupo=${g.id}${dias ? `&dias=${dias.join(',')}` : ''}`;
+  `#sede/${s.id}/matricula?modalidad=${g.modalidad}&grupo=${g.id}${dias ? `&dias=${dias.join(',')}` : ''}${g.modalidad === 'competitiva' && tipo() ? `&tipo=${tipo()}` : ''}`;
 const etqDias = (n) => (n === 0 ? H.marqueDia : n === 1 ? 'al mes · por 1 día a la semana' : `al mes · por ${n} días a la semana`);
 
 /** El botón Matricular de una ficha: sin días marcados queda apagado. */
 const botonMatricular = (s, g, dias) => dias.length
-  ? `<a class="btn btn-chico fc-btn" data-matricular="${g.id}" href="${enlaceMatricula(s, g, dias)}">Matricular ${icono('derecha')}</a>`
-  : `<a class="btn btn-chico fc-btn" data-matricular="${g.id}" role="link" aria-disabled="true">Matricular ${icono('derecha')}</a>`;
+  ? `<a class="btn fc-btn" data-matricular="${g.id}" href="${enlaceMatricula(s, g, dias)}">Matricular ${icono('derecha')}</a>`
+  : `<a class="btn fc-btn" data-matricular="${g.id}" role="link" aria-disabled="true">Matricular ${icono('derecha')}</a>`;
 
-/* "¿Qué días viene?": un cuadrito por día; el de esta casilla ya viene marcado en verde y el otro es opcional. */
-function cuadritosDias(g, dia, marcados) {
+/* "¿Qué días viene?": un cuadrito por día (vienen marcados; puede quitar uno y paga menos). */
+function cuadritosDias(g, marcados) {
   return `
             <fieldset class="fc-dias" data-grupo="${g.id}">
               <legend>${esc(H.queDias)}</legend>
@@ -56,104 +51,102 @@ function cuadritosDias(g, dia, marcados) {
               <label class="fc-dia">
                 <input type="checkbox" value="${d}" ${marcados.includes(d) ? 'checked' : ''}>
                 <span class="fc-caja" aria-hidden="true">${icono('check')}</span>
-                <span class="fc-dia-txt"><b>${DIAS[d][2]}</b><small>${esc(horaDelDia(g, d))}${d === dia ? '' : ` · ${esc(H.opcional)}`}</small></span>
+                <span class="fc-dia-txt"><b>${DIAS[d][2]}</b><small>${esc(horaDelDia(g, d))}</small></span>
               </label>`).join('')}
             </fieldset>`;
 }
 
-function ficha(g, s, dia, r, n) {
+/** Las horas de la clase: una línea (o una por día, si cada día tiene su hora). */
+const horas = (g) => {
+  const filas = g.tramos ? g.tramos.map((t) => [t.hora, diasTexto(t.dias)]) : [[g.hora, diasTexto(g.dias, g.o)]];
+  return `<ul class="fc-horas">${filas.map(([hora, dias]) => `<li>${icono('reloj')} <span>${esc(hora)} <small>· ${esc(dias)}</small></span></li>`).join('')}</ul>`;
+};
+
+function ficha(g, s, r, n) {
   const k = r.findIndex(([a, b]) => a === g.min && b === g.max);
   const color = k < 0 ? '#8A68B8' : colorEdad(r, k);
   const abre = abierto(g);
   const quedan = libres(g);
   const pct = Math.min(100, Math.round((ocupados(g) / g.cupo) * 100));
-  const conDias = escogeDias(g) && libres(g) > 0;
-  const marcados = conDias ? diasMarcados(g, dia) : null;
+  const conDias = escogeDias(g) && quedan > 0;
+  const marcados = conDias ? diasMarcados(g) : null;
   const precios = conDias
     ? `<p class="fc-precio"><b data-monto>${crc(precioPorDias(g, Math.max(1, marcados.length)))}</b></p><small data-etq>${etqDias(marcados.length)}</small>`
     : g.precios
     ? `<ul class="fc-precios">${g.precios.map(([etq, monto]) => `<li><span>${esc(etq)}</span><b>${crc(monto)}</b></li>`).join('')}</ul>`
     : `<p class="fc-precio"><b>${crc(g.precio)}</b></p>`;
   // los niveles (de Nivel 2 en adelante) también se matriculan: en la matrícula se confirma que ya está en ese nivel
-  const accion = (abre ? '' : `<p class="fc-nota">${icono('trofeo')} ${esc(H.nivel)}</p>`) + (quedan
+  const nota = abre || tipo() === 'nivel' ? '' : `<p class="fc-nota">${icono('trofeo')} ${esc(H.nivel)}</p>`;
+  const accion = nota + (quedan
       ? `<div class="fc-cupos"><span class="meter"><i style="--w:${pct}%"></i></span><small>Quedan <b>${quedan}</b> de ${g.cupo} cupos</small></div>
-        ${conDias ? cuadritosDias(g, dia, marcados) : ''}
-        ${conDias ? botonMatricular(s, g, marcados) : `<a class="btn btn-chico fc-btn" data-matricular="${g.id}" href="${enlaceMatricula(s, g, null)}">Matricular ${icono('derecha')}</a>`}`
+        ${conDias ? cuadritosDias(g, marcados) : ''}
+        ${conDias ? botonMatricular(s, g, marcados) : `<a class="btn fc-btn" data-matricular="${g.id}" href="${enlaceMatricula(s, g, null)}">Matricular ${icono('derecha')}</a>`}`
       : `<div class="fc-cupos"><span class="meter"><i class="full" style="--w:100%"></i></span><small><b>Grupo lleno</b></small></div>
-        <a class="btn btn-chico ghost fc-btn" href="${whatsapp(CONTENIDO.contacto.whatsapp, `Hola, quisiera estar en lista de espera para ${g.nombre} (${s.nombre}).`)}" target="_blank" rel="noopener">${icono('whatsapp')} Lista de espera</a>`);
+        <a class="btn ghost fc-btn" href="${whatsapp(CONTENIDO.contacto.whatsapp, `Hola, quisiera estar en lista de espera para ${g.nombre} (${s.nombre}).`)}" target="_blank" rel="noopener">${icono('whatsapp')} Lista de espera</a>`);
   return `
-          <article class="hficha ${!quedan ? 'lleno' : ''} ${conDias && !marcados.length ? 'sin-dias' : ''}" style="--c:${color}; --i:${n}">
-            <p class="fc-hora">${icono('reloj')} ${esc(horaDelDia(g, dia))}</p>
-            <h3>${esc(g.nombre)}</h3>
-            <span class="fc-edad">${edadTexto(g)}</span>
-            ${g.o && g.dias.length > 1 && !conDias ? `<p class="fc-o">Puede venir ${nombresDias(g)}, o solo uno</p>` : ''}
+          <article role="listitem" class="hficha ${!quedan ? 'lleno' : ''} ${conDias && !marcados.length ? 'sin-dias' : ''}" style="--c:${color}; --i:${n}" aria-labelledby="fc-${g.id}">
+            <div class="fc-cab">
+              <h3 id="fc-${g.id}">${esc(g.nombre)}</h3>
+              <p class="fc-edad">${edadTexto(g)}</p>
+              <ul class="fc-semana" aria-label="Días: ${esc(diasTexto(g.dias, g.o))}">
+                ${Object.entries(DIAS).map(([id, [ini]]) => `<li class="${g.dias.includes(id) ? 'si' : ''}" aria-hidden="true">${ini}</li>`).join('')}
+              </ul>
+            </div>
+            ${horas(g)}
+            ${g.o && g.dias.length > 1 && !conDias ? `<p class="fc-o">Puede venir uno o ambos días</p>` : ''}
             ${g.horas ? `<p class="fc-o">${esc(g.horas)}</p>` : ''}
             <div class="fc-plata">${precios}${conDias ? '' : '<small>al mes</small>'}</div>
             ${accion}
           </article>`;
 }
 
+/** Los grupos que se ven: por modalidad y edad; en Competitiva, según si es nueva o ya entrena. */
+const gruposVisibles = (s) => filtrarGrupos(s.id, {
+  modalidad: filtro.modalidad,
+  edad: tipo() === 'nivel' ? null : filtro.edad,
+  soloIngreso: tipo() === 'nueva',
+});
+
 function lista(s) {
-  const grupos = filtrarGrupos(s.id, filtro);
+  const grupos = gruposVisibles(s);
   if (!grupos.length) return `<p class="vacio">${esc(H.vacio)}</p>`;
   const r = rangos(filtrarGrupos(s.id, { modalidad: filtro.modalidad }));
-  const f = semana();
-  // todos los días se ven siempre; con un día escogido, los demás quedan en gris y se pueden tocar
-  const todos = filtrarGrupos(s.id, { ...filtro, dia: null });
-  const dias = Object.entries(DIAS);
-  let n = 0;
   return `
-      <section class="semana-cal ${filtro.dia ? 'un-dia' : ''}" aria-label="${esc(H.estaSemana)}">
-        <div class="cal-top">
-          <span class="cal-aro" aria-hidden="true"></span><span class="cal-aro" aria-hidden="true"></span>
-          <b>${MESES[f.lun.getMonth()]}</b><small>${esc(H.estaSemana)}</small>
-        </div>
-        <div class="sc-dias">
-          ${dias.map(([id, [, abr, nombre]]) => {
-            const gs = todos.filter((g) => g.dias.includes(id));
-            const otro = filtro.dia && id !== filtro.dia;
-            const cls = [gs.length ? '' : 'vacio-dia', id === HOY ? 'es-hoy' : '', otro ? 'otro-dia' : '', filtro.dia === id ? 'elegido' : ''].join(' ');
-            return `
-          <div class="sc-dia ${cls}" role="group" aria-label="${nombre} ${f[id].getDate()}">
-            <div class="sc-cab">
-              <small>${abr}</small><b>${f[id].getDate()}</b>
-              ${id === HOY ? `<em>${esc(H.hoy)}</em>` : ''}
-            </div>
-            <div class="sc-clases">
-              ${!gs.length ? `<p class="sc-nada">${icono('cerrar')} ${esc(H.sinClases)}</p>`
-                : otro ? `<button type="button" class="sc-ver" data-ver-dia="${id}"><b>${gs.length}</b> ${gs.length === 1 ? 'clase' : 'clases'} <span>${esc(H.verDia)} ${icono('derecha')}</span></button>`
-                : gs.map((g) => ficha(g, s, id, r, n++)).join('')}
-            </div>
-          </div>`;
-          }).join('')}
-        </div>
-      </section>` + pieLista();
+      <div class="fichas ${grupos.length === 1 ? 'una' : ''}" role="list">
+        ${grupos.map((g, n) => ficha(g, s, r, n)).join('')}
+      </div>
+      ${grupos.length > 1 ? `<p class="fichas-pista">${esc(H.desliza)} ${icono('derecha')}</p>` : ''}` + pieLista();
 }
 
 const pieLista = () => `
-  <p class="nota-precios">${icono('check')} <span>Matrícula <b>${crc(MATRICULA)}</b> · ${esc(CONTENIDO.precios.iva)}${filtro.modalidad === 'competitiva' ? ` · ${esc(H.niveles)}` : ''}</span></p>`;
+  <p class="nota-precios">${icono('check')} <span>Matrícula <b>${crc(MATRICULA)}</b> · ${esc(CONTENIDO.precios.iva)}${esComp() && tipo() !== 'nivel' ? ` · ${esc(H.niveles)}` : ''}</span></p>`;
 
 /*
- * "Su búsqueda": la edad y el día que escogió en sus páginas, como dos tarjetitas que llevan a cambiarlos
- * (y una X para quitarlos). Las columnas de edades y el calendario viven en sus propias páginas.
+ * "Su búsqueda": la edad que escogió (o, si ya entrena en competitiva, eso), como una tarjetita que
+ * lleva a cambiarla (y una X para quitar la edad).
  */
 function busqueda(s) {
-  const r = rangos(filtrarGrupos(s.id, { modalidad: filtro.modalidad }));
-  const rg = filtro.edad == null ? null : rangoDe(filtro.edad, r);
-  const edadTxt = filtro.edad == null ? H.edadTodas : rg ? textoRango(rg) : `${filtro.edad} años`;
-  const diaTxt = filtro.dia ? `${DIAS[filtro.dia][2]} ${semana()[filtro.dia].getDate()}` : H.diaCualquiera;
   const q = `?modalidad=${filtro.modalidad}`;
-  const chip = (href, ic, etq, txt, quitar) => `
-        <div class="bq-chip ${quitar ? 'bq-lleno' : ''}">
+  const chip = (href, ic, etq, txt, quitar, lleno = quitar) => `
+        <div class="bq-chip ${lleno ? 'bq-lleno' : ''}">
           <a href="${href}"><span class="bq-ic">${icono(ic)}</span><span class="bq-txt"><small>${esc(etq)}</small><b>${esc(txt)}</b></span></a>
           ${quitar ? `<button type="button" class="bq-quitar" data-quitar="${quitar}" aria-label="${esc(H.quitar)}: ${esc(etq)}">${icono('cerrar')}</button>` : ''}
         </div>`;
+  if (tipo() === 'nivel') {
+    return `
+    <div class="busqueda" role="group" aria-label="${esc(H.busqueda)}">
+      <p class="filtro-label">${esc(H.busqueda)}</p>
+      <div class="bq-chips">${chip(`#sede/${s.id}/nivel?modalidad=competitiva`, 'trofeo', H.nivelCambiar, H.nivelChip, '', true)}</div>
+    </div>`;
+  }
+  const r = rangos(filtrarGrupos(s.id, { modalidad: filtro.modalidad, soloIngreso: tipo() === 'nueva' }));
+  const rg = filtro.edad == null ? null : rangoDe(filtro.edad, r);
+  const edadTxt = filtro.edad == null ? H.edadTodas : rg ? textoRango(rg) : `${filtro.edad} años`;
   return `
     <div class="busqueda" role="group" aria-label="${esc(H.busqueda)}">
       <p class="filtro-label">${esc(H.busqueda)}</p>
       <div class="bq-chips">
         ${chip(`#sede/${s.id}/edad${q}`, 'sonrisa', H.edad, edadTxt, filtro.edad != null ? 'edad' : '')}
-        ${chip(`#sede/${s.id}/dia${q}`, 'calendario', H.dia, diaTxt, filtro.dia ? 'dia' : '')}
       </div>
     </div>`;
 }
@@ -242,7 +235,9 @@ export const vistaHorarios = {
     // ?solo=1 (desde la hoja de una modalidad): solo los horarios de esa modalidad, sin cambiar a la otra
     filtro.solo = Boolean(query.solo) && Boolean(getModalidad(query.modalidad));
     filtro.edad = edadElegida();
-    filtro.dia = diaElegido();
+    // Competitiva: ¿nueva o ya entrena? (viene de la pantalla de nivel o de la edad)
+    filtro.tipo = ['nueva', 'nivel'].includes(query.tipo) ? query.tipo : null;
+    if (filtro.tipo) guardarTipo(filtro.tipo);
   },
   html({ sede }) {
     const s = getSede(sede);
@@ -257,9 +252,9 @@ export const vistaHorarios = {
       return `
       <div class="pagina">
         ${guia('horarios')}
-        ${encabezado({ kicker: `Sede ${s.nombre}`, titulo: `${H.titulo} · ${m.horarios}`, texto: H.textoSolo, extra: solo })}
+        ${encabezado({ kicker: `Sede ${s.nombre}`, titulo: `${H.titulo} · ${m.horarios}`, texto: tipo() === 'nivel' ? H.textoNivel : H.textoSolo, extra: solo })}
         <div class="filtros" data-filtros>${filtros(s)}</div>
-        <div class="horario-semana" data-lista aria-live="polite">${lista(s)}</div>
+        <div class="horario-fichas" data-lista aria-live="polite">${lista(s)}</div>
         <dialog class="menu-sede aviso-edad" aria-labelledby="t-aviso-edad" data-aviso-edad></dialog>
       </div>`;
     }
@@ -274,7 +269,7 @@ export const vistaHorarios = {
         ${guia('horarios')}
         ${encabezado({ kicker: `Sede ${s.nombre}`, titulo: H.titulo, texto: H.texto, extra: seg })}
         <div class="filtros" data-filtros>${filtros(s)}</div>
-        <div class="horario-semana" data-lista aria-live="polite">${lista(s)}</div>
+        <div class="horario-fichas" data-lista aria-live="polite">${lista(s)}</div>
         <dialog class="menu-sede aviso-edad" aria-labelledby="t-aviso-edad" data-aviso-edad></dialog>
       </div>`;
   },
@@ -381,7 +376,6 @@ export const vistaHorarios = {
       const marcados = [...caja1.querySelectorAll('input:checked')].map((i) => i.value);
       const dias = g.dias.filter((d) => marcados.includes(d));
       guardarDiasDeGrupo(g.id, dias);
-      // el mismo grupo sale en la casilla de cada uno de sus días: se actualizan todas
       for (const fs of caja.querySelectorAll(`.fc-dias[data-grupo="${g.id}"]`)) {
         fs.querySelectorAll('input').forEach((i) => { i.checked = dias.includes(i.value); });
         const f = fs.closest('.hficha');
@@ -403,20 +397,12 @@ export const vistaHorarios = {
       }
     });
 
-    // tocar otro día del calendario: se cambia a ese día
-    caja.addEventListener('click', (e) => {
-      const b = e.target.closest('[data-ver-dia]');
-      if (!b) return;
-      filtro.dia = b.dataset.verDia;
-      guardarDia(filtro.dia);
-      refrescar(true);
-    });
-
-    // quitar la edad o el día de la búsqueda
+    // quitar la edad de la búsqueda
     cajaFiltros.addEventListener('click', (e) => {
       const q = e.target.closest('[data-quitar]');
       if (!q) return;
-      if (q.dataset.quitar === 'edad') { filtro.edad = null; guardarEdad(null); } else { filtro.dia = null; guardarDia(null); }
+      filtro.edad = null;
+      guardarEdad(null);
       refrescar(true);
     });
 

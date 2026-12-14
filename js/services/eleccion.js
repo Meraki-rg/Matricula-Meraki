@@ -42,6 +42,11 @@ export const edadElegida = () => { const v = leer(CLAVE_EDAD); return v == null 
 export const guardarDia = (d) => escribir(CLAVE_DIA, d);
 export const diaElegido = () => leer(CLAVE_DIA) || null;
 
+// Competitiva: si la atleta es nueva ('nueva') o ya entrena con Meraki ('nivel'). null = no se sabe.
+const CLAVE_TIPO = 'meraki-tipo-atleta';
+export const guardarTipo = (t) => escribir(CLAVE_TIPO, ['nueva', 'nivel'].includes(t) ? t : null);
+export const tipoAtleta = () => { const v = leer(CLAVE_TIPO); return ['nueva', 'nivel'].includes(v) ? v : null; };
+
 // Los días que escogió para un grupo de "uno o ambos días" (competitiva), para llevarlos a la matrícula.
 const CLAVE_DIAS = 'meraki-dias-grupo';
 export function diasDeGrupo(grupo) {

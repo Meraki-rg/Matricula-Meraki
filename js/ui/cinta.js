@@ -576,8 +576,8 @@ export function crearCinta(hero, { intro = false, alTerminarIntro, listo } = {})
     const l = Math.hypot(hx - qx, hy - qy) || 1;
     const ux = (hx - qx) / l;
     const uy = (hy - qy) / l;
-    const lv = Math.max(30, Math.min(62, Math.min(w, h) * 0.085));
-    const lm = lv * 0.36;
+    const lv = Math.max(46, Math.min(96, Math.min(w, h) * 0.13)); // el palito, largo
+    const lm = Math.min(24, lv * 0.26); // el mango, corto
     const f = (v) => v.toFixed(1);
     const fin = [hx + ux * lv, hy + uy * lv];
     const ini = [fin[0] - ux * lm, fin[1] - uy * lm];

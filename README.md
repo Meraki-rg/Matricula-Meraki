@@ -10,7 +10,9 @@ Sitio de matrícula para las familias de la academia (sedes **Naranjo** y **San 
 | `#sedes` | Escoger sede |
 | `#sede/naranjo` | Menú de la sede: Ubicación, Modalidades, Horarios y Matricular |
 | `#sede/:id/ubicacion` | Dirección, botones a Google Maps / Waze / WhatsApp y mapa a pedido |
-| `#sede/:id/horarios?modalidad=competitiva` | Grupos por modalidad, filtros por edad y día, cupos |
+| `#sede/:id/nivel` | Solo Competitiva: ¿es nueva o ya entrena? (ya entrena → todos los niveles) |
+| `#sede/:id/edad` · `?e=` | Las columnas de edades con Kiki y el «¡Perfecto!» con el botón «Ver horarios» |
+| `#sede/:id/horarios?modalidad=competitiva` | Fichas de los grupos una al lado de la otra (sin calendario), filtro por edad, cupos |
 | `#sede/:id/modalidades` · `#modalidades` | Recreativa vs Competitiva + mini test "¿No sabe cuál escoger?" |
 | `#sede/:id/matricula` | Matrícula con la sede ya escogida (pasos: modalidad → edad con Kiki → grupo → correo → reglamento → sus datos → grupal (solo Competitiva) → su grupo → atleta → familia → fotos → pago). Desde Horarios (`?grupo=…&dias=…`) se salta hasta «correo» |
 | `#matricula` | Matrícula completa, empezando por la sede |
@@ -70,6 +72,6 @@ O con la extensión **Live Server** de VS Code (clic derecho en `index.html` →
 
 ## Notas
 
-- **Fuentes:** Mont Heavy y Mont ExtraLight son versiones *DEMO*; las letras con tilde, ñ, ¿ ¡ se muestran con la fuente del sistema. Para usar la tipografía completa hay que comprar la licencia.
+- **Fuentes:** Mont Heavy, Mont ExtraLight y Eyeful son versiones *DEMO* y no traen tildes ni ¿ ¡. Para que no se note el cambio de letra, `js/ui/tipografia.js` quita el ¿ ¡ y las tildes solo en el texto que va con esas letras (la ñ se deja). Con la licencia completa se quita `initTipografia()` de `js/main.js`.
 - **Datos:** horarios y precios 2027 tomados de los Excel «MERAKI HORARIO N/SR 2027» de la academia; los cupos iniciales (`ocup` en `js/data/grupos.js`) todavía son de ejemplo y a eso se le suman las matrículas reales. Las matrículas y los comprobantes se guardan en **Supabase**: ver [`supabase/LEEME.md`](supabase/LEEME.md). La academia las ve y descarga en Excel desde una página aparte, en el repo **Meraki-Admin** (https://yocxanychaves.github.io/Meraki-Admin/); esta página no tiene ningún enlace hacia esa. Si `SUPABASE` queda vacío, solo se guardan en el navegador (`localStorage`).
 - `recursos_meraki/` contiene los originales de marca (pesados); el sitio solo usa `assets/`.

@@ -20,7 +20,7 @@ const inicial = () => ({
   /** El comprobante del SINPE: { nombre, tipo, datos (data: URL) }. */
   comprobante: null,
   /** Lo que ya viene escogido desde la navegación (y por eso se salta en el asistente). */
-  fijos: { sede: false, modalidad: false, grupo: false },
+  fijos: { sede: false, modalidad: false, grupo: false, camino: false },
   /** Dirección de la última transición entre pasos: 'adelante' | 'atras'. */
   dir: 'adelante',
   celebrado: false,
@@ -33,7 +33,8 @@ export function resetState() {
 }
 
 /** Viene de Horarios con un grupo de nivel (no es para nuevas): hay que confirmar que ya está en ese nivel. */
-export const confirmaNivel = () => state.fijos.grupo && !abierto(getGrupo(state.grupo) ?? {});
+// (si ya contestó en el recorrido que ya entrena, no se vuelve a preguntar)
+export const confirmaNivel = () => state.fijos.grupo && !state.fijos.camino && !abierto(getGrupo(state.grupo) ?? {});
 
 /** Pasos que el asistente muestra, según lo que ya viene escogido, la modalidad y si es nueva o ya entrena. */
 export const pasosActivos = () => {
@@ -59,7 +60,8 @@ export const indicePaso = (id) => pasosActivos().findIndex((p) => p.id === id);
  * conserva lo que ya había escrito (si vuelve a escoger la edad y el grupo no tiene que escribir todo
  * otra vez); si no cambia nada, conserva el avance.
  */
-export function prepararMatricula({ sede = null, modalidad = null, grupo = null, dias = null } = {}) {
+export function prepararMatricula({ sede = null, modalidad = null, grupo = null, dias = null, tipo = null } = {}) {
+  if (modalidad !== 'competitiva' || !['nueva', 'nivel'].includes(tipo)) tipo = null;
   const termino = pasoActual() === 'exito';
   const cambia =
     state.fijos.sede !== !!sede ||
@@ -69,6 +71,8 @@ export function prepararMatricula({ sede = null, modalidad = null, grupo = null,
     state.fijos.grupo !== !!grupo ||
     (grupo && state.grupo !== grupo) ||
     (dias && String(state.dias) !== String(dias)) ||
+    state.fijos.camino !== !!tipo ||
+    (tipo && state.camino !== tipo) ||
     termino;
   if (!cambia) return;
   const datos = termino ? {} : state.datos;
@@ -87,6 +91,11 @@ export function prepararMatricula({ sede = null, modalidad = null, grupo = null,
     state.grupo = grupo;
     state.dias = dias;
     state.fijos.grupo = true;
+  }
+  if (tipo) {
+    // ya contestó en el recorrido si es nueva o ya entrena
+    state.camino = tipo;
+    state.fijos.camino = true;
   }
 }
 

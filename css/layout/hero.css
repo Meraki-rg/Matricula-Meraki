@@ -70,7 +70,7 @@
 .varilla { transition: opacity .4s; }
 .varilla line { stroke-linecap: round; }
 .varilla-palo { stroke: #A9A6A7; stroke-width: 3.5; }
-.varilla-mango { stroke: var(--turquesa); stroke-width: 8; } /* el mango, por donde se agarra */
+.varilla-mango { stroke: var(--turquesa); stroke-width: 5.5; } /* el mango, por donde se agarra */
 
 /* contenido */
 .hero-in {
@@ -111,14 +111,14 @@
 .hero-hola {
   margin: 0 0 -6px;
   font-family: var(--font-fun);
-  font-size: clamp(30px, 8vw, 46px);
+  font-size: clamp(42px, 11.5vw, 60px);
   line-height: 1;
   color: var(--morado);
   rotate: -5deg;
 }
 
 .hero h1 {
-  font-size: clamp(30px, 8.4vw, 42px);
+  font-size: clamp(25px, 6.8vw, 35px);
   line-height: 1;
   text-wrap: balance;
 }
@@ -353,8 +353,8 @@ body:not(.hero-visible) .hero :is(*, *::before, *::after) { animation-play-state
   .hero-in { max-width: 580px; gap: 20px; }
   .hero-logo { height: clamp(170px, 20svh, 250px); margin-bottom: 34px; }
   .hero-texto { gap: 14px; padding: 34px 40px 30px; border-radius: 36px; }
-  .hero-hola { font-size: 52px; }
-  .hero h1 { font-size: 50px; }
+  .hero-hola { font-size: 68px; }
+  .hero h1 { font-size: 42px; }
   .hero-lead { font-size: 18px; }
   .hero-pregunta { font-size: 26px; }
   .hero-ctas { max-width: 420px; margin-top: 38px; gap: 32px; }
@@ -371,8 +371,8 @@ body:not(.hero-visible) .hero :is(*, *::before, *::after) { animation-play-state
   }
   .hero-logo { height: clamp(240px, 52svh, 440px); margin: 0; justify-self: center; }
   .hero-texto { gap: 12px; padding: 30px 38px 26px; border-radius: 34px; }
-  .hero-hola { font-size: 48px; }
-  .hero h1 { font-size: clamp(38px, 4.2vw, 48px); }
+  .hero-hola { font-size: 64px; }
+  .hero h1 { font-size: clamp(32px, 3.5vw, 40px); }
   .hero-lead { font-size: 17px; }
   .hero-pregunta { font-size: 24px; }
   .hero-ctas { margin-top: 32px; gap: 30px; }

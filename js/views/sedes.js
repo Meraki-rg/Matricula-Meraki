@@ -4,8 +4,12 @@ import { getModalidad } from '../services/grupos.js';
 import { encabezado, guia } from './components.js';
 import { mapaHTML, montarMapa } from '../ui/mapa-sedes.js';
 
-// con ?horarios=<modalidad> (ya escogió modalidad) cada sede sigue el recorrido: edad → día → horarios
-const destino = (s, horarios) => (horarios ? `#sede/${s.id}/edad?modalidad=${horarios}` : `#sede/${s.id}`);
+// con ?horarios=<modalidad> (ya escogió modalidad) cada sede sigue el recorrido: (nivel →) edad → horarios
+const destino = (s, horarios) => {
+  if (!horarios) return `#sede/${s.id}`;
+  if (horarios === 'competitiva') return `#sede/${s.id}/nivel?modalidad=competitiva`;
+  return `#sede/${s.id}/edad?modalidad=${horarios}`;
+};
 export const vistaSedes = {
   id: 'sedes',
   nivel: 1,

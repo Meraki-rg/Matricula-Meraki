@@ -1,27 +1,35 @@
 import { CONTENIDO } from '../data/contenido.js';
-import { DIAS } from '../data/grupos.js';
-import { diaElegido, edadElegida, guardarDia, guardarEdad, modalidadElegida } from '../services/eleccion.js';
-import { filtrarGrupos, getModalidad, getSede } from '../services/grupos.js';
-import { colorEdad, columnasEdad, HOY, kikiHTML, MESES, numRango, rangoDe, rangos, semana, tamKiki, textoRango } from '../ui/edades.js';
+import { edadElegida, guardarEdad, guardarTipo, modalidadElegida, tipoAtleta } from '../services/eleccion.js';
+import { edadTexto, filtrarGrupos, getModalidad, getSede } from '../services/grupos.js';
+import { colorEdad, columnasEdad, kikiHTML, numRango, rangoDe, rangos, tamKiki, textoRango } from '../ui/edades.js';
 import { reducirMovimiento } from '../ui/movimiento.js';
-import { esc } from '../utils/format.js';
-import { encabezado, guia } from './components.js';
+import { esc, whatsapp } from '../utils/format.js';
+import { encabezado, guia, imagen } from './components.js';
 import { icono } from './icons.js';
 
 /*
- * El recorrido después de escoger la sede, una cosa por pantalla para que no se sature:
+ * El recorrido después de escoger la sede, una cosa por pantalla y con botones (como la matrícula):
+ *   #sede/:id/nivel          → Competitiva: ¿es nueva o ya entrena con Meraki?
+ *                               (ya entrena → los horarios de todos los niveles, para escoger el suyo)
  *   #sede/:id/edad          → las columnas de edades, grandotas
- *   #sede/:id/edad?e=5      → "¡Perfecto!": confirma la edad (como la de la modalidad)
- *   #sede/:id/dia           → el calendario de la semana, pensado para el cel
- *   y de ahí a #sede/:id/horarios, que junta todo.
+ *   #sede/:id/edad?e=5      → "¡Perfecto!": confirma la edad y lleva a «Ver horarios»
+ *   y de ahí a #sede/:id/horarios, que muestra solo las fichas de los grupos que le tocan.
  * La modalidad viene en ?modalidad= o es la que escogió.
  */
 const T = CONTENIDO.edadDia;
+const N = CONTENIDO.formulario.nivel;
 
 const modDe = (query = {}) => getModalidad(query.modalidad) ?? getModalidad(modalidadElegida()) ?? getModalidad('recreativa');
 const conMod = (m) => `modalidad=${m.id}`;
 const kicker = (s, m) => `Sede ${s.nombre} · ${m.horarios}`;
 const espera = (ms) => (reducirMovimiento() ? 0 : ms);
+const comp = (m) => m.id === 'competitiva';
+/** Los grupos donde se puede escoger por edad: en Competitiva, solo los de las nuevas (Pre Nivel y Nivel 1). */
+const gruposEdad = (s, m, edad) => filtrarGrupos(s.id, { modalidad: m.id, edad, soloIngreso: comp(m) });
+
+/** Los horarios que siguen: en Competitiva llevan si es nueva o ya entrena (para no volver a preguntarlo). */
+export const enlaceHorarios = (sede, m, tipo = null) =>
+  `#sede/${sede}/horarios?${conMod(m)}&solo=1${comp(m) && tipo ? `&tipo=${tipo}` : ''}`;
 
 /** Un brinquito de Kiki en la columna tocada. */
 function brinca(col) {
@@ -32,24 +40,82 @@ function brinca(col) {
   kiki.classList.add('brinca');
 }
 
+// ── Competitiva: ¿nueva o ya entrena? ──
+const entradas = (s) =>
+  filtrarGrupos(s.id, { modalidad: 'competitiva', soloIngreso: true }).map((g) => `${g.nombre} (${edadTexto(g)})`).join(' o ');
+
+export const vistaNivel = {
+  id: 'nivel',
+  nivel: 2.8,
+  titulo: ({ sede }) => `Nivel · Sede ${getSede(sede).nombre}`,
+  padre: ({ sede }) => [`#sedes?horarios=competitiva`, 'Sedes'],
+  html({ sede }) {
+    const s = getSede(sede);
+    const m = getModalidad('competitiva');
+    const t = (x) => x.replaceAll('{entradas}', entradas(s));
+    const sel = tipoAtleta();
+    const opcion = (tipo, [titulo, texto], dibujo, tono) => `
+        <button class="opt opt-grande opt-nivel tono-${tono}" type="button" data-nivel-tipo="${tipo}" aria-pressed="${sel === tipo}">
+          <span class="opt-img">${imagen(dibujo)}</span>
+          <b>${esc(titulo)}</b>
+          <small>${esc(t(texto))}</small>
+          <span class="opt-check">${icono('check')}</span>
+        </button>`;
+    const pregunta = whatsapp(CONTENIDO.contacto.whatsapp, N.preguntarMsj.replace('{sede}', s.nombre));
+    return `
+      <div class="pagina pagina-nivel">
+        ${guia('nivel')}
+        ${encabezado({ kicker: kicker(s, m), titulo: N.titulo, texto: N.texto })}
+        <div class="opts">
+          ${opcion('nueva', N.nueva, 'aro', 'turquesa')}
+          ${opcion('nivel', N.yaEntrena, 'cinta', 'morado')}
+        </div>
+        <p class="note">${esc(N.noSabe)} <a href="${pregunta}" target="_blank" rel="noopener">${esc(N.preguntar)}</a></p>
+      </div>`;
+  },
+  montar(root, { sede }) {
+    const m = getModalidad('competitiva');
+    let t = 0;
+    const alTocar = (e) => {
+      const b = e.target.closest('[data-nivel-tipo]');
+      if (!b) return;
+      const tipo = b.dataset.nivelTipo;
+      guardarTipo(tipo);
+      root.querySelectorAll('[data-nivel-tipo]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      clearTimeout(t);
+      // nueva → escoge la edad; ya entrena → los niveles (su edad no importa: va donde la ubicó la entrenadora)
+      if (tipo === 'nivel') guardarEdad(null);
+      const ir = tipo === 'nueva' ? `#sede/${sede}/edad?${conMod(m)}` : enlaceHorarios(sede, m, 'nivel');
+      t = setTimeout(() => { location.hash = ir; }, espera(450));
+    };
+    root.addEventListener('click', alTocar);
+    return () => { clearTimeout(t); root.removeEventListener('click', alTocar); };
+  },
+};
+
 // ── Edad: las columnas ──
 export const vistaEdad = {
   id: 'edad',
   nivel: 3,
   titulo: ({ sede }) => `Edad · Sede ${getSede(sede).nombre}`,
-  padre: ({ sede }) => [`#sede/${sede}`, `Sede ${getSede(sede).nombre}`],
+  padre: ({ sede, query }) => (comp(modDe(query)) ? [`#sede/${sede}/nivel?modalidad=competitiva`, 'Nivel'] : [`#sede/${sede}`, `Sede ${getSede(sede).nombre}`]),
+  entrar({ query }) {
+    if (comp(modDe(query))) guardarTipo('nueva'); // a esta pantalla solo llegan las nuevas
+  },
   html({ sede, query }) {
     const s = getSede(sede);
     const m = modDe(query);
-    const r = rangos(filtrarGrupos(s.id, { modalidad: m.id }));
+    const r = rangos(gruposEdad(s, m));
+    const e = edadElegida();
+    const sel = e == null ? null : rangoDe(e, r)?.[0] ?? null;
     return `
       <div class="pagina pagina-edad">
         ${guia('edad')}
         ${encabezado({ kicker: kicker(s, m), titulo: T.edadTitulo, texto: T.edadTexto })}
         <div class="edades edades-grande" role="group" aria-label="${esc(T.edadTitulo)}">
-          ${columnasEdad(r, edadElegida())}
+          ${columnasEdad(r, sel)}
         </div>
-        <a class="edad-saltar" href="#sede/${s.id}/dia?${conMod(m)}" data-todas>${esc(T.todas)} ${icono('derecha')}</a>
+        <a class="edad-saltar" href="${enlaceHorarios(s.id, m, 'nueva')}" data-todas>${esc(T.todas)} ${icono('derecha')}</a>
       </div>`;
   },
   montar(root, { sede, query }) {
@@ -80,14 +146,11 @@ export const vistaEdadOk = {
   html({ sede, query }) {
     const s = getSede(sede);
     const m = modDe(query);
-    const r = rangos(filtrarGrupos(s.id, { modalidad: m.id }));
+    const r = rangos(gruposEdad(s, m));
     const e = Number(query.e);
     const rg = rangoDe(e, r) ?? [e, e];
     const k = Math.max(0, r.findIndex((x) => x === rangoDe(e, r)));
-    const grupos = filtrarGrupos(s.id, { modalidad: m.id, edad: e });
-    const conClase = new Set(grupos.flatMap((g) => g.dias));
-    const f = semana();
-    const n = grupos.length;
+    const n = gruposEdad(s, m, e).length;
     return `
       <div class="pagina pagina-elegida">
         ${guia('edad')}
@@ -100,18 +163,11 @@ export const vistaEdadOk = {
             <span class="elegida-check">${icono('check')}</span>
           </div>
           <p class="eo-txt">${T.okGrupos.replace('{n}', `<b>${n} ${n === 1 ? 'grupo' : 'grupos'}</b>`).replace('{modalidad}', esc(m.horarios)).replace('{edad}', esc(textoRango(rg))).replace('{sede}', esc(s.nombre))}</p>
-          <div class="cal-mini eo-semana">
-            <span class="cal-mini-top" aria-hidden="true"><i></i><i></i></span>
-            <ul class="dias dias-cal" aria-label="${esc(T.okDias)}">
-              ${Object.entries(DIAS).map(([id, [ini, , nombre]]) =>
-                `<li class="${conClase.has(id) ? 'si' : ''} ${id === HOY ? 'hoy-dia' : ''}" title="${nombre}"><small aria-hidden="true">${ini}</small><b aria-hidden="true">${f[id].getDate()}</b><span class="sr">${conClase.has(id) ? nombre : ''}</span></li>`).join('')}
-            </ul>
-          </div>
 
           <div class="elegida-sigue">
             <p class="kicker">${esc(CONTENIDO.elegida.sigueKicker)}</p>
             <h2 id="t-sigue">${esc(T.okSigue)}</h2>
-            <a class="btn btn-grande elegida-ir" href="#sede/${s.id}/dia?${conMod(m)}">${icono('calendario')} ${esc(T.okBoton)} ${icono('derecha')}</a>
+            <a class="btn btn-grande elegida-ir" href="${enlaceHorarios(s.id, m, 'nueva')}">${icono('calendario')} ${esc(T.okBoton)} ${icono('derecha')}</a>
             <a class="elegida-cambiar" href="#sede/${s.id}/edad?${conMod(m)}">${esc(T.okCambiar)}</a>
           </div>
           <p class="elegida-guardada">${icono('check')} ${esc(T.okGuardada)}</p>
@@ -124,70 +180,5 @@ export const vistaEdadOk = {
       if (kiki && !reducirMovimiento()) kiki.classList.add('brinca');
     }, 500);
     return () => clearTimeout(t);
-  },
-};
-
-/** La hora de un grupo ese día (si tiene horarios distintos por día, la de ese día). */
-const horaDelDia = (g, dia) => g.tramos?.find((t) => t.dias.includes(dia))?.hora ?? g.hora;
-
-// ── Día: el calendario de la semana, como agenda (cómodo en el cel) ──
-export const vistaDia = {
-  id: 'dia',
-  nivel: 4,
-  titulo: ({ sede }) => `Día · Sede ${getSede(sede).nombre}`,
-  padre: ({ sede, query }) => [`#sede/${sede}/edad?${conMod(modDe(query))}`, 'Edad'],
-  html({ sede, query }) {
-    const s = getSede(sede);
-    const m = modDe(query);
-    const e = edadElegida();
-    const r = rangos(filtrarGrupos(s.id, { modalidad: m.id }));
-    const rg = e == null ? null : rangoDe(e, r);
-    const grupos = filtrarGrupos(s.id, { modalidad: m.id, edad: e });
-    const f = semana();
-    const sel = diaElegido();
-    return `
-      <div class="pagina pagina-dia">
-        ${guia('dia')}
-        ${encabezado({ kicker: `${kicker(s, m)} · ${rg ? textoRango(rg) : T.todasEdades}`, titulo: T.diaTitulo, texto: T.diaTexto })}
-        <div class="agenda">
-          <div class="cal-top">
-            <span class="cal-aro" aria-hidden="true"></span><span class="cal-aro" aria-hidden="true"></span>
-            <b>${MESES[f.lun.getMonth()]}</b><small>${esc(T.estaSemana)}</small>
-          </div>
-          <ul class="ag-lista">
-            ${Object.entries(DIAS).map(([id, [, abr, nombre]], k) => {
-              const gs = grupos.filter((g) => g.dias.includes(id));
-              const horas = [...new Set(gs.map((g) => horaDelDia(g, id)))];
-              return `
-            <li style="--k:${k}">
-              <button class="ag-dia ${id === HOY ? 'es-hoy' : ''}" type="button" data-dia="${id}" aria-pressed="${sel === id}" ${gs.length ? '' : 'disabled'}>
-                <span class="ag-hoja" aria-hidden="true"><small>${abr}</small><b>${f[id].getDate()}</b></span>
-                <span class="ag-info">
-                  <b>${nombre}${id === HOY ? ` <em>${esc(T.hoy)}</em>` : ''}</b>
-                  <small>${gs.length ? horas.map(esc).join(' · ') : esc(T.sinClases)}</small>
-                </span>
-                ${gs.length ? `<span class="ag-n" aria-label="${gs.length} ${gs.length === 1 ? 'grupo' : 'grupos'}">${gs.length}</span>${icono('derecha')}` : ''}
-              </button>
-            </li>`;
-            }).join('')}
-          </ul>
-          <button class="ag-cualquiera" type="button" data-dia="" aria-pressed="${sel == null}">${icono('calendario')} ${esc(T.cualquiera)}</button>
-        </div>
-      </div>`;
-  },
-  montar(root, { sede, query }) {
-    const m = modDe(query);
-    let t = 0;
-    const alTocar = (e) => {
-      const b = e.target.closest('[data-dia]');
-      if (!b || b.disabled) return;
-      guardarDia(b.dataset.dia || null);
-      root.querySelectorAll('[data-dia]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
-      clearTimeout(t);
-      const solo = modalidadElegida() === m.id ? '&solo=1' : '';
-      t = setTimeout(() => { location.hash = `#sede/${sede}/horarios?${conMod(m)}${solo}`; }, espera(380));
-    };
-    root.addEventListener('click', alTocar);
-    return () => { clearTimeout(t); root.removeEventListener('click', alTocar); };
   },
 };

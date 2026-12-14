@@ -4,7 +4,7 @@ import { guardarModalidad, modalidadElegida } from '../services/eleccion.js';
 import { getModalidad } from '../services/grupos.js';
 import { celebrar } from '../ui/celebrar.js';
 import { TONO } from '../ui/historia-modalidad.js';
-import { bolaHTML, girarRayas } from '../ui/rayas.js';
+import { dibujoCamino } from '../ui/dibujos-camino.js';
 import { esc } from '../utils/format.js';
 import { caminoActual, encabezado, guardarCamino, guia } from './components.js';
 import { icono } from './icons.js';
@@ -39,11 +39,15 @@ export const vistaElegida = {
   montar(root, { modalidad }) {
     if (!modalidad) return null;
     const nueva = esNueva();
-    // la bolita da una vuelta; y si es la primera vez, lluvia de aparatos
+    // el dibujo de la modalidad da su vuelta (Kiki su vuelta de carreta, el trofeo gira); y si es la primera vez, lluvia de aparatos
     const t = setTimeout(() => {
       if (nueva) celebrar();
       const bola = root.querySelector('.elegida-bola .bola');
-      if (bola) girarRayas(bola, 1100);
+      if (bola) {
+        bola.style.setProperty('--giro', '1100ms');
+        bola.classList.add('girando');
+        setTimeout(() => bola.classList.remove('girando'), 1100);
+      }
     }, 350);
     return () => clearTimeout(t);
   },
@@ -60,7 +64,7 @@ function escoger() {
           ${MODALIDADES.map((m, k) => `
           <li style="--k:${k}">
             <a class="elegir-op tono-${TONO[m.id]} ${ya === m.id ? 'es-la-mia' : ''}" href="#modalidad/${m.id}">
-              <span class="elegir-bola" aria-hidden="true">${bolaHTML()}</span>
+              <span class="elegir-bola" aria-hidden="true"><span class="bola dibujo">${dibujoCamino(m.id)}</span></span>
               <span class="elegir-txt">
                 ${ya === m.id ? `<small class="elegir-actual">${icono('check')} ${esc(E.actual)}</small>` : ''}
                 <b>${esc(m.nombre)}</b>
@@ -101,7 +105,7 @@ function confirmacion(m) {
 
         <article class="elegida-card tono-${TONO[m.id]}" aria-labelledby="t-sigue">
           <div class="elegida-sello" aria-hidden="true">
-            <span class="elegida-bola">${bolaHTML()}</span>
+            <span class="elegida-bola"><span class="bola dibujo">${dibujoCamino(m.id)}</span></span>
             <span class="elegida-check">${icono('check')}</span>
           </div>
           <p class="elegida-gr">${esc(CONTENIDO.modalidades.historia.gimnasia)}</p>

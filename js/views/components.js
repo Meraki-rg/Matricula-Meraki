@@ -1,6 +1,6 @@
 import { backendListo } from '../services/supabase.js';
 import { CONTENIDO } from '../data/contenido.js';
-import { modalidadElegida, sedeElegida } from '../services/eleccion.js';
+import { modalidadElegida, sedeElegida, tipoAtleta } from '../services/eleccion.js';
 import { pasosActivos, state } from '../state/store.js';
 import { esc, palabras } from '../utils/format.js';
 import { icono } from './icons.js';
@@ -54,16 +54,20 @@ function enlacePaso(id) {
   if (id === 'sedes') return m ? `#sedes?horarios=${m}` : '#sedes';
   const s = sedeElegida();
   const q = m ? `?modalidad=${m}` : '';
+  if (s && id === 'nivel') return `#sede/${s}/nivel?modalidad=competitiva`;
   if (s && id === 'edad') return `#sede/${s}/edad${q}`;
-  if (s && id === 'dia') return `#sede/${s}/dia${q}`;
-  if (s && id === 'horarios') return `#sede/${s}/horarios${q}`;
+  if (s && id === 'horarios') return `#sede/${s}/horarios${q}${q ? '&solo=1' : ''}${m === 'competitiva' && tipoAtleta() ? `&tipo=${tipoAtleta()}` : ''}`;
   return null;
 }
 
 /** Los pasos del recorrido con el actual marcado (donde: modalidades, elegida, sedes, sede, horarios…). Vacío si no aplica. */
 export function guia(donde) {
   const G = CONTENIDO.guia;
-  const pasos = G[caminoActual()]?.map(([id, label]) => [id, label, enlacePaso(id)]);
+  // Nivel solo en Competitiva; la edad no se pregunta a las que ya entrenan (van por su nivel)
+  const comp = modalidadElegida() === 'competitiva';
+  const pasos = G[caminoActual()]
+    ?.filter(([id]) => (id !== 'nivel' || comp) && !(id === 'edad' && comp && tipoAtleta() === 'nivel'))
+    .map(([id, label]) => [id, label, enlacePaso(id)]);
   const i = pasos?.findIndex(([id]) => id === donde) ?? -1;
   if (i < 0) return '';
   return `

@@ -257,6 +257,20 @@ export function pasoAtleta() {
     <div class="campo-fecha" data-fecha-nac>${fechaHTML()}</div>
     <div id="edadAviso" aria-live="polite">${avisoEdad(nac)}</div>
     ${cedulaCajas('cedula', 'Número de cédula')}
+    <div>
+      <label for="f-sangre">${esc(A.sangre)} *</label>
+      <select id="f-sangre" name="sangre" aria-required="true">
+        <option value="" disabled ${valor('sangre') ? '' : 'selected'}>Escoja…</option>
+        ${A.sangreOpciones.map((t) => `<option value="${esc(t)}" ${valor('sangre') === t ? 'selected' : ''}>${esc(t)}</option>`).join('')}
+      </select>
+    </div>
+    ${pastillas('mano', esc(A.mano), A.manoOpciones.map((t) => [t, esc(t)]))}
+    <div>
+      <label for="f-direccion">${esc(A.direccion)} *</label>
+      <small class="ayuda" id="a-direccion">${esc(A.direccionAyuda)}</small>
+      <textarea id="f-direccion" name="direccion" rows="2" aria-describedby="a-direccion" aria-required="true" autocomplete="street-address">${esc(valor('direccion'))}</textarea>
+    </div>
+    ${campo('centro', A.centro, { ayuda: A.centroAyuda, extra: 'autocomplete="off"' })}
     ${siNo('salud', A.salud, A.saludDetalle)}
     ${siNo('lesiones', A.lesiones, A.lesionesDetalle)}
     ${acciones('datos', revisarEdad(nac).ok)}`;
@@ -361,6 +375,10 @@ export function validarDatos(paso, d) {
       if (!revisarEdad(d.nac).ok) return 'La edad no calza con el grupo escogido.';
       if (falta('cedula')) return 'Escriba el número de cédula de la atleta.';
       if (digitos(d.cedula) !== 9) return 'Complete los 9 números de la cédula de la atleta.';
+      if (!d.sangre) return 'Escoja el tipo de sangre (o «No lo sé»).';
+      if (!d.mano) return 'Indique la mano predominante.';
+      if (falta('direccion')) return 'Escriba la dirección de la atleta.';
+      if (falta('centro')) return 'Escriba el centro educativo (o «No estudia»).';
       if (!d.salud) return 'Indique si padece de alguna enfermedad o condición.';
       if (d.salud === 'Sí' && falta('saludDetalle')) return 'Indique cuál enfermedad o condición.';
       if (!d.lesiones) return 'Indique si ha sufrido lesiones o quebraduras.';

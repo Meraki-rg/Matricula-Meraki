@@ -4,8 +4,8 @@ import { img } from '../views/components.js';
 import { esc } from '../utils/format.js';
 import { reducirMovimiento } from './movimiento.js';
 import { crearCuerda } from './cuerda.js';
-import { crearFicha, fichaHTML } from './ficha-modalidad.js';
-import { bolaHTML, girarRayas, GROSOR_MINI, RAYAS_QUIETAS, rayasD } from './rayas.js';
+import { crearFicha, fichaHTML, PARADAS_ARO } from './ficha-modalidad.js';
+import { dibujoCamino } from './dibujos-camino.js';
 import { banda, bezier, EASE_OUT, EASE_SPRING, easeInOut, muestrear, recortar } from './satin.js';
 
 /*
@@ -119,7 +119,7 @@ function hundir(el, fuerza = 1) {
 export function historiaHTML(debajo = '') {
   const boton = (m, x) => `
     <button class="camino camino-${m.id}" type="button" data-camino="${m.id}" aria-haspopup="dialog" aria-label="${esc(m.nombre)}: ${esc(m.lema)}" style="--x:${x}%">
-      ${bolaHTML()}
+      <span class="bola dibujo">${dibujoCamino(m.id)}</span>
       <svg class="estela" viewBox="-80 -80 160 160" aria-hidden="true" focusable="false">
         <path pathLength="1" d="M-46 -26 Q-60 -29 -76 -34"/>
         <path pathLength="1" d="M-55 -2 L-79 -2"/>
@@ -155,6 +155,7 @@ export function historiaHTML(debajo = '') {
                 <linearGradient id="mGrad" gradientUnits="userSpaceOnUse" x1="${DISCO.cx - DISCO.r}" y1="0" x2="${DISCO.cx + DISCO.r}" y2="0">
                   <stop class="m-s1" offset="0"/><stop class="m-s2" offset=".5"/><stop class="m-s3" offset="1"/>
                 </linearGradient>
+                ${gradAro('mAroAtras', -1)}${gradAro('mAroAdelante', 1)}
               </defs>
               <circle class="m-disco" cx="${DISCO.cx}" cy="${DISCO.cy}" r="${DISCO.r}"/>
               <g class="m-aro m-aro-atras" style="transform-origin:${DISCO.cx}px ${ARO.cy}px">${mitadAro(false)}</g>
@@ -215,7 +216,20 @@ function mitadAro(adelante) {
   const d = adelante
     ? `M${cx - rx} ${cy} A${rx} ${ry} 0 0 0 ${cx + rx} ${cy}`
     : `M${cx + rx} ${cy} A${rx} ${ry} 0 0 0 ${cx - rx} ${cy}`;
-  return `<path class="m-aro-base" d="${d}"/><path class="m-aro-raya" d="${d}" pathLength="100"/>`;
+  return `<path class="m-aro-base" d="${d}" stroke="url(#${adelante ? 'mAroAdelante' : 'mAroAtras'})"/>`;
+}
+
+/*
+ * El color del aro: los colores de la academia repetidos a lo largo del aro, que corren (adelante hacia
+ * un lado y atrás hacia el otro): así se nota que el aro gira, sin rayitas encima.
+ */
+function gradAro(id, dir) {
+  const { rx } = ARO;
+  const x1 = DISCO.cx - rx;
+  return `<linearGradient id="${id}" gradientUnits="userSpaceOnUse" spreadMethod="repeat" x1="${x1}" y1="0" x2="${x1 + rx}" y2="0">
+                  ${PARADAS_ARO}
+                  <animateTransform attributeName="gradientTransform" type="translate" from="0 0" to="${dir * rx} 0" dur=".7s" repeatCount="indefinite"/>
+                </linearGradient>`;
 }
 
 /**
@@ -238,6 +252,7 @@ export function crearHistoria(sec, { sede = null, abrir = null, soloHoja = false
   const kiki = svg.querySelector('.m-kiki');
   const aros = svg.querySelectorAll('.m-aro');
   const podio = svg.querySelector('.m-podio');
+  if (reducirMovimiento()) svg.pauseAnimations?.(); // los colores del aro quietos
   const medalla = svg.querySelector('.m-medalla');
   const confeti = svg.querySelector('.m-confeti');
   escena.style.setProperty('--sube', SUBE);
@@ -545,7 +560,7 @@ export function crearHistoria(sec, { sede = null, abrir = null, soloHoja = false
       const id = otra.dataset.otra;
       if (reducirMovimiento()) { elegir(id); return; }
       otra.classList.add('girando');
-      girarRayas(otra.querySelector('.bola'), GIRO_OTRA, GROSOR_MINI).then(() => {
+      new Promise((listo) => { setTimeout(listo, GIRO_OTRA); }).then(() => {
         otra.classList.remove('girando');
         if (hoja.open) elegir(id);
       });
@@ -671,7 +686,6 @@ export function crearHistoria(sec, { sede = null, abrir = null, soloHoja = false
       const l0 = Math.asin(Math.max(-0.99, Math.min(0.99, x / aro)));
       return { el, x, aro, l0, c0: Math.cos(l0) };
     });
-    const rayas = bola.querySelector('.rayas path'); // las rayitas dan la vuelta con la bolita
     bola.parentElement.style.setProperty('--giro', `${dura}ms`);
     bola.classList.add('girando');
     const ini = performance.now();
@@ -687,7 +701,6 @@ export function crearHistoria(sec, { sede = null, abrir = null, soloHoja = false
         // de espaldas no se ve; en la orilla se va apagando
         d.el.style.opacity = t < 1 ? Math.max(0, Math.min(1, (c + 0.05) / 0.25)).toFixed(2) : '';
       }
-      rayas?.setAttribute('d', t < 1 ? rayasD(th) : RAYAS_QUIETAS);
       if (t < 1) giro.raf = requestAnimationFrame(cuadro);
       else {
         bola.classList.remove('girando');

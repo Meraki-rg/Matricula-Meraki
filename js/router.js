@@ -254,21 +254,23 @@ function enfocarTitulo() {
  * momentos, y nunca dos seguidos (tienen que pasar al menos 2 pantallas desde el último). Así sale
  * cada 2 o 3 pantallas: al escoger modalidad (→ Sedes), la edad (→ ¡Perfecto!), "ya entrena" (→ sus
  * niveles) y al llegar a la matrícula. En las demás, el deslizado suave de siempre.
+ * Al llegar a la matrícula es distinto (modo 'hoja'): la pantalla se va para atrás, como una hoja, y la
+ * jalan para arriba; debajo queda la matrícula.
  */
-// a dónde → desde dónde (null: desde cualquier pantalla). Así no sale al devolverse.
+// a dónde → [desde dónde (null: desde cualquier pantalla), cuál]. Así no sale al devolverse.
 const MOMENTOS = {
-  sedes: ['elegida', 'modalidades'],
-  'edad-ok': ['edad'],
-  niveles: ['nivel'],
-  matricula: null,
+  sedes: [['elegida', 'modalidades'], 'telon'],
+  'edad-ok': [['edad'], 'telon'],
+  niveles: [['nivel'], 'telon'],
+  matricula: [null, 'hoja'],
 };
 let desdeTelon = 99; // pantallas desde el último telón
 function momentoTelon(antes, sig) {
   desdeTelon++;
-  const desde = MOMENTOS[sig.vista.id];
-  if (desde === undefined || antes.vista.id === sig.vista.id || (desde && !desde.includes(antes.vista.id)) || desdeTelon < 2) return false;
+  const m = MOMENTOS[sig.vista.id];
+  if (!m || antes.vista.id === sig.vista.id || (m[0] && !m[0].includes(antes.vista.id)) || desdeTelon < 2) return false;
   desdeTelon = 0;
-  return true;
+  return m[1];
 }
 
 /** Navegación por cambio de hash, con transición entre pantallas. */
@@ -298,13 +300,17 @@ async function navegar() {
   // al volver a una modalidad abierta (?ver=) no hay transición: la hoja aparece de una
   if (primera || misma || sig.params.query.ver || reducirMovimiento()) {
     cambiar();
-  } else if (momentoTelon(antes, sig)) {
+    if (!primera) enfocarTitulo();
+    return;
+  }
+  const momento = momentoTelon(antes, sig);
+  if (momento === 'telon') {
     // en los momentos que se lo merecen: el telón de color (ver MOMENTOS); siempre como ir hacia adelante
     await telon('adelante', cambiar);
   } else if (!document.startViewTransition) {
     cambiar();
   } else {
-    document.documentElement.dataset.dir = dir;
+    document.documentElement.dataset.dir = momento === 'hoja' ? 'hoja' : dir;
     const vt = document.startViewTransition(cambiar);
     vt.ready.catch(() => {});
     vt.updateCallbackDone.catch(() => {});

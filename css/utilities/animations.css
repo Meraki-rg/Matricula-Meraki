@@ -141,6 +141,28 @@ html[data-dir=atras]::view-transition-new(pagina) { animation: .55s var(--ease-o
 html[data-dir=lado]::view-transition-old(pagina) { animation: .25s ease-out both vt-desvanece; }
 html[data-dir=lado]::view-transition-new(pagina) { animation: .45s var(--ease-out) both vt-aparece; }
 
+/* llegar a la matrícula: la pantalla se va para atrás como una hoja y la jalan para arriba; debajo, la
+   matrícula se acomoda (la hoja vieja va encima) */
+html[data-dir=hoja]::view-transition-group(pagina) { animation: none; }
+html[data-dir=hoja]::view-transition-old(pagina) {
+  z-index: 1;
+  mix-blend-mode: normal;
+  transform-origin: 50% 60vh;
+  background: var(--bg); /* opaca: es una hoja, no se ve la matrícula a través */
+  outline: 1.5px solid rgba(42, 38, 39, .06);
+  border-radius: 28px;
+  box-shadow: 0 30px 70px -20px rgba(42, 38, 39, .45);
+  animation: 1.15s cubic-bezier(.55, 0, .35, 1) both vt-hoja-sale;
+}
+html[data-dir=hoja]::view-transition-new(pagina) { mix-blend-mode: normal; animation: .8s .35s var(--ease-out) both vt-hoja-entra; }
+@keyframes vt-hoja-sale {
+  0% { transform: none; border-radius: 0; }
+  32% { transform: perspective(1400px) translateY(3vh) scale(.9) rotateX(8deg); border-radius: 28px; }
+  42% { transform: perspective(1400px) translateY(5vh) scale(.9) rotateX(9deg); }
+  100% { transform: perspective(1400px) translateY(-125vh) scale(.86) rotateX(18deg); }
+}
+@keyframes vt-hoja-entra { from { opacity: .3; transform: scale(.95); filter: brightness(.92); } }
+
 @keyframes vt-sale-izq { to { opacity: 0; transform: translateX(-8%); } }
 @keyframes vt-sale-der { to { opacity: 0; transform: translateX(8%); } }
 @keyframes vt-entra-der { from { opacity: 0; transform: translateX(10%); } }

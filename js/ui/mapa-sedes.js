@@ -198,18 +198,6 @@ const barco = () => derecho(aqui(BARCO), `
   </g>
 `, 'mp-crece');
 
-/** El relieve 3D del logo: capas corridas en el color oscuro de la sede, orillita clara y sombra. */
-const relieve = (id, oscuro) => `
-  <filter id="mp3d-${id}" x="-30%" y="-20%" width="160%" height="150%" color-interpolation-filters="sRGB">
-    <feMorphology in="SourceAlpha" operator="dilate" radius=".7" result="borde"/>
-    <feFlood flood-color="#FFFBF2"/><feComposite in2="borde" operator="in" result="orilla"/>
-    <feFlood flood-color="${oscuro}"/><feComposite in2="borde" operator="in" result="o"/>
-    <feOffset in="o" dx=".35" dy=".8" result="a"/><feOffset in="o" dx=".7" dy="1.6" result="b"/>
-    <feOffset in="o" dx="1.05" dy="2.4" result="c"/><feOffset in="o" dx="1.4" dy="3.2" result="d"/>
-    <feGaussianBlur in="SourceAlpha" stdDeviation="1.8"/><feOffset dx="2.4" dy="5" result="s0"/>
-    <feComponentTransfer in="s0" result="s"><feFuncA type="linear" slope=".28"/></feComponentTransfer>
-    <feMerge><feMergeNode in="s"/><feMergeNode in="d"/><feMergeNode in="c"/><feMergeNode in="b"/><feMergeNode in="a"/><feMergeNode in="orilla"/><feMergeNode in="SourceGraphic"/></feMerge>
-  </filter>`;
 
 /** El logo de una sede (en 3D, con una flechita que señala el lugar), su nombre arriba y la colita al punto exacto. */
 function pin(s, i, href) {
@@ -229,9 +217,12 @@ function pin(s, i, href) {
         <!-- y otra alrededor del logo y su nombre (más ancha que ellos) -->
         <rect class="mp-toque" x="${-Math.max(ancho, 34) / 2 - 16}" y="-114" width="${Math.max(ancho, 34) + 32}" height="130" rx="20" fill="transparent"/>
         <g class="mp-pin">
-          <rect x="-17" y="-74" width="34" height="74" fill="transparent"/>
-          <image href="${img(d.logo)}" x="-15.5" y="-72" width="31" height="55.5" filter="url(#mp3d-${s.id})"/>
-          <path d="M-6.5 -12 Q0 -10.5 6.5 -12 L1.4 -1.6 Q0 .6 -1.4 -1.6Z" fill="${d.c}" stroke="${d.o}" stroke-width="1.3" stroke-linejoin="round"/>
+          <!-- una tarjetita del color de la sede con el logo en blanco (nítido), orillita crema y la flechita que señala -->
+          <rect class="mp-pin-sombra" x="-17.5" y="-72" width="39" height="62" rx="10" fill="${d.o}" opacity=".22"/>
+          <path d="M-7 -15 L0 -1 L7 -15Z" fill="${d.c}" stroke="${d.o}" stroke-width="1.4" stroke-linejoin="round"/>
+          <rect x="-19.5" y="-76" width="39" height="62" rx="10" fill="${d.c}" stroke="#FFFBF2" stroke-width="2.6"/>
+          <rect x="-21" y="-77.5" width="42" height="65" rx="11.5" fill="none" stroke="${d.o}" stroke-width="1" opacity=".5"/>
+          <image class="mp-logo-blanco" href="${img(d.logo)}" x="-13.5" y="-71.5" width="27" height="48.4"/>
         </g>
         <g class="mp-nombre">
           <rect x="${-ancho / 2}" y="-100" width="${ancho}" height="22" rx="11" stroke-width="2.4"/>
@@ -314,7 +305,6 @@ export function mapaHTML(sedes, destino) {
       <svg class="mp" viewBox="0 0 ${ANCHO} ${ALTO}" role="group" aria-label="Mapa de Costa Rica con las sedes de Meraki en Alajuela">
         <defs>
           <pattern id="mpPuntos" width="14" height="12" patternUnits="userSpaceOnUse"><g fill="#7E9A4A" opacity=".55">${[[3, 4], [10, 10]].map(([x, y]) => `<path transform="translate(${x} ${y}) scale(.22)" d="M-11 0 Q-12 -4 -15 -6.4 Q-9 -6 -6 -1.6 Q-8 -8 -11.4 -13 Q-5 -10.4 -3.2 -3 Q-3.6 -12 -1.4 -18.4 Q1 -11 .4 -3 Q2.4 -11 6 -15.4 Q5.2 -8 3.6 -1.6 Q7.6 -8 12.4 -10 Q9 -5 8.4 -1 Q11.4 -4.4 15 -5 Q12.6 -2.4 11.4 0Z"/>`).join('')}</g></pattern>
-          ${sedes.map((s) => relieve(s.id, SEDE[s.id].o)).join('')}
           <filter id="mpSticker" x="-30%" y="-30%" width="160%" height="160%"><feMorphology in="SourceAlpha" operator="dilate" radius="1.8" result="g"/><feFlood flood-color="#FFFFFF"/><feComposite in2="g" operator="in" result="b"/><feDropShadow in="b" dx="0" dy="1.6" stdDeviation="1.2" flood-color="#5A4030" flood-opacity=".32" result="s"/><feMerge><feMergeNode in="s"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
         </defs>
         <rect class="mp-agua" x="-3000" y="-3000" width="6000" height="6000"/>

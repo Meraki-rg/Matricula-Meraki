@@ -414,3 +414,8 @@
 .nivel-op > .ic { flex: none; width: 24px; height: 24px; color: var(--c); transition: translate .25s var(--ease-spring); }
 .nivel-op:hover > .ic { translate: 4px 0; }
 .motion .niveles-lista li { animation: aparecer .45s calc(.08s + var(--k) * .07s) var(--ease-out) both; }
+
+/* tablet: las columnas de la edad usan todo el ancho (no quedan pegadas a la izquierda) */
+@media (min-width: 761px) {
+  .pagina-edad .edades { max-width: none; }
+}

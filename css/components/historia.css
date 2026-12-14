@@ -807,6 +807,8 @@ html:has(.hoja[open]) { overflow: hidden; }
 .camino:focus-visible { outline: none; }
 .historia.entrando .c-tarjeta { opacity: 0; }
 @media (min-width: 600px) { .caminos { margin-bottom: 96px; } }
+/* tablet: «Elige tu camino» un poco más grande, para que no se vea perdido en tanta pantalla */
+@media (min-width: 761px) { .caminos { max-width: 600px; margin-bottom: 104px; } }
 
 /* ── «Elige tu camino»: un solo ritmo para los dos dibujos (6,6 s, en bucle) ──
    Kiki da su vuelta de carreta (1,4 s) · termina y pasa 1 s · el trofeo gira y brilla (1,2 s) ·

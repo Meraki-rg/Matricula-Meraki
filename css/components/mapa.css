@@ -15,6 +15,10 @@
   margin: 0 auto 26px;
   max-width: 560px;
 }
+/* tablet: el mapa más grande (sin pasarse de lo alto de la pantalla, para verlo entero en horizontal) */
+@media (min-width: 761px) {
+  .mapa-sedes { max-width: clamp(560px, calc(100svh - 190px), 720px); }
+}
 
 /* los botones de las sedes, arriba del mapa y de su mismo ancho, bien grandotes para que den ganas de tocarlos */
 .mp-botones { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 0 0 16px; }
@@ -35,13 +39,14 @@
   transition: background .25s, color .25s, translate .25s var(--ease-spring), box-shadow .25s;
 }
 .mp-boton span { flex: 1; min-width: 0; }
-.mp-boton img { width: 24px; height: 44px; object-fit: contain; flex: none; transition: filter .25s, rotate .5s var(--ease-spring); }
+/* el logo un poquito más oscuro que su color, para que el verde clarito no se pierda en el crema */
+.mp-boton img { width: 24px; height: 44px; object-fit: contain; flex: none; filter: brightness(.78) saturate(1.25); transition: filter .25s, rotate .5s var(--ease-spring); }
 .mp-boton small { display: block; font-family: var(--font-body, inherit); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; opacity: .75; }
 .mp-boton .ic { width: 18px; height: 18px; flex: none; transition: translate .25s var(--ease-spring); }
 .mp-boton:is(:hover, :focus-visible, .pinta) { background: var(--c); color: #fff; translate: 0 -2px; box-shadow: 0 5px 0 var(--o); }
 .mp-boton:is(:hover, :focus-visible, .pinta) img { filter: brightness(0) invert(1); rotate: -8deg; }
 .mp-boton.pinta .ic { translate: 3px 0; }
-@media (hover: none) { .mp-boton:hover:not(.pinta) { background: var(--mp-papel); color: var(--o); translate: none; box-shadow: 0 3px 0 color-mix(in srgb, var(--c) 45%, transparent); } .mp-boton:hover:not(.pinta) img { filter: none; rotate: none; } }
+@media (hover: none) { .mp-boton:hover:not(.pinta) { background: var(--mp-papel); color: var(--o); translate: none; box-shadow: 0 3px 0 color-mix(in srgb, var(--c) 45%, transparent); } .mp-boton:hover:not(.pinta) img { filter: brightness(.78) saturate(1.25); rotate: none; } }
 .mp-boton { position: relative; overflow: hidden; -webkit-tap-highlight-color: transparent; }
 /* el brillito que cruza el botón */
 .mp-boton::after { content: ''; position: absolute; inset: -2px auto -2px 0; width: 40%; background: linear-gradient(100deg, transparent, rgba(255, 255, 255, .75), transparent); translate: -160% 0; pointer-events: none; }
@@ -184,13 +189,13 @@
   width: 46px;
   height: 92px;
   border-radius: 23px;
-  background: color-mix(in srgb, var(--mp-papel) 90%, transparent);
+  background: var(--mp-papel);
   border: 1.5px solid var(--mp-tinta);
   box-shadow: 0 4px 10px rgba(110, 80, 56, .2);
   overflow: hidden;
   cursor: pointer;
-  -webkit-mask-image: linear-gradient(#0000, #000 22%, #000 78%, #0000);
-  mask-image: linear-gradient(#0000, #000 22%, #000 78%, #0000);
+  -webkit-mask-image: linear-gradient(#0003, #000 26%, #000 74%, #0003);
+  mask-image: linear-gradient(#0003, #000 26%, #000 74%, #0003);
   transition: width .4s var(--ease-spring), border-radius .4s;
 }
 .mp-filtros.abierto { width: 128px; border-radius: 18px; }
@@ -217,7 +222,7 @@
   cursor: pointer;
   translate: 0 calc(var(--o) * 30px);
   scale: .78;
-  opacity: .5;
+  opacity: .7;
   transition: translate .7s var(--ease-spring), scale .5s var(--ease-spring), opacity .4s, background .3s, color .3s;
 }
 .mp-f.salta { transition: none; }
@@ -626,3 +631,4 @@
   box-shadow: 2px 2px 0 0 #D8C7A2;
 }
 .mp-pop.abajo .mp-pop-pico { bottom: auto; top: -9px; box-shadow: -2px -2px 0 0 #D8C7A2; }
+.mp-logo-blanco { filter: brightness(0) invert(1); }

@@ -157,38 +157,6 @@
 }
 
 .cara { position: relative; z-index: 1; display: grid; gap: 4px; }
-/* líneas de velocidad: mientras gira, unas rayitas del color de la bolita se estiran detrás de ella
-   (del lado izquierdo, porque gira de izquierda a derecha) y se desvanecen */
-.estela {
-  position: absolute;
-  inset: -30%;
-  width: 160%;
-  height: 160%;
-  overflow: visible;
-  pointer-events: none;
-}
-.estela path {
-  fill: none;
-  stroke: #A9A6A7;
-  stroke-width: 2.6;
-  stroke-linecap: round;
-  stroke-dasharray: 1 1;
-  stroke-dashoffset: 1;
-  opacity: 0;
-}
-.motion .bola.girando ~ .estela path { animation: estela var(--giro, .9s) linear; }
-.motion .bola.girando ~ .estela path:nth-child(2) { animation-delay: .04s; }
-.motion .bola.girando ~ .estela path:nth-child(3) { animation-delay: .08s; }
-/* las rayitas pequeñas, entre las grandes */
-.estela path.chica { stroke-width: 1.8; }
-.motion .bola.girando ~ .estela path:nth-child(4) { animation-delay: .1s; }
-.motion .bola.girando ~ .estela path:nth-child(5) { animation-delay: .06s; }
-@keyframes estela {
-  0%, 12% { stroke-dashoffset: 1; opacity: 0; }
-  40% { stroke-dashoffset: 0; opacity: .75; }
-  62% { stroke-dashoffset: 0; opacity: .75; }
-  92%, 100% { stroke-dashoffset: -1; opacity: 0; }
-}
 /* las letras van pegadas a la bolita: cada una gira por su cuenta (ver girar() en historia-modalidad.js) */
 .cara .pal { display: inline-block; white-space: nowrap; }
 .cara i { display: inline-block; font-style: normal; will-change: transform, opacity; }
@@ -499,8 +467,8 @@ html:has(.hoja[open]) { overflow: hidden; }
 .f-cinta-mascara { fill: none; stroke: #fff; stroke-width: 30; stroke-linecap: round; stroke-linejoin: round; }
 .f-cinta-brillo { fill: #fff; opacity: .38; }
 .f-varilla line { stroke-linecap: round; }
-.f-varilla-palo { stroke: #A9A6A7; stroke-width: 3; }
-.f-varilla-mango { stroke: var(--turquesa); stroke-width: 7; }
+.f-varilla-palo { stroke: #A9A6A7; stroke-width: 4.5; }
+.f-varilla-mango { stroke: var(--turquesa); stroke-width: 4.5; }
 
 /* flechitas dibujadas a mano: se trazan al aparecer y luego sale la punta */
 .f-flecha { display: block; width: 104px; height: auto; overflow: visible; margin: 4px 0; }

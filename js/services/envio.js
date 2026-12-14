@@ -29,7 +29,8 @@ export function filaDeMatricula(r) {
     'Correo': r.correo,
     'Acepta el reglamento': (r.compromisos?.length ?? 0) >= F.reglamento.compromisos.length ? 'Sí' : 'No',
     'Llena la matrícula': r.respNombre,
-    'Cédula de quien llena': r.respCedula,
+    // de otro país: el documento va con su tipo y el país ("DIMEX 123456789012 · Nicaragua")
+    'Cédula de quien llena': r.respNacionalidad === 'Otro país' ? `${r.respDocTipo} ${r.respCedula} · ${r.respPais}` : r.respCedula,
     'Sede': getSede(r.sede)?.nombre ?? r.sede,
     'Modalidad': getModalidad(r.modalidad)?.nombre ?? r.modalidad,
     // los conjuntos y tríos ya no se preguntan en la matrícula (la academia los trabaja aparte)
@@ -46,6 +47,8 @@ export function filaDeMatricula(r) {
     'Fecha de nacimiento': r.nac,
     'Edad': edadDe(r.nac) ?? '',
     'Cédula': r.cedula,
+    'Nacionalidad': r.nacionalidad === 'Otro país' ? r.pais : 'Costarricense',
+    'Tipo de documento': r.nacionalidad === 'Otro país' ? r.docTipo : 'Cédula',
     'Tipo de sangre': r.sangre ?? '',
     'Mano predominante': r.mano ?? '',
     'Dirección': r.direccion ?? '',

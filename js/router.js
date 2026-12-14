@@ -15,6 +15,7 @@ import { guardarSede, sedeElegida } from './services/eleccion.js';
 import { CONTENIDO } from './data/contenido.js';
 import { caminoActual, guardarCamino } from './views/components.js';
 import { icono } from './views/icons.js';
+import { telon } from './ui/telon.js';
 
 /*
  * Rutas (hash):
@@ -143,7 +144,7 @@ function actualizarBarra(ruta) {
 
 /*
  * El botón Menú se gana: quien entra por "Ya soy parte del equipo" lo desbloquea apenas escoge su sede;
- * quien entra por "Es mi primera vez", al llegar a los horarios. Antes de eso no se muestra. La primera
+ * quien entra por "Es mi primera vez" (o por cualquier otro lado), al llegar a los horarios. Antes de eso no se muestra. La primera
  * vez que se desbloquea (en cada camino) sale grandote al centro de la pantalla, se encoge hasta su
  * lugar arriba a la derecha y rebota.
  */
@@ -157,10 +158,10 @@ const desbloquearMenu = () => {
 
 function menuVisible(vista, sede) {
   if (!sede || vista.id === 'sede' || vista.id === 'matricula') return false;
+  if (vista.id === 'horarios') return true; // en Horarios se desbloquea siempre (Recreativa o Competitiva, venga por donde venga)
   const camino = caminoActual();
   if (camino === 'equipo') return true;
-  if (camino === 'nuevo') return vista.id === 'horarios' || menuYaDesbloqueado();
-  return false;
+  return menuYaDesbloqueado();
 }
 
 let festejo = null;
@@ -261,6 +262,7 @@ async function navegar() {
   }
   const sig = resolver();
   const primera = !actual;
+  const antes = actual;
   const dir = nivel(sig) > nivel(actual) ? 'adelante' : nivel(sig) < nivel(actual) ? 'atras' : 'lado';
   const misma = actual?.clave === sig.clave;
   actual = sig;
@@ -272,7 +274,12 @@ async function navegar() {
   };
 
   // al volver a una modalidad abierta (?ver=) no hay transición: la hoja aparece de una
-  if (primera || misma || sig.params.query.ver || !document.startViewTransition || reducirMovimiento()) {
+  if (primera || misma || sig.params.query.ver || reducirMovimiento()) {
+    cambiar();
+  } else if (antes.vista.id !== 'inicio' && sig.vista.id !== 'inicio') {
+    // entre pantallas: la ola de color (la portada tiene su propia entrada)
+    await telon(dir, cambiar);
+  } else if (!document.startViewTransition) {
     cambiar();
   } else {
     document.documentElement.dataset.dir = dir;

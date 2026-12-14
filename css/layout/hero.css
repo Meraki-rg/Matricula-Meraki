@@ -69,8 +69,8 @@
 .cinta-brillo { fill: #fff; opacity: .38; }
 .varilla { transition: opacity .4s; }
 .varilla line { stroke-linecap: round; }
-.varilla-palo { stroke: #A9A6A7; stroke-width: 3.5; }
-.varilla-mango { stroke: var(--turquesa); stroke-width: 5.5; } /* el mango, por donde se agarra */
+.varilla-palo { stroke: #A9A6A7; stroke-width: 4; }
+.varilla-mango { stroke: var(--turquesa); stroke-width: 4; } /* el mango, por donde se agarra: del mismo grosor que el palo */
 
 /* contenido */
 .hero-in {

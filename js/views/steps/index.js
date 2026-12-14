@@ -3,7 +3,7 @@ import { pasoModalidad } from './modalidad.js';
 import { pasoEdad } from './edad.js';
 import { pasoNivel } from './nivel.js';
 import { pasoGrupo } from './grupo.js';
-import { pasoAtleta, pasoCorreo, pasoFamilia, pasoFotos, pasoReglamento, pasoResponsable } from './datos.js';
+import { pasoAtleta, pasoCorreo, pasoDetalles, pasoFamilia, pasoFotos, pasoReglamento, pasoResponsable } from './datos.js';
 import { pasoSuGrupo } from './su-grupo.js';
 import { pasoPago } from './pago.js';
 import { pasoExito } from './exito.js';
@@ -20,6 +20,7 @@ export const PASOS_VISTAS = {
   responsable: pasoResponsable,
   'su-grupo': pasoSuGrupo,
   atleta: pasoAtleta,
+  detalles: pasoDetalles,
   familia: pasoFamilia,
   fotos: pasoFotos,
   pago: pasoPago,

@@ -182,8 +182,22 @@
 }
 
 /* ── el menú de la sede (en horarios): hoja que sube desde abajo ── */
-.ms-abrir { margin: 12px 0 0 8px; vertical-align: top; }
-.ms-abrir .ic { width: 18px; height: 18px; }
+/* la edad (o el nivel) a la par de la modalidad: un dato, sin forma de botón */
+.hd-dato {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin: 12px 0 0 14px;
+  padding-left: 14px;
+  border-left: 2px solid rgba(42, 38, 39, .12);
+  vertical-align: top;
+  min-height: 58px;
+}
+.hd-dato .ic { flex: none; width: 26px; height: 26px; color: var(--turquesa-texto); }
+.hd-dato span { display: grid; line-height: 1.15; }
+.hd-dato small { font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--mute); }
+.hd-dato b { font-size: 19px; color: var(--ink); }
+.filtros:empty { display: none; }
 .menu-sede {
   margin: auto auto 0;
   padding: 0;

@@ -11,6 +11,7 @@ const S = CONTENIDO.formulario.suGrupo;
 
 
 /** Los días a los que viene: los de la opción que escogió (si el grupo deja escoger) o todos los del grupo. */
+// (para el precio; en Competitiva la ficha muestra siempre todos los días del nivel)
 export function diasQueViene(g = getGrupo(state.grupo)) {
   if (!g) return [];
   if (!escogeDias(g) || !state.dias?.length) return g.dias;
@@ -54,10 +55,15 @@ export function pasoSuGrupo() {
   const m = getModalidad(state.modalidad);
   const vienen = diasQueViene(g);
   const { mensual, total, n } = montos(g);
-  const cambiar = state.fijos.grupo
+  const comp = m.id === 'competitiva';
+  // en Competitiva el cambio es de nivel: lleva a donde se escoge (las que ya entrenan, a la lista de niveles)
+  const aNivel = state.camino === 'nivel' ? `#sede/${s.id}/niveles?modalidad=competitiva` : `#sede/${s.id}/nivel?modalidad=competitiva`;
+  const cambiar = comp
+    ? `<a class="link" href="${aNivel}">${esc(S.cambiarNivel)}</a>`
+    : state.fijos.grupo
     ? `<a class="link" href="#sede/${s.id}/horarios?modalidad=${m.id}">${esc(S.cambiar)}</a>`
     : '';
-  const fichas = vienen.map((d, k) => {
+  const fichas = (comp ? g.dias : vienen).map((d, k) => {
     return `
       <article class="sg-ficha tono-${m.color}" style="--k:${k}">
         <header class="sg-dia">
@@ -74,8 +80,8 @@ export function pasoSuGrupo() {
       </article>`;
   }).join('');
   return `
-    <h2 tabindex="-1">${esc(S.titulo)}</h2>
-    <p class="lead">${esc(S.texto)} ${cambiar}</p>
+    <h2 tabindex="-1">${esc(comp ? S.tituloNivel : S.titulo)}</h2>
+    <p class="lead">${esc(comp ? S.textoNivel : S.texto)} ${cambiar}</p>
     <div class="sg-fichas">${fichas}</div>
     ${m.nota ? `<p class="sg-nota">${icono('trofeo')} <span>${esc(m.nota)}</span></p>` : ''}
     ${sumaHTML({ mensual, total, n })}

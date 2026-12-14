@@ -14,7 +14,7 @@ Sitio de matrícula para las familias de la academia (sedes **Naranjo** y **San 
 | `#sede/:id/edad` · `?e=` | Las columnas de edades con Kiki y el «¡Perfecto!» con el botón «Ver horarios» |
 | `#sede/:id/horarios?modalidad=competitiva` | Fichas de los grupos una al lado de la otra (sin calendario), filtro por edad, cupos |
 | `#sede/:id/modalidades` · `#modalidades` | Recreativa vs Competitiva + mini test "¿No sabe cuál escoger?" |
-| `#sede/:id/matricula` | Matrícula con la sede ya escogida (pasos: modalidad → edad con Kiki → grupo → correo → reglamento → sus datos → su grupo → atleta → familia → fotos → pago). Desde Horarios (`?grupo=…&dias=…`) se salta hasta «correo» |
+| `#sede/:id/matricula` | Matrícula con la sede ya escogida (pasos: modalidad → edad con Kiki → grupo → correo → reglamento → sus datos → su grupo (en Competitiva, «Su nivel») → atleta (nacionalidad y cédula, DIMEX o pasaporte; dirección) → más de ella (sangre, mano, centro educativo, salud) → familia → fotos → pago). Desde Horarios (`?grupo=…&dias=…`) se salta hasta «correo» |
 | `#matricula` | Matrícula completa, empezando por la sede |
 | `#cupos` | Vista interna de la academia: cupos y matrículas guardadas en este navegador |
 

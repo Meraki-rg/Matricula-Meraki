@@ -7,7 +7,7 @@ import { agregarRegistro, borrarRegistros, ultimoRegistro } from '../services/st
 import { detalleDia } from '../views/steps/exito.js';
 import { confirmaNivel, indicePaso, pasoActual, pasosActivos, state } from '../state/store.js';
 import { render } from '../router.js';
-import { ROLES, abrirRueda, avisoEdad, contacto, cuentaCompromisos, escogerParte, familia, fechaHTML, formatoCedula, leerDatos, revisarEdad, validarDatos } from '../views/steps/datos.js';
+import { ROLES, abrirRueda, avisoEdad, contacto, cuentaCompromisos, escogerParte, familia, fechaHTML, formatoCedula, idsDoc, leerDatos, revisarEdad, validarDatos } from '../views/steps/datos.js';
 import { reducirMovimiento } from '../ui/movimiento.js';
 import { codigoPago, cuadroComprobante } from '../views/steps/pago.js';
 import { diasQueViene, montos } from '../views/steps/su-grupo.js';
@@ -19,7 +19,7 @@ const mostrarError = (msg) => {
 };
 
 /** Los pasos donde se escriben datos (al salir de ellos se guarda lo escrito). */
-const DE_DATOS = ['correo', 'reglamento', 'responsable', 'atleta', 'familia', 'fotos'];
+const DE_DATOS = ['correo', 'reglamento', 'responsable', 'atleta', 'detalles', 'familia', 'fotos'];
 
 /** Cambia de paso con animación en la dirección indicada. */
 function irAPaso(paso, dir) {
@@ -367,6 +367,18 @@ function onChange(e) {
     document.querySelector('#app [data-a=datos]').disabled = n < todos.length;
   }
   else if (t.matches('[data-comprobante]')) cambiarComprobante(t);
+  else if (t.matches('[data-doc]')) cambiarDocumento(t);
+}
+
+/* La nacionalidad o el tipo de documento: el paso se vuelve a pintar con el campo que toca (y el número
+   escrito se borra, porque cada documento tiene su forma). */
+function cambiarDocumento(input) {
+  leerDatos();
+  const ids = idsDoc(input.name.startsWith('resp') ? 'resp' : '');
+  state.datos[ids.num] = '';
+  if (input.name === ids.nac && input.value === 'Costarricense') state.datos[ids.tipo] = '';
+  state.dir = 'quieto';
+  render({ enfocar: `[name="${input.name}"][value="${input.value}"]` });
 }
 
 export function initEventos(app) {

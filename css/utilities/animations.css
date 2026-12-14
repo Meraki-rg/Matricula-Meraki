@@ -157,3 +157,23 @@ html[data-dir=lado]::view-transition-new(pagina) { animation: .45s var(--ease-ou
     scroll-behavior: auto !important;
   }
 }
+
+/* ── el telón entre pantallas (js/ui/telon.js): una ola de color que barre, por debajo de la barra ── */
+.telon { position: fixed; inset: 0; z-index: 45; overflow: hidden; pointer-events: none; }
+.telon:empty { display: none; }
+.telon[data-dir=atras] { scale: -1 1; }
+.tl-ola { position: absolute; top: 0; left: 0; width: 200vw; height: 100%; translate: 100vw 0; will-change: translate; }
+.tl-ola svg { display: block; width: 100%; height: 100%; }
+.tl-atras { opacity: .9; }
+.tl-cosa {
+  position: absolute;
+  left: 8vw;
+  top: calc(16% + var(--i) * 30%);
+  display: grid;
+  place-items: center;
+  width: clamp(44px, 9vw, 72px);
+  height: clamp(44px, 9vw, 72px);
+  filter: drop-shadow(0 6px 8px rgba(0, 0, 0, .22));
+}
+.tl-cosa:nth-child(3) { left: 4vw; }
+.tl-cosa img, .tl-cosa svg { width: 100%; height: 100%; object-fit: contain; }

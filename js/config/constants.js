@@ -31,6 +31,7 @@ export const PASOS = [
   { id: 'responsable', label: 'Encargado', icono: 'persona' },
   { id: 'su-grupo', label: 'Su grupo', icono: 'reloj' },
   { id: 'atleta', label: 'Atleta', icono: 'estrella' },
+  { id: 'detalles', label: 'Más de ella', icono: 'sonrisa' },
   { id: 'familia', label: 'Familia', icono: 'casa' },
   { id: 'fotos', label: 'Fotos', icono: 'camara' },
   { id: 'pago', label: 'Pago', icono: 'plata' },

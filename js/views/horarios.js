@@ -127,7 +127,20 @@ function busqueda(s) {
 }
 
 
-const filtros = (s) => busqueda(s);
+// con una sola modalidad (el recorrido), la edad o el nivel van como dato a la par de la modalidad
+const filtros = (s) => (filtro.solo ? '' : busqueda(s));
+
+/** La edad (o el nivel) que escogió, como dato a la par de la modalidad: informa, no es un botón. */
+function datoSolo(s) {
+  if (tipo() === 'nivel') {
+    const g = filtro.grupo ? getGrupo(filtro.grupo) : null;
+    return `${icono('trofeo')}<span><small>${esc(H.nivelEtq)}</small><b>${esc(g ? g.nombre : H.nivelChip)}</b></span>`;
+  }
+  const r = rangos(filtrarGrupos(s.id, { modalidad: filtro.modalidad, soloIngreso: tipo() === 'nueva' }));
+  const rg = filtro.edad == null ? null : rangoDe(filtro.edad, r);
+  const txt = filtro.edad == null ? H.edadTodas : rg ? textoRango(rg) : `${filtro.edad} años`;
+  return `${icono('sonrisa')}<span><small>${esc(H.edad)}</small><b>${esc(txt)}</b></span>`;
+}
 
 /*
  * El menú de la sede (cuando ya hay una modalidad escogida): un botón a la par de la modalidad que abre
@@ -143,9 +156,6 @@ function menuSede(s, m) {
             ${icono('derecha')}
           </a></li>`;
   return `
-      <button class="btn ghost btn-chico ms-abrir" type="button" aria-haspopup="dialog" aria-controls="menuSede" data-menu-abrir>
-        ${icono('menu')} ${esc(H.menu)}
-      </button>
       <dialog class="menu-sede" id="menuSede" aria-labelledby="t-menu-sede">
         <div class="ms-hoja">
           <span class="ms-asa" aria-hidden="true"></span>
@@ -226,6 +236,7 @@ export const vistaHorarios = {
         <span class="tono-${m.color}" aria-current="true">${esc(m.horarios)}</span>
         <i class="seg-pastilla" aria-hidden="true"></i>
       </div>
+      <p class="hd-dato" data-dato>${datoSolo(s)}</p>
       ${menuSede(s, m)}`;
       return `
       <div class="pagina">
@@ -290,6 +301,8 @@ export const vistaHorarios = {
 
     const refrescar = (tambienFiltros) => {
       if (tambienFiltros) cajaFiltros.innerHTML = filtros(s);
+      const dato = root.querySelector('[data-dato]');
+      if (dato) dato.innerHTML = datoSolo(s);
       caja.classList.remove('cambio');
       void caja.offsetWidth;
       caja.innerHTML = lista(s);

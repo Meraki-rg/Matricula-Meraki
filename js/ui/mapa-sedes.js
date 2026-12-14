@@ -1,5 +1,6 @@
 import { CONTORNO, LIMITES } from '../data/mapa-bordes.js';
 import { CAJA_ALAJUELA, CR, PROVINCIAS, proyectar } from '../data/mapa-cr.js';
+import { SEDES } from '../data/sedes.js';
 import { esc } from '../utils/format.js';
 import { img } from '../views/components.js';
 import { icono } from '../views/icons.js';
@@ -384,6 +385,17 @@ export function mapaHTML(sedes, destino) {
         <span class="mp-kiki-pico" aria-hidden="true"></span>
       </div>
 
+      <!-- al tocar una sede en el mapa: una ventanita con «Seleccionar sede» y «Dirección de la sede» -->
+      <div class="mp-pop" role="dialog" aria-labelledby="mpPopTitulo" hidden>
+        <button type="button" class="mp-pop-cerrar" data-pop-cerrar aria-label="Cerrar"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5.5 5.5l9 9M14.5 5.5l-9 9"/></svg></button>
+        <small>Sede</small>
+        <strong id="mpPopTitulo"></strong>
+        <p class="mp-pop-dir"></p>
+        <a class="mp-pop-op mp-pop-ir" data-pop-ir>${icono('check')}<span>Seleccionar sede</span></a>
+        <a class="mp-pop-op mp-pop-ubic">${icono('pin')}<span>Dirección de la sede</span></a>
+        <span class="mp-pop-pico" aria-hidden="true"></span>
+      </div>
+
       ${brujula()}
       <div class="mp-zoom-btns" role="group" aria-label="Acercar o alejar el mapa">
         <button type="button" data-zoom="mas" aria-label="Acercar"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4v12M4 10h12"/></svg></button>
@@ -666,11 +678,31 @@ export function montarMapa(root) {
     if (boton && !boton.contains(e.relatedTarget)) pinDe(boton.dataset.boton)?.classList.remove('resalta');
   };
   const alClic = (e) => {
+    // la ventanita de la sede: «Seleccionar sede» lleva (con la vuelta del logo); «Dirección» va a Ubicación
+    if (e.target.closest('.mp-pop')) {
+      if (e.target.closest('[data-pop-cerrar]')) cerrarPop(true);
+      const irA = e.target.closest('[data-pop-ir]');
+      if (irA) {
+        e.preventDefault();
+        const s = pinDe(pop.dataset.sede);
+        cerrarPop();
+        ir(s, irA.getAttribute('href'));
+      }
+      return;
+    }
     const sede = e.target.closest('.mp-sede');
     const boton = e.target.closest('.mp-boton');
+    // la sede en el mapa: abre su ventanita (los botones de arriba llevan directo)
+    if (sede && !boton) {
+      e.preventDefault();
+      if (arrastro > 6) return; // estaba moviendo el mapa
+      cerrarKiki();
+      girar(sede);
+      abrirPop(sede, e.detail === 0);
+      return;
+    }
     if (sede || boton) {
       e.preventDefault();
-      if (sede && arrastro > 6) return; // estaba moviendo el mapa
       boton?.classList.add('pinta', 'va');
       ir(sede ?? pinDe(boton.dataset.boton), (sede ?? boton).getAttribute('href'));
       return;
@@ -685,7 +717,7 @@ export function montarMapa(root) {
       if (e.target.closest('.mp-kiki-cerrar')) cerrarKiki(true);
       return;
     }
-    if (e.target.closest('svg.mp')) cerrarKiki();
+    if (e.target.closest('svg.mp')) { cerrarKiki(); cerrarPop(); }
     // tocar una provincia (ya con un poquito de zoom) la enfoca
     const prov = e.target.closest('.mp-prov');
     if (prov && arrastro <= 6 && fig.classList.contains('tocable')) enfocar(prov.dataset.prov);
@@ -860,6 +892,49 @@ export function montarMapa(root) {
     requestAnimationFrame(() => kiki.classList.add('abierta'));
     if (conTeclado) kiki.querySelector('.mp-kiki-cerrar').focus();
   }
+  // ── la ventanita de una sede (encima de su logo; si no cabe arriba, debajo) ──
+  const pop = fig.querySelector('.mp-pop');
+  let popDe = null;
+  function abrirPop(sede, conTeclado = false) {
+    const s = SEDES.find((x) => x.id === sede.dataset.sede);
+    if (!s) return;
+    popDe = sede;
+    pop.dataset.sede = s.id;
+    pop.querySelector('strong').textContent = s.nombre;
+    pop.querySelector('.mp-pop-dir').textContent = s.dir;
+    pop.querySelector('[data-pop-ir]').setAttribute('href', sede.getAttribute('href'));
+    pop.querySelector('.mp-pop-ubic').setAttribute('href', `#sede/${s.id}/ubicacion`);
+    pop.hidden = false;
+    const m = marco.getBoundingClientRect();
+    const p = (sede.querySelector('.mp-pin') ?? sede).getBoundingClientRect();
+    const ancho = pop.offsetWidth;
+    const alto = pop.offsetHeight;
+    const cx = p.left + p.width / 2 - m.left;
+    // arriba del logo si cabe; si no, abajo; y si tampoco, lo más cerca posible sin salirse del mapa (sin piquito)
+    const arriba = p.top - m.top - 12 - alto;
+    const abajoY = p.bottom - m.top + 12;
+    const cabeArriba = arriba >= 8;
+    const cabeAbajo = abajoY + alto <= m.height - 8;
+    const top = cabeArriba ? arriba : cabeAbajo ? abajoY : Math.max(8, Math.min(m.height - alto - 8, arriba));
+    pop.classList.toggle('abajo', !cabeArriba && cabeAbajo);
+    pop.classList.toggle('sin-pico', !cabeArriba && !cabeAbajo);
+    const x = Math.max(ancho / 2 + 8, Math.min(m.width - ancho / 2 - 8, cx));
+    pop.style.left = `${x}px`;
+    pop.style.top = `${top}px`;
+    pop.style.setProperty('--pico', `${cx - x}px`);
+    pop.classList.remove('abierta');
+    void pop.offsetWidth;
+    pop.classList.add('abierta');
+    if (conTeclado) pop.querySelector('[data-pop-ir]').focus();
+  }
+  function cerrarPop(devolverFoco = false) {
+    if (pop.hidden) return;
+    const de = popDe;
+    popDe = null;
+    pop.classList.remove('abierta');
+    pop.hidden = true;
+    if (devolverFoco) de?.focus();
+  }
   function cerrarKiki(devolverFoco = false) {
     if (kiki.hidden) return;
     const de = abiertoDe;
@@ -870,6 +945,7 @@ export function montarMapa(root) {
   }
   const alTecla = (e) => {
     if (e.key === 'Escape' && !kiki.hidden) cerrarKiki(true);
+    if (e.key === 'Escape' && !pop.hidden) cerrarPop(true);
     const el = e.target.closest?.('.mp-cosa');
     if (el && (e.key === 'Enter' || e.key === ' ')) {
       e.preventDefault();

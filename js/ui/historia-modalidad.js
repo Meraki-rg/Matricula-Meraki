@@ -130,13 +130,6 @@ export function historiaHTML(debajo = '') {
   const boton = (m, x) => `
     <button class="camino camino-${m.id}" type="button" data-camino="${m.id}" aria-haspopup="dialog" aria-label="${esc(m.nombre)}: ${esc(m.lema)}" style="--x:${x}%">
       <span class="bola dibujo">${dibujoCamino(m.id)}</span>
-      <svg class="estela" viewBox="-80 -80 160 160" aria-hidden="true" focusable="false">
-        <path pathLength="1" d="M-46 -26 Q-60 -29 -76 -34"/>
-        <path pathLength="1" d="M-55 -2 L-79 -2"/>
-        <path pathLength="1" d="M-50 20 Q-62 22 -74 26"/>
-        <path class="chica" pathLength="1" d="M-53 -13 Q-60 -14.5 -67 -16.5"/>
-        <path class="chica" pathLength="1" d="M-54 9 Q-60 10 -66 11.5"/>
-      </svg>
     </button>`;
   return `
     <section class="historia" data-historia aria-labelledby="t-historia">

@@ -441,3 +441,114 @@ select { appearance: auto; }
 .motion .cb { animation: aparece-abajo .4s calc(var(--k) * .12s) var(--ease-out) both; }
 .pastillas-par + .note { text-align: center; }
 .sg-ficha.sg-no .sg-dia { background: #BDB8B9; color: var(--blanco); }
+
+/* ── nacionalidad y documento ── */
+.documento { display: grid; gap: 14px; }
+.doc-ayuda { margin-top: -8px; }
+
+/* ── «Un poquito más de ella»: gotitas, manitas y la escuelita ── */
+.gotas, .manos { margin: 0; padding: 0; border: 0; min-width: 0; }
+.gotas-ops { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; max-width: 360px; margin-top: 8px; }
+.manos, .centro-campo { margin-top: 10px; }
+.documento { margin-top: 6px; }
+.gota {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  padding: 8px 4px 6px;
+  border-radius: 18px;
+  background: var(--blanco);
+  box-shadow: inset 0 0 0 2px #EDE7E8;
+  cursor: pointer;
+  transition: box-shadow .2s, translate .25s var(--ease-spring);
+  -webkit-tap-highlight-color: transparent;
+}
+.gota input, .mano-op input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.gota svg { width: 38px; height: 38px; overflow: visible; }
+.gt-forma { fill: #FBE3E6; stroke: #E0465A; stroke-width: 1.6; transition: fill .25s; transform-origin: 12px 22px; }
+.gt-brillo { fill: none; stroke: #fff; stroke-width: 1.6; stroke-linecap: round; opacity: 0; }
+.gt-txt { font-weight: 800; font-size: 16px; color: #B42C3F; }
+.gota-nose .gt-forma { fill: #F1EEEF; stroke: #A9A6A7; }
+.gota-nose .gt-txt { color: var(--mute); font-size: 14px; }
+.gota:hover { translate: 0 -2px; box-shadow: inset 0 0 0 2px #F3B2BB; }
+.gota:has(input:focus-visible) { outline: 3px solid var(--foco); outline-offset: 2px; }
+.gota:has(input:checked) { background: #FFF2F4; box-shadow: inset 0 0 0 2.5px #E0465A; }
+.gota:has(input:checked) .gt-forma { fill: #E0465A; }
+.gota-nose:has(input:checked) { background: #F6F4F4; box-shadow: inset 0 0 0 2.5px #8E8A8B; }
+.gota-nose:has(input:checked) .gt-forma { fill: #8E8A8B; }
+.gota:has(input:checked) .gt-brillo { opacity: .8; }
+/* al escogerla: la gota rebota y suelta tres gotitas que caen */
+.gt-salpica { position: absolute; left: 50%; top: 30px; pointer-events: none; }
+.gt-salpica b {
+  position: absolute;
+  width: 7px;
+  height: 9px;
+  border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+  background: #E0465A;
+  opacity: 0;
+}
+.gota-nose .gt-salpica b { background: #8E8A8B; }
+.motion .gota:has(input:checked) .gt-forma { animation: gt-rebota .5s var(--ease-spring); }
+.motion .gota:has(input:checked) .gt-salpica b { animation: gt-cae .75s cubic-bezier(.3, 0, .7, 1) both; }
+.motion .gota:has(input:checked) .gt-salpica b:nth-child(1) { --dx: -22px; animation-delay: .08s; }
+.motion .gota:has(input:checked) .gt-salpica b:nth-child(2) { --dx: 3px; animation-delay: .16s; }
+.motion .gota:has(input:checked) .gt-salpica b:nth-child(3) { --dx: 20px; animation-delay: .02s; }
+@keyframes gt-rebota { 0% { scale: 1; } 35% { scale: 1.25 .8; } 65% { scale: .9 1.12; } 100% { scale: 1; } }
+@keyframes gt-cae {
+  0% { opacity: 0; translate: -50% 0; scale: .4; }
+  20% { opacity: 1; translate: calc(-50% + var(--dx) * .5) -16px; scale: 1; }
+  100% { opacity: 0; translate: calc(-50% + var(--dx)) 34px; scale: .7; }
+}
+
+.manos-ops { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 8px; max-width: 360px; }
+.mano-op {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  padding: 14px 8px 10px;
+  border-radius: 22px;
+  background: var(--blanco);
+  box-shadow: inset 0 0 0 2px #EDE7E8;
+  cursor: pointer;
+  font-weight: 800;
+  transition: box-shadow .2s, translate .25s var(--ease-spring);
+  -webkit-tap-highlight-color: transparent;
+}
+.mano-op:hover { translate: 0 -2px; }
+.mano-op:has(input:focus-visible) { outline: 3px solid var(--foco); outline-offset: 2px; }
+.manita { width: 62px; height: 84px; overflow: visible; transform-origin: 50% 90%; transition: scale .3s var(--ease-spring); }
+.manita-der { scale: -1 1; }
+.mn-borde > * { fill: #CFCACB; stroke: #CFCACB; stroke-width: 5; }
+.mn-piel > * { fill: #F3F1F1; }
+.mn-raya { fill: none; stroke: #CFCACB; stroke-width: 2.4; stroke-linecap: round; }
+.mano-op span { color: var(--mute); }
+/* la escogida se pinta (piel con orilla morada) y saluda */
+.mano-op:has(input:checked) { background: #F4EEF9; box-shadow: inset 0 0 0 2.5px var(--morado); }
+.mano-op:has(input:checked) span { color: var(--morado); }
+.mano-op:has(input:checked) .mn-borde > * { fill: #5E348B; stroke: #5E348B; }
+.mano-op:has(input:checked) .mn-piel > * { fill: #F6C9A6; }
+.mano-op:has(input:checked) .mn-raya { stroke: #D9A27F; }
+.mano-op:has(input:checked) .manita { scale: 1.08; }
+.mano-op:has(input:checked) .manita-der { scale: -1.08 1.08; }
+.motion .mano-op:has(input:checked) .manita { animation: mn-saluda 1.1s ease-in-out; }
+.motion .manos-ops:has(input:checked) .mano-op:not(:has(input:checked)) .manita { animation: mn-baja .4s ease-out; }
+@keyframes mn-saluda { 0%, 100% { rotate: 0deg; } 20% { rotate: -16deg; } 40% { rotate: 12deg; } 60% { rotate: -10deg; } 80% { rotate: 6deg; } }
+@keyframes mn-baja { 50% { translate: 0 6px; } }
+
+.centro-fila { display: grid; grid-template-columns: 52px 1fr; gap: 10px; align-items: center; }
+.escuelita { width: 52px; height: 52px; overflow: visible; }
+.es-asta { stroke: #8E8A8B; stroke-width: 2; stroke-linecap: round; }
+.es-bandera { fill: var(--turquesa); transform-origin: 32px 9px; }
+.es-techo { fill: #E0465A; }
+.es-pared { fill: #F6E7C8; stroke: #D7C08F; stroke-width: 1.5; }
+.es-puerta { fill: #8A68B8; }
+.es-ventana { fill: #CFEDEB; stroke: #50BBB8; stroke-width: 1.2; }
+.es-piso { stroke: #8DB31F; stroke-width: 3; stroke-linecap: round; }
+.motion .es-bandera { animation: es-ondea 1.4s ease-in-out infinite; }
+@keyframes es-ondea { 50% { scale: .78 1; skew: 0 -6deg; } }
+/* cuando escribe, la escuelita da un saltito y la bandera se pinta de lima */
+.motion .centro-campo:focus-within .escuelita { animation: es-brinca 1.6s var(--ease-spring) infinite; }
+.centro-campo:has(input:not(:placeholder-shown)) .es-bandera { fill: var(--lima, #8DB31F); }
+@keyframes es-brinca { 0%, 60%, 100% { translate: 0 0; } 75% { translate: 0 -5px; } }

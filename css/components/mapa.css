@@ -557,3 +557,72 @@
 
 /* los dibujitos descansan mientras se mueve el mapa o cuando no se ve (js/ui/mapa-sedes.js) */
 .mapa-sedes:is(.moviendo, .fuera) svg * { animation-play-state: paused !important; }
+
+/* ── la ventanita de una sede (al tocar su logo en el mapa) ── */
+.mp-pop {
+  position: absolute;
+  z-index: 6;
+  width: min(250px, calc(100% - 16px));
+  translate: -50% 0;
+  display: grid;
+  gap: 4px;
+  padding: 14px 14px 12px;
+  border-radius: 20px;
+  background: var(--mp-papel);
+  box-shadow: 0 16px 34px -14px rgba(60, 40, 20, .55), inset 0 0 0 2px #D8C7A2;
+  color: var(--mp-tinta);
+  text-align: left;
+}
+.mp-pop.sin-pico .mp-pop-pico { display: none; }
+.mp-pop[hidden] { display: none; }
+.motion .mp-pop.abierta { animation: mp-pop .38s var(--ease-spring) both; transform-origin: 50% 100%; }
+.motion .mp-pop.abajo.abierta { transform-origin: 50% 0; }
+@keyframes mp-pop { from { opacity: 0; scale: .6; } }
+.mp-pop small { font-size: 11px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; opacity: .75; }
+.mp-pop strong { font-family: var(--font-display); font-size: 21px; line-height: 1.1; color: var(--ink); padding-right: 30px; }
+.mp-pop-dir { margin: 0 0 6px; font-size: 13px; line-height: 1.35; }
+.mp-pop-op {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 14px;
+  font-weight: 800;
+  font-size: 15px;
+  text-decoration: none;
+  transition: translate .2s var(--ease-spring), filter .2s;
+}
+.mp-pop-op .ic { flex: none; width: 19px; height: 19px; }
+.mp-pop-ir { background: var(--morado); color: var(--blanco); box-shadow: 0 6px 12px -6px var(--morado); }
+.mp-pop-ubic { background: var(--blanco); color: var(--ink); box-shadow: inset 0 0 0 2px #D8C7A2; }
+.mp-pop-op:hover { translate: 0 -2px; }
+.mp-pop-op:focus-visible { outline: 3px solid var(--foco); outline-offset: 2px; }
+.mp-pop-cerrar {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(110, 80, 56, .1);
+  color: var(--mp-tinta);
+  cursor: pointer;
+}
+.mp-pop-cerrar svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; }
+.mp-pop-pico {
+  position: absolute;
+  left: calc(50% + var(--pico, 0px));
+  bottom: -9px;
+  width: 18px;
+  height: 18px;
+  translate: -50% 0;
+  rotate: 45deg;
+  background: var(--mp-papel);
+  box-shadow: 2px 2px 0 0 #D8C7A2;
+}
+.mp-pop.abajo .mp-pop-pico { bottom: auto; top: -9px; box-shadow: -2px -2px 0 0 #D8C7A2; }

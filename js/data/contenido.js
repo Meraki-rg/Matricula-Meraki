@@ -266,6 +266,10 @@ export const CONTENIDO = {
       texto: 'Revise que sea el grupo que quiere. Si no, vuelva a Horarios y escoja otro.',
       cambiar: 'Escoger otro grupo',
       dia: 'Día de clase',
+      // en Competitiva: los días no se escogen al matricular (cada atleta cumple sus horas por semana)
+      tituloNivel: 'Su nivel',
+      textoNivel: 'Revise que sea su nivel. Estos son todos los días y horas en que su nivel tiene clases: no tiene que escoger días ahora, las horas por semana se coordinan con la entrenadora.',
+      cambiarNivel: 'Escoger otro nivel',
     },
     atleta: {
       titulo: 'La atleta',
@@ -287,6 +291,26 @@ export const CONTENIDO = {
       direccionAyuda: 'Provincia, cantón, distrito y señas.',
       centro: 'Centro educativo',
       centroAyuda: 'La escuela, colegio o kínder donde estudia. Si todavía no estudia, escriba «No estudia».',
+    },
+    // la nacionalidad y el documento (de la atleta y de quien llena): la cédula se acomoda según lo que escoja
+    documento: {
+      nacionalidad: 'Nacionalidad',
+      opciones: [['Costarricense', 'Costarricense'], ['Otro país', 'De otro país']],
+      pais: '¿De qué país?',
+      tipo: 'Documento de identidad',
+      tipos: [['DIMEX', 'DIMEX'], ['Pasaporte', 'Pasaporte']],
+      tipoAyuda: 'Si vive en Costa Rica con residencia, es el DIMEX. Si no, el pasaporte.',
+      dimex: 'Número de DIMEX',
+      dimexAyuda: '11 o 12 números, sin guiones.',
+      pasaporte: 'Número de pasaporte',
+      pasaporteAyuda: 'Tal como aparece en el pasaporte.',
+    },
+    // la pantalla de después de la atleta: sangre, mano, centro educativo y salud
+    detalles: {
+      titulo: 'Un poquito más de ella',
+      texto: 'Para cuidarla bien en cada entrenamiento.',
+      sangreAyuda: 'Toque su gotita.',
+      manoAyuda: '¿Con cuál mano escribe o lanza la pelota?',
     },
     familia: {
       titulo: 'La familia',

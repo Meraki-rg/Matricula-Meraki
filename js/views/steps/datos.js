@@ -1,17 +1,16 @@
 import { MAX_FAMILIA } from '../../config/constants.js';
 import { CONTENIDO } from '../../data/contenido.js';
-import { GRUPALES } from '../../data/grupos.js';
-import { getGrupo, nombresDeDias } from '../../services/grupos.js';
+import { getGrupo } from '../../services/grupos.js';
 import { state } from '../../state/store.js';
 import { edadDe } from '../../utils/dates.js';
-import { crc, esc } from '../../utils/format.js';
+import { esc } from '../../utils/format.js';
 import { textoRango } from '../../ui/edades.js';
 import { acciones } from '../components.js';
 import { icono } from '../icons.js';
 
 /*
  * Las preguntas de la matrícula (las del formulario de Google de la academia), una cosa por pantalla:
- *   Correo → Reglamento → Sus datos → (Grupal, solo Competitiva) → Su grupo → Atleta → Familia → Fotos → Pago
+ *   Correo → Reglamento → Sus datos → Su grupo → Atleta → Familia → Fotos → Pago
  * La sede, la modalidad, el grupo y la edad aproximada ya vienen de antes. Cada campo lleva name="…"
  * y se guarda en state.datos con ese nombre.
  */
@@ -201,22 +200,6 @@ export function pasoResponsable() {
     ${acciones('datos')}`;
 }
 
-// ── Modalidad grupal (solo Competitiva) ──
-export function pasoGrupal() {
-  const G = F.grupal;
-  const gr = GRUPALES[state.sede];
-  const plata = crc(gr?.adicional ?? 0);
-  const horario = gr?.tramos.length
-    ? G.horario.replace('{horario}', gr.tramos.map((t) => `los ${nombresDeDias(t.dias).toLowerCase().replace(/([^s])$/, "$1s")} (${t.hora})`).join(' y/o ')).replace('{adicional}', plata)
-    : G.sinHorario.replace('{adicional}', plata);
-  return `
-    <h2 tabindex="-1">${esc(G.titulo)}</h2>
-    <p class="lead">${esc(G.texto)} ${esc(horario)}</p>
-    ${pastillas('grupal', esc(G.pregunta), [[G.si, 'Sí, que la tomen en cuenta'], [G.no, 'No, por ahora no']])}
-    <p class="note">${esc(G.nota)}</p>
-    ${acciones('datos')}`;
-}
-
 // ── La atleta ──
 
 /** La edad según la fecha de nacimiento y si calza con el grupo escogido. */
@@ -366,8 +349,6 @@ export function validarDatos(paso, d) {
       if (falta('respNombre', 'respCedula')) return 'Escriba su nombre y su número de cédula.';
       if (digitos(d.respCedula) !== 9) return 'Complete los 9 números de la cédula.';
       break;
-    case 'grupal':
-      if (!d.grupal) return 'Escoja una opción.';
       break;
     case 'atleta':
       if (falta('nombre')) return 'Escriba el nombre completo de la atleta.';

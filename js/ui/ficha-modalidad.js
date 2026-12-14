@@ -1,6 +1,6 @@
 import { CONTENIDO } from '../data/contenido.js';
 import { MODALIDADES } from '../data/modalidades.js';
-import { modalidadElegida } from '../services/eleccion.js';
+import { enlaceRecorrido, modalidadElegida } from '../services/eleccion.js';
 import { dibujoCamino } from './dibujos-camino.js';
 import { img } from '../views/components.js';
 import { icono } from '../views/icons.js';
@@ -92,7 +92,8 @@ const card = (clave, lista, extra = '') => `
 /** La ficha completa de la modalidad (va dentro de la hoja, debajo de la escena de Kiki). */
 export function fichaHTML(m, sede) {
   const t = m.tarjetas;
-  const horarios = sede ? `#sede/${sede.id}/horarios?modalidad=${m.id}&solo=1` : `#modalidad/${m.id}`; // sin sede: la escoge
+  // con sede: sigue el recorrido (nivel → edad → horarios); sin sede: la escoge
+  const horarios = sede ? enlaceRecorrido(sede.id, m.id) : `#modalidad/${m.id}`;
   const matricula = sede ? `#sede/${sede.id}/matricula?modalidad=${m.id}` : '#sedes';
   const otra = MODALIDADES.find((x) => x.id !== m.id); // para "Ver Competitiva" / "Ver Recreativa"
   return `
@@ -194,7 +195,7 @@ function botonCierre(m, sede, horarios, matricula) {
     return `<a class="btn f-btn-horarios f-btn-elegir f-elegir-${m.id}" href="${sede ? matricula : `#sedes?horarios=${m.id}`}">${icono('check')} ${esc(sede ? TXT.seguirMatricula : TXT.seguirSede)} ${icono('derecha')}</a>`;
   }
   if (ya) {
-    const href = sede ? `#sede/${sede.id}/horarios?modalidad=${m.id}&solo=1&elegir=1` : `#modalidad/${m.id}`;
+    const href = sede ? enlaceRecorrido(sede.id, m.id, true) : `#modalidad/${m.id}`;
     return `<a class="btn f-btn-horarios" href="${href}">${icono('cambiar')} ${esc(TXT.cambiarA.replace('{modalidad}', m.nombre))}</a>`;
   }
   return `<a class="btn f-btn-horarios ${sede ? '' : `f-btn-elegir f-elegir-${m.id}`}" href="${horarios}">${sede ? `${icono('reloj')} ${esc(TXT.verHorarios)} · ${esc(m.horarios)}` : `${icono('check')} ${esc(TXT.quedarme.replace('{modalidad}', m.nombre))}`}</a>`;

@@ -1,5 +1,5 @@
 import { CONTENIDO } from '../data/contenido.js';
-import { edadElegida, guardarEdad, guardarTipo, modalidadElegida, tipoAtleta } from '../services/eleccion.js';
+import { edadElegida, guardarEdad, guardarModalidad, guardarTipo, modalidadElegida, tipoAtleta } from '../services/eleccion.js';
 import { diasTexto, edadTexto, filtrarGrupos, getModalidad, getSede } from '../services/grupos.js';
 import { trofeoSVG } from '../ui/dibujos-camino.js';
 import { colorEdad, columnasEdad, kikiHTML, numRango, rangoDe, rangos, tamKiki, textoRango } from '../ui/edades.js';
@@ -50,6 +50,7 @@ export const vistaNivel = {
   nivel: 2.8,
   titulo: ({ sede }) => `Nivel · Sede ${getSede(sede).nombre}`,
   padre: () => ['#sedes?horarios=competitiva', 'Sedes'],
+  entrar({ query }) { if (query.elegir) guardarModalidad('competitiva'); }, // «Cambiarme a Competitiva» desde la hoja
   html({ sede }) {
     const s = getSede(sede);
     const m = getModalidad('competitiva');
@@ -147,6 +148,7 @@ export const vistaEdad = {
   titulo: ({ sede }) => `Edad · Sede ${getSede(sede).nombre}`,
   padre: ({ sede, query }) => (comp(modDe(query)) ? [`#sede/${sede}/nivel?modalidad=competitiva`, 'Nivel'] : [`#sede/${sede}`, `Sede ${getSede(sede).nombre}`]),
   entrar({ query }) {
+    if (query.elegir && getModalidad(query.modalidad)) guardarModalidad(query.modalidad); // «Cambiarme a…» desde la hoja
     if (comp(modDe(query))) guardarTipo('nueva'); // a esta pantalla solo llegan las nuevas
   },
   html({ sede, query }) {

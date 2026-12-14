@@ -781,3 +781,61 @@ html:has(.hoja[open]) { overflow: hidden; }
 .f-bolita .kiki-rueda { inset: -18% 0; }
 .motion .f-btn-otra.girando .kiki-rueda { animation: rueda-toque .75s ease-in-out; }
 .motion .f-btn-otra.girando .trofeo { animation: trofeo-gira .75s ease-in-out; }
+
+/* ── la tarjeta detrás de cada camino: para que se sienta como un botón ── */
+.caminos { margin-bottom: 92px; } /* aire para «Conocerla» al pie de las tarjetas */
+.c-tarjeta {
+  --t: #8DB30E;
+  --t-suave: #F3F8E1;
+  position: absolute;
+  z-index: 0;
+  left: var(--x);
+  top: -8%;
+  bottom: -64px; /* el nombre y su sombra llegan casi al pie de .caminos; abajo va «Conocerla» */
+  width: 44%;
+  translate: -50% 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-bottom: 12px;
+  border-radius: 28px;
+  background:
+    radial-gradient(90% 60% at 50% 30%, var(--blanco), transparent 75%),
+    var(--t-suave);
+  box-shadow: 0 16px 34px -20px rgba(42, 38, 39, .45), inset 0 0 0 2px color-mix(in srgb, var(--t) 35%, transparent);
+  cursor: pointer;
+  transition: translate .35s var(--ease-spring), box-shadow .3s, opacity .4s;
+  -webkit-tap-highlight-color: transparent;
+}
+.c-tarjeta-competitiva { --t: #7A33C4; --t-suave: #F3ECFA; }
+.c-ver {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 36px;
+  padding: 0 16px;
+  border-radius: 99px;
+  background: var(--t);
+  color: var(--blanco);
+  font-weight: 800;
+  font-size: 15px;
+  box-shadow: 0 6px 12px -6px var(--t);
+}
+.c-tarjeta-recreativa .c-ver { color: #1F2A00; }
+.c-ver .ic { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; transition: translate .25s var(--ease-spring); }
+/* al pasar por la tarjeta (o por su dibujo o su nombre) se levanta y se marca su orilla */
+.caminos:has(.camino-recreativa:hover, .manta-recreativa:hover) .c-tarjeta-recreativa,
+.caminos:has(.camino-competitiva:hover, .manta-competitiva:hover) .c-tarjeta-competitiva,
+.c-tarjeta:hover {
+  translate: -50% -4px;
+  box-shadow: 0 22px 40px -20px rgba(42, 38, 39, .5), inset 0 0 0 2.5px var(--t);
+}
+.caminos:has(.camino-recreativa:hover, .manta-recreativa:hover) .c-tarjeta-recreativa .c-ver .ic,
+.caminos:has(.camino-competitiva:hover, .manta-competitiva:hover) .c-tarjeta-competitiva .c-ver .ic,
+.c-tarjeta:hover .c-ver .ic { translate: 3px 0; }
+.c-tarjeta:active { translate: -50% 0; }
+.caminos:has(.camino-recreativa:focus-visible) .c-tarjeta-recreativa,
+.caminos:has(.camino-competitiva:focus-visible) .c-tarjeta-competitiva { box-shadow: 0 0 0 3px var(--foco); }
+.camino:focus-visible { outline: none; }
+.historia.entrando .c-tarjeta { opacity: 0; }
+@media (min-width: 600px) { .caminos { margin-bottom: 96px; } }

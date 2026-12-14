@@ -52,16 +52,6 @@ export const GRUPOS = [
     tramos: [{ dias: ['mar', 'jue'], hora: '2:30 – 5:30 pm' }, { dias: ['mie', 'vie'], hora: '2:00 – 5:00 pm' }], horas: '12 horas a la semana', precio: 38000, ingreso: false, cupo: 12, ocup: 0 },
 ];
 
-/*
- * Conjuntos y tríos (competencia grupal): no se matriculan, la entrenadora convoca. Las convocadas
- * entrenan además en estos horarios y pagan un adicional sobre su mensualidad.
- * TODO: confirmar con la academia el horario de Naranjo (su Excel no trae bloque de grupales).
- */
-export const GRUPALES = {
-  naranjo: { tramos: [], adicional: 5000 },
-  'san-ramon': { tramos: [{ dias: ['lun'], hora: '2:00 – 4:30 pm' }, { dias: ['sab'], hora: '1:00 – 3:30 pm' }], adicional: 5000 },
-};
-
 /** Etiquetas de los días: [inicial, abreviatura, nombre completo]. */
 export const DIAS = {
   lun: ['L', 'Lun', 'Lunes'],

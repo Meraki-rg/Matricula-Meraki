@@ -19,7 +19,7 @@ const mostrarError = (msg) => {
 };
 
 /** Los pasos donde se escriben datos (al salir de ellos se guarda lo escrito). */
-const DE_DATOS = ['correo', 'reglamento', 'responsable', 'grupal', 'atleta', 'familia', 'fotos'];
+const DE_DATOS = ['correo', 'reglamento', 'responsable', 'atleta', 'familia', 'fotos'];
 
 /** Cambia de paso con animación en la dirección indicada. */
 function irAPaso(paso, dir) {

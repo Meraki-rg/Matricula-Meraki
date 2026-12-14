@@ -153,16 +153,13 @@
   transition: scale .5s var(--ease-spring), translate .5s var(--ease-spring);
   pointer-events: none;
 }
-.ec-espejo { scale: -1 1; }
 .edad-col:hover { translate: 0 -4px; }
 .edad-col:focus-visible { outline: 3px solid var(--foco); outline-offset: 3px; z-index: 2; }
 @media (hover: hover) { .edades-cols:not(:has([aria-pressed=true])) .edad-col:hover { flex-grow: 1.35; } }
 .edad-col[aria-pressed=true] { flex-grow: 2; }
 .edad-col[aria-pressed=true] .ec-kiki { scale: 1.12; }
-.edad-col[aria-pressed=true] .ec-espejo { scale: -1.12 1.12; }
 .edades-cols:has([aria-pressed=true]) .edad-col:not([aria-pressed=true]) { filter: saturate(.55) brightness(1.08); }
 .edades-cols:has([aria-pressed=true]) .edad-col:not([aria-pressed=true]) .ec-kiki { scale: .9; }
-.edades-cols:has([aria-pressed=true]) .edad-col:not([aria-pressed=true]) .ec-espejo { scale: -.9 .9; }
 .motion .edad-col { animation: ec-sube .7s calc(.1s + var(--k) * .09s) var(--ease-spring) backwards; }
 @keyframes ec-sube { from { translate: 0 50px; opacity: 0; } to { translate: 0 0; opacity: 1; } }
 .motion .ec-kiki.brinca { animation: ec-brinca .7s var(--ease-spring); }

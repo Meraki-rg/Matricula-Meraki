@@ -115,6 +115,16 @@ function hundir(el, fuerza = 1) {
   });
 }
 
+/*
+ * La tarjeta detrás de cada camino (dibujo y nombre): para que se sienta como un botón que se toca, con
+ * «Conocerla →» abajo. Todo el que toque la tarjeta abre la hoja, igual que el dibujo (el botón de verdad,
+ * para lectores de pantalla y teclado, sigue siendo .camino).
+ */
+const tarjeta = (m, x) => `
+    <span class="c-tarjeta c-tarjeta-${m.id}" data-camino="${m.id}" aria-hidden="true" style="--x:${x}%">
+      <span class="c-ver">Conocerla <svg class="ic" viewBox="0 0 24 24" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+    </span>`;
+
 /** HTML de la sección. debajo: lo que va justo debajo de las bolitas (el botón del quiz). */
 export function historiaHTML(debajo = '') {
   const boton = (m, x) => `
@@ -132,6 +142,8 @@ export function historiaHTML(debajo = '') {
     <section class="historia" data-historia aria-labelledby="t-historia">
       <h2 id="t-historia">${esc(TXT.titulo)}</h2>
       <div class="caminos" data-caminos style="--cy:${((BOLITAS.cy / BOLITAS.alto) * 100).toFixed(2)}%">
+        ${tarjeta(porId('recreativa'), (BOLITAS.izq / 4.8).toFixed(2))}
+        ${tarjeta(porId('competitiva'), (BOLITAS.der / 4.8).toFixed(2))}
         ${boton(porId('recreativa'), (BOLITAS.izq / 4.8).toFixed(2))}
         ${boton(porId('competitiva'), (BOLITAS.der / 4.8).toFixed(2))}
         ${manta(porId('recreativa'), (BOLITAS.izq / 4.8).toFixed(2))}
@@ -650,9 +662,9 @@ export function crearHistoria(sec, { sede = null, abrir = null, soloHoja = false
   let porAbrir = 0;
   const alClic = (e) => {
     // solo las bolitas y sus nombres (la sección también lleva data-camino cuando hay una hoja abierta)
-    const b = e.target.closest('.camino, .manta');
+    const b = e.target.closest('.camino, .manta, .c-tarjeta');
     if (!b || !sec.contains(b)) return;
-    const bola = b.closest('.camino')?.querySelector('.bola');
+    const bola = sec.querySelector(`.camino-${b.dataset.camino} .bola`);
     if (bola && !hoja.open && !reducirMovimiento()) {
       // al tocarla (o darle clic) la bolita da su vuelta y, ya terminada, se abre la hoja. Si ya venía
       // girando (el mouse pasó por encima), espera a que termine esa vuelta.

@@ -98,9 +98,11 @@
 .fichas-pista .ic { width: 18px; height: 18px; color: var(--turquesa-texto); }
 .motion .fichas-pista .ic { animation: ver-empuja 1.6s ease-in-out infinite; }
 @keyframes ver-empuja { 0%, 60%, 100% { translate: 0 0; } 30% { translate: 4px 0; } }
+/* en pantallas grandes, todas en una sola fila (se reparten el ancho); si no caben, se pasan de lado */
 @media (min-width: 700px) {
-  .fichas { flex-wrap: wrap; justify-content: center; margin: 0; padding: 6px 0 10px; overflow: visible; }
-  .fichas > .hficha { flex: 0 1 300px; }
+  .fichas { justify-content: safe center; margin: 0; padding: 6px 4px 14px; }
+  .fichas > .hficha { flex: 1 1 0; min-width: 216px; max-width: 340px; }
+  .fichas.una > .hficha { flex: 0 1 380px; }
   .fichas-pista { display: none; }
 }
 

@@ -23,15 +23,19 @@ export const rangoDe = (edad, r) => r.find(([a, b]) => edad >= a && edad <= b) ?
 const COLORES = ['#8DB31F', '#50BBB8', '#8A68B8', '#5E348B'];
 // con menos columnas, colores bien distintos entre sí
 const PALETA = { 1: [1], 2: [1, 3], 3: [0, 1, 3], 4: [0, 1, 2, 3] };
-const KIKIS = ['kiki-aro', 'kiki-saludo'];
+// una pose distinta por columna (y va subiendo de dificultad con la edad): saludando, en pasé, con la
+// cinta, con la pierna arriba; si hubiera más columnas, con las manos en la cintura y con los brazos arriba
+const KIKIS = [['kiki-saludo', 240, 599], ['kiki-pase', 375, 600], ['kiki-cinta', 376, 600], ['kiki-pierna', 375, 600], ['kiki-aro', 240, 599], ['kiki-brazos', 296, 600]];
 
 /** Color de la columna k de r. */
 export const colorEdad = (r, k) => COLORES[(PALETA[r.length] ?? [0, 1, 2, 3])[k % 4]];
 /** Tamaño de Kiki en la columna k (va creciendo). */
 export const tamKiki = (r, k) => (0.62 + (0.38 * k) / Math.max(1, r.length - 1)).toFixed(2);
 /** La imagen de Kiki de la columna k. */
-export const kikiHTML = (k, clase = 'ec-kiki') =>
-  `<img class="${clase} ${k % 2 ? 'ec-espejo' : ''}" src="${img(KIKIS[k % 2])}" alt="" width="240" height="599" decoding="async">`;
+export const kikiHTML = (k, clase = 'ec-kiki') => {
+  const [nombre, w, h] = KIKIS[k % KIKIS.length];
+  return `<img class="${clase} ${nombre}" src="${img(nombre)}" alt="" width="${w}" height="${h}" decoding="async">`;
+};
 
 /** Las columnas de edades (botones con data-edad). sel: la edad marcada, o null. */
 export function columnasEdad(r, sel = null) {

@@ -32,7 +32,8 @@ export function filaDeMatricula(r) {
     'Cédula de quien llena': r.respCedula,
     'Sede': getSede(r.sede)?.nombre ?? r.sede,
     'Modalidad': getModalidad(r.modalidad)?.nombre ?? r.modalidad,
-    'Modalidad grupal': r.modalidad === 'competitiva' ? r.grupal : 'No aplica',
+    // los conjuntos y tríos ya no se preguntan en la matrícula (la academia los trabaja aparte)
+    'Modalidad grupal': 'No aplica',
     'Grupo': g?.nombre ?? r.grupo,
     'Nueva o ya entrena': r.modalidad !== 'competitiva' ? 'No aplica'
       : r.camino === 'nivel' ? 'Ya entrena (nivel de la entrenadora)'

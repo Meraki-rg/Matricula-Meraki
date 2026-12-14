@@ -25,7 +25,7 @@ const tipo = () => (esComp() ? filtro.tipo : null);
 /*
  * Los horarios como fichas, una al lado de la otra (sin calendario). Cada forma de matricular es su
  * propia ficha: en los grupos de "uno o ambos días" sale una para cada día solo y otra para los dos
- * (solo miércoles · solo viernes · miércoles y viernes), cada una con su precio y su botón Matricular.
+ * (solo miércoles · solo viernes · miércoles y viernes), cada una con su precio y su botón Escoger (que lleva a la matrícula).
  */
 const enlaceMatricula = (s, g, dias) =>
   `#sede/${s.id}/matricula?modalidad=${g.modalidad}&grupo=${g.id}${escogeDias(g) ? `&dias=${dias.join(',')}` : ''}${g.modalidad === 'competitiva' && tipo() ? `&tipo=${tipo()}` : ''}`;
@@ -54,7 +54,7 @@ function ficha(g, dias, s, r, n) {
   const nota = abre || tipo() === 'nivel' ? '' : `<p class="fc-nota">${icono('trofeo')} ${esc(H.nivel)}</p>`;
   const accion = nota + (quedan
       ? `<div class="fc-cupos"><span class="meter"><i style="--w:${pct}%"></i></span><small>Quedan <b>${quedan}</b> de ${g.cupo} cupos</small></div>
-        <a class="btn fc-btn" href="${enlaceMatricula(s, g, dias)}">Matricular ${icono('derecha')}</a>`
+        <a class="btn fc-btn" href="${enlaceMatricula(s, g, dias)}">${esc(H.escoger)} ${icono('derecha')}</a>`
       : `<div class="fc-cupos"><span class="meter"><i class="full" style="--w:100%"></i></span><small><b>Grupo lleno</b></small></div>
         <a class="btn ghost fc-btn" href="${whatsapp(CONTENIDO.contacto.whatsapp, `Hola, quisiera estar en lista de espera para ${g.nombre} (${s.nombre}).`)}" target="_blank" rel="noopener">${icono('whatsapp')} Lista de espera</a>`);
   return `

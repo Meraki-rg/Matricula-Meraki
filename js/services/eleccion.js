@@ -59,3 +59,11 @@ export function guardarDiasDeGrupo(grupo, dias) {
     sessionStorage.setItem(CLAVE_DIAS, JSON.stringify(todo));
   } catch { /* sin almacenamiento */ }
 }
+
+/*
+ * El recorrido al escoger una modalidad en una sede (igual venga de Sedes, de la hoja de la modalidad o
+ * de «Cambiarme a…»): Competitiva pregunta primero si es nueva o ya entrena (y las nuevas, la edad);
+ * Recreativa pregunta la edad. elegir: además deja guardada esa modalidad al llegar.
+ */
+export const enlaceRecorrido = (sede, modalidad, elegir = false) =>
+  `#sede/${sede}/${modalidad === 'competitiva' ? 'nivel' : 'edad'}?modalidad=${modalidad}${elegir ? '&elegir=1' : ''}`;

@@ -16,7 +16,7 @@ export const STORAGE_KEY = 'meraki-matriculas-demo-v4';
 
 /**
  * Pasos posibles del asistente de matrícula, en orden (icono: el dibujito de su bolita en la barra de pasos). Sede y modalidad se saltan si ya vienen escogidas;
- * Edad y Grupo, si ya viene el grupo (desde Horarios); Nivel y Grupal solo salen en Competitiva (Nivel
+ * Edad y Grupo, si ya viene el grupo (desde Horarios); Nivel solo sale en Competitiva (Nivel
  * pregunta si es nueva o ya entrena: las nuevas escogen por edad; las que ya entrenan, el nivel que
  * les asignó la entrenadora, y entonces no se pregunta la edad).
  */
@@ -29,7 +29,6 @@ export const PASOS = [
   { id: 'correo', label: 'Correo', icono: 'correo' },
   { id: 'reglamento', label: 'Reglamento', icono: 'libro' },
   { id: 'responsable', label: 'Encargado', icono: 'persona' },
-  { id: 'grupal', label: 'Grupal', icono: 'usuarios' },
   { id: 'su-grupo', label: 'Su grupo', icono: 'reloj' },
   { id: 'atleta', label: 'Atleta', icono: 'estrella' },
   { id: 'familia', label: 'Familia', icono: 'casa' },

@@ -44,8 +44,7 @@ export const pasosActivos = () => {
     !(id === 'modalidad' && state.fijos.modalidad) &&
     !(id === 'nivel' && (!comp || (state.fijos.grupo && !confirmaNivel()))) &&
     !(id === 'edad' && (state.fijos.grupo || (comp && state.camino === 'nivel'))) &&
-    !(id === 'grupo' && state.fijos.grupo) &&
-    !(id === 'grupal' && !comp));
+    !(id === 'grupo' && state.fijos.grupo));
 };
 
 /** Id del paso actual, o 'exito' si la matrícula ya se registró. */

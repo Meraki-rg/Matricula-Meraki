@@ -448,57 +448,56 @@ select { appearance: auto; }
 
 /* ── «Un poquito más de ella»: gotitas, manitas y la escuelita ── */
 .gotas, .manos { margin: 0; padding: 0; border: 0; min-width: 0; }
-.gotas-ops { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; max-width: 360px; margin-top: 8px; }
+.gotas-ops { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; max-width: 420px; margin-top: 8px; }
 .manos, .centro-campo { margin-top: 10px; }
 .documento { margin-top: 6px; }
+/* cada tipo: una pastilla con su gotita y el texto; «No sé» va abajo, a lo ancho */
 .gota {
   position: relative;
-  display: grid;
-  justify-items: center;
-  gap: 2px;
-  padding: 8px 4px 6px;
-  border-radius: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 46px;
+  padding: 0 6px;
+  border-radius: 14px;
   background: var(--blanco);
   box-shadow: inset 0 0 0 2px #EDE7E8;
+  overflow: hidden; /* las gotitas de la salpicadura no se salen */
   cursor: pointer;
-  transition: box-shadow .2s, translate .25s var(--ease-spring);
+  transition: box-shadow .2s, background .2s;
   -webkit-tap-highlight-color: transparent;
 }
+.gotas-ops .gota { margin: 0; }
+.gota-nose { grid-column: 1 / -1; justify-self: start; padding: 0 16px; }
 .gota input, .mano-op input { position: absolute; opacity: 0; width: 1px; height: 1px; }
-.gota svg { width: 38px; height: 38px; overflow: visible; }
-.gt-forma { fill: #FBE3E6; stroke: #E0465A; stroke-width: 1.6; transition: fill .25s; transform-origin: 12px 22px; }
-.gt-brillo { fill: none; stroke: #fff; stroke-width: 1.6; stroke-linecap: round; opacity: 0; }
-.gt-txt { font-weight: 800; font-size: 16px; color: #B42C3F; }
+.gota svg { flex: none; width: 20px; height: 20px; overflow: visible; }
+.gt-forma { fill: #FBE3E6; stroke: #E0465A; stroke-width: 1.8; transition: fill .25s; transform-origin: 12px 20px; }
+.gt-brillo { fill: none; stroke: #fff; stroke-width: 1.8; stroke-linecap: round; opacity: 0; }
+.gt-txt { font-weight: 800; font-size: 15px; color: #B42C3F; }
 .gota-nose .gt-forma { fill: #F1EEEF; stroke: #A9A6A7; }
-.gota-nose .gt-txt { color: var(--mute); font-size: 14px; }
-.gota:hover { translate: 0 -2px; box-shadow: inset 0 0 0 2px #F3B2BB; }
+.gota-nose .gt-txt { color: var(--mute); font-weight: 700; }
+.gota:hover { box-shadow: inset 0 0 0 2px #F3B2BB; }
 .gota:has(input:focus-visible) { outline: 3px solid var(--foco); outline-offset: 2px; }
-.gota:has(input:checked) { background: #FFF2F4; box-shadow: inset 0 0 0 2.5px #E0465A; }
+.gota:has(input:checked) { background: #FFF2F4; box-shadow: inset 0 0 0 2px #E0465A; }
 .gota:has(input:checked) .gt-forma { fill: #E0465A; }
-.gota-nose:has(input:checked) { background: #F6F4F4; box-shadow: inset 0 0 0 2.5px #8E8A8B; }
+.gota-nose:has(input:checked) { background: #F6F4F4; box-shadow: inset 0 0 0 2px #8E8A8B; }
 .gota-nose:has(input:checked) .gt-forma { fill: #8E8A8B; }
 .gota:has(input:checked) .gt-brillo { opacity: .8; }
-/* al escogerla: la gota rebota y suelta tres gotitas que caen */
-.gt-salpica { position: absolute; left: 50%; top: 30px; pointer-events: none; }
-.gt-salpica b {
-  position: absolute;
-  width: 7px;
-  height: 9px;
-  border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
-  background: #E0465A;
-  opacity: 0;
-}
+/* al escogerla: la gotita rebota y caen dos gotitas chiquitas adentro del botón */
+.gt-salpica { position: absolute; left: 50%; top: 50%; pointer-events: none; }
+.gt-salpica b { position: absolute; width: 4px; height: 5px; border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%; background: #E0465A; opacity: 0; }
+.gt-salpica b:nth-child(3) { display: none; }
 .gota-nose .gt-salpica b { background: #8E8A8B; }
-.motion .gota:has(input:checked) .gt-forma { animation: gt-rebota .5s var(--ease-spring); }
-.motion .gota:has(input:checked) .gt-salpica b { animation: gt-cae .75s cubic-bezier(.3, 0, .7, 1) both; }
-.motion .gota:has(input:checked) .gt-salpica b:nth-child(1) { --dx: -22px; animation-delay: .08s; }
-.motion .gota:has(input:checked) .gt-salpica b:nth-child(2) { --dx: 3px; animation-delay: .16s; }
-.motion .gota:has(input:checked) .gt-salpica b:nth-child(3) { --dx: 20px; animation-delay: .02s; }
-@keyframes gt-rebota { 0% { scale: 1; } 35% { scale: 1.25 .8; } 65% { scale: .9 1.12; } 100% { scale: 1; } }
+.motion .gota:has(input:checked) .gt-forma { animation: gt-rebota .45s var(--ease-spring); }
+.motion .gota:has(input:checked) .gt-salpica b { animation: gt-cae .6s cubic-bezier(.3, 0, .7, 1) both; }
+.motion .gota:has(input:checked) .gt-salpica b:nth-child(1) { --dx: -14px; animation-delay: .06s; }
+.motion .gota:has(input:checked) .gt-salpica b:nth-child(2) { --dx: 12px; animation-delay: .14s; }
+@keyframes gt-rebota { 0% { scale: 1; } 35% { scale: 1.2 .85; } 65% { scale: .92 1.1; } 100% { scale: 1; } }
 @keyframes gt-cae {
-  0% { opacity: 0; translate: -50% 0; scale: .4; }
-  20% { opacity: 1; translate: calc(-50% + var(--dx) * .5) -16px; scale: 1; }
-  100% { opacity: 0; translate: calc(-50% + var(--dx)) 34px; scale: .7; }
+  0% { opacity: 0; translate: -50% -6px; }
+  25% { opacity: .9; translate: calc(-50% + var(--dx) * .6) -10px; }
+  100% { opacity: 0; translate: calc(-50% + var(--dx)) 18px; }
 }
 
 .manos-ops { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 8px; max-width: 360px; }

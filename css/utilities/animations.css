@@ -165,7 +165,7 @@ html[data-dir=lado]::view-transition-new(pagina) { animation: .45s var(--ease-ou
 .tl-ola { position: absolute; top: 0; left: 0; width: 200vw; height: 100%; translate: 100vw 0; will-change: translate; }
 .tl-ola svg { display: block; width: 100%; height: 100%; }
 .tl-atras { opacity: .9; }
-.tl-cosa {
+.tl-ola .tl-cosa {
   position: absolute;
   left: 8vw;
   top: calc(16% + var(--i) * 30%);
@@ -175,5 +175,31 @@ html[data-dir=lado]::view-transition-new(pagina) { animation: .45s var(--ease-ou
   height: clamp(44px, 9vw, 72px);
   filter: drop-shadow(0 6px 8px rgba(0, 0, 0, .22));
 }
-.tl-cosa:nth-child(3) { left: 4vw; }
+.tl-ola .tl-cosa:nth-child(3) { left: 4vw; }
 .tl-cosa img, .tl-cosa svg { width: 100%; height: 100%; object-fit: contain; }
+
+/* gota y foco: una capa de color con máscara redonda; --r1 es la orilla de afuera y --r2 el hueco */
+@property --r1 { syntax: '<length>'; inherits: false; initial-value: 0px; }
+@property --r2 { syntax: '<length>'; inherits: false; initial-value: 0px; }
+.tl-disco {
+  position: absolute;
+  inset: 0;
+  background: var(--c);
+  --m: radial-gradient(circle at var(--x) var(--y), transparent var(--r2), #000 calc(var(--r2) + .5px), #000 var(--r1), transparent calc(var(--r1) + .5px));
+  -webkit-mask: var(--m);
+  mask: var(--m);
+}
+.tl-chispero { position: absolute; left: var(--x); top: var(--y); width: 0; height: 0; }
+.tl-chispero .tl-cosa {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: grid;
+  place-items: center;
+  width: clamp(40px, 8vw, 64px);
+  height: clamp(40px, 8vw, 64px);
+  filter: drop-shadow(0 6px 8px rgba(0, 0, 0, .22));
+  scale: 0;
+}
+.tl-chispero .tl-estrella { width: 30px; height: 30px; }
+.tl-chispero .tl-cosa img, .tl-chispero .tl-cosa svg { width: 100%; height: 100%; object-fit: contain; }

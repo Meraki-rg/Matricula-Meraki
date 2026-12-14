@@ -5,11 +5,13 @@ import { backendListo, rpc } from './services/supabase.js';
 import { initMovimiento } from './ui/movimiento.js';
 import { initStackTables } from './ui/stack-tables.js';
 import { initTipografia } from './ui/tipografia.js';
+import { initTelon } from './ui/telon.js';
 import { initToques } from './ui/toques.js';
 
 initMovimiento();
 initToques();
 initStackTables();
+initTelon(); // anota dónde se toca: el telón entre pantallas sale de ahí
 initTipografia(); // ¿ ¡ y tildes fuera de las letras de títulos (son DEMO y no las traen)
 
 // "Saltar al contenido" sin tocar el hash (el hash es la ruta)

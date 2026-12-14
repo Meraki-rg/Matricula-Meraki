@@ -222,8 +222,12 @@ function pin(s, i, href) {
     <g transform="translate(${f(ax)} ${f(ay)})"><g class="mp-escala">
       <ellipse class="mp-onda" rx="16" ry="6" fill="none" stroke="${d.c}" stroke-width="3"/>
       <path class="mp-colita" d="M0 0 Q${f(ox * 0.5)} ${f(oy * 0.2)} ${ox} ${oy}" fill="none" stroke="${d.o}" stroke-width="2.2" stroke-dasharray="3 4" stroke-linecap="round"/>
+      <!-- zona de toque invisible y grande alrededor del puntito: no hay que atinarle exacto -->
+      <circle class="mp-toque" r="20" fill="transparent"/>
       <circle class="mp-punto" r="4.5" fill="${d.c}" stroke="#FFFBF2" stroke-width="2"/>
       <g transform="translate(${ox} ${oy}) scale(.8)"><g class="mp-blip">
+        <!-- y otra alrededor del logo y su nombre (más ancha que ellos) -->
+        <rect class="mp-toque" x="${-Math.max(ancho, 34) / 2 - 16}" y="-114" width="${Math.max(ancho, 34) + 32}" height="130" rx="20" fill="transparent"/>
         <g class="mp-pin">
           <rect x="-17" y="-74" width="34" height="74" fill="transparent"/>
           <image href="${img(d.logo)}" x="-15.5" y="-72" width="31" height="55.5" filter="url(#mp3d-${s.id})"/>

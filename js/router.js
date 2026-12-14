@@ -249,6 +249,28 @@ function enfocarTitulo() {
   app.querySelector('h1[tabindex], h2[tabindex]')?.focus({ preventScroll: true });
 }
 
+/*
+ * El telón de color no sale en cada cambio de pantalla: solo al llegar (hacia adelante) a estos
+ * momentos, y nunca dos seguidos (tienen que pasar al menos 2 pantallas desde el último). Así sale
+ * cada 2 o 3 pantallas: al escoger modalidad (→ Sedes), la edad (→ ¡Perfecto!), "ya entrena" (→ sus
+ * niveles) y al llegar a la matrícula. En las demás, el deslizado suave de siempre.
+ */
+// a dónde → desde dónde (null: desde cualquier pantalla). Así no sale al devolverse.
+const MOMENTOS = {
+  sedes: ['elegida', 'modalidades'],
+  'edad-ok': ['edad'],
+  niveles: ['nivel'],
+  matricula: null,
+};
+let desdeTelon = 99; // pantallas desde el último telón
+function momentoTelon(antes, sig) {
+  desdeTelon++;
+  const desde = MOMENTOS[sig.vista.id];
+  if (desde === undefined || antes.vista.id === sig.vista.id || (desde && !desde.includes(antes.vista.id)) || desdeTelon < 2) return false;
+  desdeTelon = 0;
+  return true;
+}
+
 /** Navegación por cambio de hash, con transición entre pantallas. */
 async function navegar() {
   // lo que contestó en el inicio (?camino=nuevo|equipo): se guarda y se quita de la dirección
@@ -276,9 +298,9 @@ async function navegar() {
   // al volver a una modalidad abierta (?ver=) no hay transición: la hoja aparece de una
   if (primera || misma || sig.params.query.ver || reducirMovimiento()) {
     cambiar();
-  } else if (antes.vista.id !== 'inicio' && sig.vista.id !== 'inicio') {
-    // entre pantallas: la ola de color (la portada tiene su propia entrada)
-    await telon(dir, cambiar);
+  } else if (momentoTelon(antes, sig)) {
+    // en los momentos que se lo merecen: el telón de color (ver MOMENTOS); siempre como ir hacia adelante
+    await telon('adelante', cambiar);
   } else if (!document.startViewTransition) {
     cambiar();
   } else {

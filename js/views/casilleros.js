@@ -276,10 +276,9 @@ const COSAS_NINA = {
       </g>
       </g>
     </svg>`,
-  // Vale: sus zapatillas paradas contra el fondo y su pelota rosada, que rueda de un lado al otro sin parar
+  // Vale: sus zapatillas paradas contra el fondo y su pelota (la misma del inicio), que rueda de un lado al otro sin parar
   ninaB: () => `
     <svg class="cj-dibujo" viewBox="0 0 100 105" aria-hidden="true">
-      <defs><radialGradient id="cjBola" cx=".36" cy=".3" r=".78"><stop offset="0" stop-color="#FFE6F0"/><stop offset=".4" stop-color="#FF7EB0"/><stop offset="1" stop-color="#D62F74"/></radialGradient></defs>
       <ellipse cx="34" cy="90.6" rx="17" ry="1.8" fill="#0B3550" opacity=".25"/>
       <g class="cj-cae" style="--d:0" data-tiro="3"><g class="cj-brinco">
         <image href="assets/img/zapatilla-izq.webp" x="17" y="46.5" width="16.5" height="43.5" transform="rotate(-8 25 90)"/>
@@ -287,8 +286,7 @@ const COSAS_NINA = {
       </g>
       <g data-tiro="1"><ellipse class="cj-vaiven" cx="68" cy="97.6" rx="12" ry="2" fill="#0B3550" opacity=".25"/>
       <g class="cj-cae" style="--d:1"><g class="cj-vaiven">
-        <circle cx="68" cy="82.4" r="15" fill="url(#cjBola)" ${tr(1.8)}/>
-        <ellipse cx="63" cy="75.6" rx="3.6" ry="2.2" fill="#FFFFFF" opacity=".75" transform="rotate(-28 63 75.6)"/>
+        <image href="assets/img/pelota.webp" x="53" y="67.4" width="30" height="30"/>
       </g></g></g>
     </svg>`,
 };

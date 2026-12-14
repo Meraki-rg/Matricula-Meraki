@@ -149,16 +149,16 @@ html[data-dir=hoja]::view-transition-old(pagina) {
   mix-blend-mode: normal;
   transform-origin: 50% 60vh;
   background: var(--bg); /* opaca: es una hoja, no se ve la matrícula a través */
-  outline: 1.5px solid rgba(42, 38, 39, .06);
   border-radius: 28px;
-  box-shadow: 0 30px 70px -20px rgba(42, 38, 39, .45);
+  /* el halo con los tres colores de la academia: morado en el borde, luego turquesa y un brillo lima */
+  box-shadow: 0 0 0 3px #5E348B, 0 0 0 7px rgba(80, 187, 184, .85), 0 0 26px 10px rgba(162, 184, 27, .55), 0 30px 70px -20px rgba(42, 38, 39, .45);
   animation: 1.15s cubic-bezier(.55, 0, .35, 1) both vt-hoja-sale;
 }
 html[data-dir=hoja]::view-transition-new(pagina) { mix-blend-mode: normal; animation: .8s .35s var(--ease-out) both vt-hoja-entra; }
 @keyframes vt-hoja-sale {
-  0% { transform: none; border-radius: 0; }
+  0% { transform: none; border-radius: 0; box-shadow: 0 0 0 0 #5E348B, 0 0 0 0 rgba(80, 187, 184, 0), 0 0 0 0 rgba(162, 184, 27, 0), 0 0 0 0 rgba(42, 38, 39, 0); }
   32% { transform: perspective(1400px) translateY(3vh) scale(.9) rotateX(8deg); border-radius: 28px; }
-  42% { transform: perspective(1400px) translateY(5vh) scale(.9) rotateX(9deg); }
+  42% { transform: perspective(1400px) translateY(5vh) scale(.9) rotateX(9deg); box-shadow: 0 0 0 4px #5E348B, 0 0 0 9px rgba(80, 187, 184, .9), 0 0 34px 14px rgba(162, 184, 27, .65), 0 30px 70px -20px rgba(42, 38, 39, .45); }
   100% { transform: perspective(1400px) translateY(-125vh) scale(.86) rotateX(18deg); }
 }
 @keyframes vt-hoja-entra { from { opacity: .3; transform: scale(.95); filter: brightness(.92); } }

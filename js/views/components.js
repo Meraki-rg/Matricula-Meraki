@@ -55,6 +55,7 @@ function enlacePaso(id) {
   const s = sedeElegida();
   const q = m ? `?modalidad=${m}` : '';
   if (s && id === 'nivel') return `#sede/${s}/nivel?modalidad=competitiva`;
+  if (s && id === 'niveles') return `#sede/${s}/niveles?modalidad=competitiva`;
   if (s && id === 'edad') return `#sede/${s}/edad${q}`;
   if (s && id === 'horarios') return `#sede/${s}/horarios${q}${q ? '&solo=1' : ''}${m === 'competitiva' && tipoAtleta() ? `&tipo=${tipoAtleta()}` : ''}`;
   return null;
@@ -63,10 +64,12 @@ function enlacePaso(id) {
 /** Los pasos del recorrido con el actual marcado (donde: modalidades, elegida, sedes, sede, horarios…). Vacío si no aplica. */
 export function guia(donde) {
   const G = CONTENIDO.guia;
-  // Nivel solo en Competitiva; la edad no se pregunta a las que ya entrenan (van por su nivel)
+  // Nivel solo en Competitiva; a las que ya entrenan no se les pregunta la edad sino su nivel
   const comp = modalidadElegida() === 'competitiva';
+  const porNivel = comp && tipoAtleta() === 'nivel';
   const pasos = G[caminoActual()]
-    ?.filter(([id]) => (id !== 'nivel' || comp) && !(id === 'edad' && comp && tipoAtleta() === 'nivel'))
+    ?.filter(([id]) => id !== 'nivel' || comp)
+    .map(([id, label]) => (id === 'edad' && porNivel ? ['niveles', 'Su nivel'] : [id, label]))
     .map(([id, label]) => [id, label, enlacePaso(id)]);
   const i = pasos?.findIndex(([id]) => id === donde) ?? -1;
   if (i < 0) return '';

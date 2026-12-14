@@ -3,7 +3,8 @@ import { img } from '../views/components.js';
 /*
  * Los dibujos de cada modalidad en "Elige tu camino" (y en chiquito en el botón "Ver …" de la hoja):
  *   Competitiva → un trofeo dorado con base morada.
- *   Recreativa  → Kiki dando la vuelta de carreta.
+ *   Recreativa  → Kiki con las dos manos arriba, de cabeza como el emoji 🤸, dando la vuelta de carreta
+ *                  (kiki-brazos: la de kiki-saludo con el brazo levantado copiado al otro lado).
  * Van dentro de .bola (así la entrada, el brinquito y el toque siguen igual que con las bolitas).
  */
 
@@ -30,7 +31,7 @@ export function trofeoSVG() {
 }
 
 export const kikiRueda = () =>
-  `<span class="kiki-rueda"><img src="${img('kiki-saludo')}" alt="" width="240" height="599" decoding="async"></span>`;
+  `<span class="kiki-rueda"><img src="${img('kiki-brazos')}" alt="" width="296" height="600" decoding="async"></span>`;
 
 /** El dibujo de una modalidad. */
 export const dibujoCamino = (id) => (id === 'competitiva' ? trofeoSVG() : kikiRueda());

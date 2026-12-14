@@ -2,10 +2,10 @@ import { CONTENIDO } from '../data/contenido.js';
 import { DIAS } from '../data/grupos.js';
 import { MODALIDADES } from '../data/modalidades.js';
 import { MATRICULA } from '../config/constants.js';
-import { abierto, diasTexto, edadTexto, filtrarGrupos, getGrupo, getModalidad, getSede, horaDelDia, libres, ocupados, precioPorDias } from '../services/grupos.js';
+import { abierto, diasTexto, edadTexto, escogeDias, filtrarGrupos, getGrupo, getModalidad, getSede, libres, nombresDeDias, ocupados, opcionesDias, precioPorDias } from '../services/grupos.js';
 import { crc, esc, whatsapp } from '../utils/format.js';
 import { reducirMovimiento } from '../ui/movimiento.js';
-import { diasDeGrupo, guardarDiasDeGrupo, edadElegida, guardarEdad, guardarModalidad, guardarTipo, modalidadElegida } from '../services/eleccion.js';
+import { edadElegida, guardarEdad, guardarModalidad, guardarTipo, modalidadElegida } from '../services/eleccion.js';
 import { colorEdad, rangoDe, rangos, textoRango } from '../ui/edades.js';
 import { crearHistoria, historiaHTML } from '../ui/historia-modalidad.js';
 import { encabezado, guia } from './components.js';
@@ -16,114 +16,88 @@ const H = CONTENIDO.horarios;
 /*
  * Filtros de la pantalla (se conservan mientras no se recargue la página).
  * tipo (solo Competitiva): 'nueva' → solo los grupos de las nuevas (Pre Nivel y Nivel 1), por edad;
- * 'nivel' → ya entrena: todos los niveles, sin importar la edad (escoge el que le dio la entrenadora).
+ * 'nivel' → ya entrena: el nivel que escogió (grupo), o todos los niveles si no escogió.
  */
-const filtro = { modalidad: 'recreativa', edad: null, solo: false, tipo: null };
+const filtro = { modalidad: 'recreativa', edad: null, solo: false, tipo: null, grupo: null };
 const esComp = () => filtro.modalidad === 'competitiva';
 const tipo = () => (esComp() ? filtro.tipo : null);
 
 /*
- * Los horarios como fichas, una al lado de la otra (sin calendario): una ficha por grupo, decorada
- * con el color de su edad, sus días y sus horas, la mensualidad, los cupos y el botón Matricular.
+ * Los horarios como fichas, una al lado de la otra (sin calendario). Cada forma de matricular es su
+ * propia ficha: en los grupos de "uno o ambos días" sale una para cada día solo y otra para los dos
+ * (solo miércoles · solo viernes · miércoles y viernes), cada una con su precio y su botón Matricular.
  */
-
-/** Los días marcados de un grupo de "uno o ambos días": lo que ya escogió (aunque sea ninguno), o todos. */
-const diasMarcados = (g) => {
-  const guardados = diasDeGrupo(g.id);
-  return Array.isArray(guardados) ? g.dias.filter((d) => guardados.includes(d)) : [...g.dias];
-};
-const escogeDias = (g) => g.o && g.dias.length > 1 && g.precios;
 const enlaceMatricula = (s, g, dias) =>
-  `#sede/${s.id}/matricula?modalidad=${g.modalidad}&grupo=${g.id}${dias ? `&dias=${dias.join(',')}` : ''}${g.modalidad === 'competitiva' && tipo() ? `&tipo=${tipo()}` : ''}`;
-const etqDias = (n) => (n === 0 ? H.marqueDia : n === 1 ? 'al mes · por 1 día a la semana' : `al mes · por ${n} días a la semana`);
+  `#sede/${s.id}/matricula?modalidad=${g.modalidad}&grupo=${g.id}${escogeDias(g) ? `&dias=${dias.join(',')}` : ''}${g.modalidad === 'competitiva' && tipo() ? `&tipo=${tipo()}` : ''}`;
 
-/** El botón Matricular de una ficha: sin días marcados queda apagado. */
-const botonMatricular = (s, g, dias) => dias.length
-  ? `<a class="btn fc-btn" data-matricular="${g.id}" href="${enlaceMatricula(s, g, dias)}">Matricular ${icono('derecha')}</a>`
-  : `<a class="btn fc-btn" data-matricular="${g.id}" role="link" aria-disabled="true">Matricular ${icono('derecha')}</a>`;
+/** "Solo miércoles" o "Miércoles y viernes": la opción de días de una ficha. */
+const nombreOpcion = (g, dias) => (dias.length === 1 ? `Solo ${DIAS[dias[0]][2].toLowerCase()}` : nombresDeDias(dias));
 
-/* "¿Qué días viene?": un cuadrito por día (vienen marcados; puede quitar uno y paga menos). */
-function cuadritosDias(g, marcados) {
-  return `
-            <fieldset class="fc-dias" data-grupo="${g.id}">
-              <legend>${esc(H.queDias)}</legend>
-              ${g.dias.map((d) => `
-              <label class="fc-dia">
-                <input type="checkbox" value="${d}" ${marcados.includes(d) ? 'checked' : ''}>
-                <span class="fc-caja" aria-hidden="true">${icono('check')}</span>
-                <span class="fc-dia-txt"><b>${DIAS[d][2]}</b><small>${esc(horaDelDia(g, d))}</small></span>
-              </label>`).join('')}
-            </fieldset>`;
-}
-
-/** Las horas de la clase: una línea (o una por día, si cada día tiene su hora). */
-const horas = (g) => {
-  const filas = g.tramos ? g.tramos.map((t) => [t.hora, diasTexto(t.dias)]) : [[g.hora, diasTexto(g.dias, g.o)]];
-  return `<ul class="fc-horas">${filas.map(([hora, dias]) => `<li>${icono('reloj')} <span>${esc(hora)} <small>· ${esc(dias)}</small></span></li>`).join('')}</ul>`;
+/** Las horas de la clase en esos días: una línea (o una por día, si cada día tiene su hora). */
+const horas = (g, dias) => {
+  const filas = g.tramos
+    ? g.tramos.map((t) => [t.hora, t.dias.filter((d) => dias.includes(d))]).filter(([, ds]) => ds.length)
+    : [[g.hora, dias]];
+  return `<ul class="fc-horas">${filas.map(([hora, ds]) => `<li>${icono('reloj')} <span>${esc(hora)} <small>· ${esc(diasTexto(ds))}</small></span></li>`).join('')}</ul>`;
 };
 
-function ficha(g, s, r, n) {
+function ficha(g, dias, s, r, n) {
   const k = r.findIndex(([a, b]) => a === g.min && b === g.max);
   const color = k < 0 ? '#8A68B8' : colorEdad(r, k);
   const abre = abierto(g);
   const quedan = libres(g);
   const pct = Math.min(100, Math.round((ocupados(g) / g.cupo) * 100));
-  const conDias = escogeDias(g) && quedan > 0;
-  const marcados = conDias ? diasMarcados(g) : null;
-  const precios = conDias
-    ? `<p class="fc-precio"><b data-monto>${crc(precioPorDias(g, Math.max(1, marcados.length)))}</b></p><small data-etq>${etqDias(marcados.length)}</small>`
-    : g.precios
-    ? `<ul class="fc-precios">${g.precios.map(([etq, monto]) => `<li><span>${esc(etq)}</span><b>${crc(monto)}</b></li>`).join('')}</ul>`
-    : `<p class="fc-precio"><b>${crc(g.precio)}</b></p>`;
+  const opcion = escogeDias(g);
+  const id = `fc-${g.id}-${dias.join('-')}`;
+  const veces = dias.length === 1 ? '1 día a la semana' : `${dias.length} días a la semana`;
   // los niveles (de Nivel 2 en adelante) también se matriculan: en la matrícula se confirma que ya está en ese nivel
   const nota = abre || tipo() === 'nivel' ? '' : `<p class="fc-nota">${icono('trofeo')} ${esc(H.nivel)}</p>`;
   const accion = nota + (quedan
       ? `<div class="fc-cupos"><span class="meter"><i style="--w:${pct}%"></i></span><small>Quedan <b>${quedan}</b> de ${g.cupo} cupos</small></div>
-        ${conDias ? cuadritosDias(g, marcados) : ''}
-        ${conDias ? botonMatricular(s, g, marcados) : `<a class="btn fc-btn" data-matricular="${g.id}" href="${enlaceMatricula(s, g, null)}">Matricular ${icono('derecha')}</a>`}`
+        <a class="btn fc-btn" href="${enlaceMatricula(s, g, dias)}">Matricular ${icono('derecha')}</a>`
       : `<div class="fc-cupos"><span class="meter"><i class="full" style="--w:100%"></i></span><small><b>Grupo lleno</b></small></div>
         <a class="btn ghost fc-btn" href="${whatsapp(CONTENIDO.contacto.whatsapp, `Hola, quisiera estar en lista de espera para ${g.nombre} (${s.nombre}).`)}" target="_blank" rel="noopener">${icono('whatsapp')} Lista de espera</a>`);
   return `
-          <article role="listitem" class="hficha ${!quedan ? 'lleno' : ''} ${conDias && !marcados.length ? 'sin-dias' : ''}" style="--c:${color}; --i:${n}" aria-labelledby="fc-${g.id}">
+          <article role="listitem" class="hficha ${!quedan ? 'lleno' : ''} ${opcion ? 'fc-opcion' : ''}" style="--c:${color}; --i:${n}" aria-labelledby="${id}">
             <div class="fc-cab">
-              <h3 id="fc-${g.id}">${esc(g.nombre)}</h3>
+              <h3 id="${id}">${esc(g.nombre)}${opcion ? `<span class="sr">: ${esc(nombreOpcion(g, dias))}</span>` : ''}</h3>
               <p class="fc-edad">${edadTexto(g)}</p>
-              <ul class="fc-semana" aria-label="Días: ${esc(diasTexto(g.dias, g.o))}">
-                ${Object.entries(DIAS).map(([id, [ini]]) => `<li class="${g.dias.includes(id) ? 'si' : ''}" aria-hidden="true">${ini}</li>`).join('')}
+              ${opcion ? `<p class="fc-dias-op" aria-hidden="true">${icono('calendario')} ${esc(nombreOpcion(g, dias))}</p>` : ''}
+              <ul class="fc-semana" aria-label="Días: ${esc(diasTexto(dias))}">
+                ${Object.entries(DIAS).map(([d, [ini]]) => `<li class="${dias.includes(d) ? 'si' : ''}" aria-hidden="true">${ini}</li>`).join('')}
               </ul>
             </div>
-            ${horas(g)}
-            ${g.o && g.dias.length > 1 && !conDias ? `<p class="fc-o">Puede venir uno o ambos días</p>` : ''}
+            ${horas(g, dias)}
             ${g.horas ? `<p class="fc-o">${esc(g.horas)}</p>` : ''}
-            <div class="fc-plata">${precios}${conDias ? '' : '<small>al mes</small>'}</div>
+            <div class="fc-plata"><p class="fc-precio"><b>${crc(precioPorDias(g, dias.length))}</b></p><small>al mes${opcion ? ` · ${veces}` : ''}</small></div>
             ${accion}
           </article>`;
 }
 
-/** Los grupos que se ven: por modalidad y edad; en Competitiva, según si es nueva o ya entrena. */
+/** Los grupos que se ven: por modalidad y edad; en Competitiva, según si es nueva o ya entrena (y su nivel). */
 const gruposVisibles = (s) => filtrarGrupos(s.id, {
   modalidad: filtro.modalidad,
   edad: tipo() === 'nivel' ? null : filtro.edad,
   soloIngreso: tipo() === 'nueva',
-});
+}).filter((g) => tipo() !== 'nivel' || !filtro.grupo || g.id === filtro.grupo);
 
 function lista(s) {
-  const grupos = gruposVisibles(s);
-  if (!grupos.length) return `<p class="vacio">${esc(H.vacio)}</p>`;
+  const fichas = gruposVisibles(s).flatMap((g) => opcionesDias(g).map((dias) => [g, dias]));
+  if (!fichas.length) return `<p class="vacio">${esc(H.vacio)}</p>`;
   const r = rangos(filtrarGrupos(s.id, { modalidad: filtro.modalidad }));
   return `
-      <div class="fichas ${grupos.length === 1 ? 'una' : ''}" role="list">
-        ${grupos.map((g, n) => ficha(g, s, r, n)).join('')}
+      <div class="fichas ${fichas.length === 1 ? 'una' : ''}" role="list">
+        ${fichas.map(([g, dias], n) => ficha(g, dias, s, r, n)).join('')}
       </div>
-      ${grupos.length > 1 ? `<p class="fichas-pista">${esc(H.desliza)} ${icono('derecha')}</p>` : ''}` + pieLista();
+      ${fichas.length > 1 ? `<p class="fichas-pista">${esc(H.desliza)} ${icono('derecha')}</p>` : ''}` + pieLista();
 }
 
 const pieLista = () => `
   <p class="nota-precios">${icono('check')} <span>Matrícula <b>${crc(MATRICULA)}</b> · ${esc(CONTENIDO.precios.iva)}${esComp() && tipo() !== 'nivel' ? ` · ${esc(H.niveles)}` : ''}</span></p>`;
 
 /*
- * "Su búsqueda": la edad que escogió (o, si ya entrena en competitiva, eso), como una tarjetita que
- * lleva a cambiarla (y una X para quitar la edad).
+ * "Su búsqueda": la edad que escogió (o, si ya entrena en competitiva, su nivel), como una tarjetita
+ * que lleva a cambiarla (y una X para quitar la edad).
  */
 function busqueda(s) {
   const q = `?modalidad=${filtro.modalidad}`;
@@ -133,10 +107,11 @@ function busqueda(s) {
           ${quitar ? `<button type="button" class="bq-quitar" data-quitar="${quitar}" aria-label="${esc(H.quitar)}: ${esc(etq)}">${icono('cerrar')}</button>` : ''}
         </div>`;
   if (tipo() === 'nivel') {
+    const g = filtro.grupo ? getGrupo(filtro.grupo) : null;
     return `
     <div class="busqueda" role="group" aria-label="${esc(H.busqueda)}">
       <p class="filtro-label">${esc(H.busqueda)}</p>
-      <div class="bq-chips">${chip(`#sede/${s.id}/nivel?modalidad=competitiva`, 'trofeo', H.nivelCambiar, H.nivelChip, '', true)}</div>
+      <div class="bq-chips">${chip(`#sede/${s.id}/niveles?modalidad=competitiva`, 'trofeo', H.nivelEtq, g ? g.nombre : H.nivelChip, '', true)}</div>
     </div>`;
   }
   const r = rangos(filtrarGrupos(s.id, { modalidad: filtro.modalidad, soloIngreso: tipo() === 'nueva' }));
@@ -150,6 +125,7 @@ function busqueda(s) {
       </div>
     </div>`;
 }
+
 
 const filtros = (s) => busqueda(s);
 
@@ -238,6 +214,8 @@ export const vistaHorarios = {
     // Competitiva: ¿nueva o ya entrena? (viene de la pantalla de nivel o de la edad)
     filtro.tipo = ['nueva', 'nivel'].includes(query.tipo) ? query.tipo : null;
     if (filtro.tipo) guardarTipo(filtro.tipo);
+    // ya entrena: el nivel que escogió (en la pantalla de niveles)
+    filtro.grupo = filtro.tipo === 'nivel' && getGrupo(query.grupo)?.modalidad === 'competitiva' ? query.grupo : null;
   },
   html({ sede }) {
     const s = getSede(sede);
@@ -367,36 +345,6 @@ export const vistaHorarios = {
       revisarEdad(350);
     });
 
-    // los cuadritos de los días: se recuerdan y cambian el precio y el enlace a la matrícula; sin ningún
-    // día marcado, el botón Matricular se apaga
-    caja.addEventListener('change', (e) => {
-      const caja1 = e.target.closest('.fc-dias');
-      if (!caja1) return;
-      const g = getGrupo(caja1.dataset.grupo);
-      const marcados = [...caja1.querySelectorAll('input:checked')].map((i) => i.value);
-      const dias = g.dias.filter((d) => marcados.includes(d));
-      guardarDiasDeGrupo(g.id, dias);
-      for (const fs of caja.querySelectorAll(`.fc-dias[data-grupo="${g.id}"]`)) {
-        fs.querySelectorAll('input').forEach((i) => { i.checked = dias.includes(i.value); });
-        const f = fs.closest('.hficha');
-        const monto = f.querySelector('[data-monto]');
-        const nuevo = precioPorDias(g, Math.max(1, dias.length));
-        if (Number(monto.textContent.replace(/\D/g, '')) !== nuevo) contarMonto(monto, nuevo);
-        f.classList.toggle('sin-dias', !dias.length);
-        f.querySelector('[data-etq]').textContent = etqDias(dias.length);
-        const btn = f.querySelector('[data-matricular]');
-        if (dias.length) {
-          btn.href = enlaceMatricula(s, g, dias);
-          btn.removeAttribute('aria-disabled');
-          btn.removeAttribute('role');
-        } else {
-          btn.removeAttribute('href');
-          btn.setAttribute('aria-disabled', 'true');
-          btn.setAttribute('role', 'link');
-        }
-      }
-    });
-
     // quitar la edad de la búsqueda
     cajaFiltros.addEventListener('click', (e) => {
       const q = e.target.closest('[data-quitar]');
@@ -414,19 +362,3 @@ export const vistaHorarios = {
     };
   },
 };
-
-/** Anima un monto de colones desde el valor actual hasta el nuevo. */
-function contarMonto(el, fin) {
-  const ini = Number(el.textContent.replace(/\D/g, '')) || 0;
-  el.classList.remove('salta');
-  void el.offsetWidth;
-  el.classList.add('salta');
-  if (reducirMovimiento()) { el.textContent = crc(fin); return; }
-  const t0 = performance.now();
-  const paso = (t) => {
-    const p = Math.min(1, (t - t0) / 450);
-    el.textContent = crc(Math.round((ini + (fin - ini) * (1 - (1 - p) ** 3)) / 100) * 100);
-    if (p < 1) requestAnimationFrame(paso);
-  };
-  requestAnimationFrame(paso);
-}

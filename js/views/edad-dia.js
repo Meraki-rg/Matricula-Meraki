@@ -1,16 +1,17 @@
 import { CONTENIDO } from '../data/contenido.js';
 import { edadElegida, guardarEdad, guardarTipo, modalidadElegida, tipoAtleta } from '../services/eleccion.js';
-import { edadTexto, filtrarGrupos, getModalidad, getSede } from '../services/grupos.js';
+import { diasTexto, edadTexto, filtrarGrupos, getModalidad, getSede } from '../services/grupos.js';
+import { trofeoSVG } from '../ui/dibujos-camino.js';
 import { colorEdad, columnasEdad, kikiHTML, numRango, rangoDe, rangos, tamKiki, textoRango } from '../ui/edades.js';
 import { reducirMovimiento } from '../ui/movimiento.js';
 import { esc, whatsapp } from '../utils/format.js';
-import { encabezado, guia, imagen } from './components.js';
+import { encabezado, guia, img } from './components.js';
 import { icono } from './icons.js';
 
 /*
  * El recorrido después de escoger la sede, una cosa por pantalla y con botones (como la matrícula):
  *   #sede/:id/nivel          → Competitiva: ¿es nueva o ya entrena con Meraki?
- *                               (ya entrena → los horarios de todos los niveles, para escoger el suyo)
+ *   #sede/:id/niveles        → ya entrena: escoge su nivel (y de ahí, el horario de ese nivel)
  *   #sede/:id/edad          → las columnas de edades, grandotas
  *   #sede/:id/edad?e=5      → "¡Perfecto!": confirma la edad y lleva a «Ver horarios»
  *   y de ahí a #sede/:id/horarios, que muestra solo las fichas de los grupos que le tocan.
@@ -27,9 +28,9 @@ const comp = (m) => m.id === 'competitiva';
 /** Los grupos donde se puede escoger por edad: en Competitiva, solo los de las nuevas (Pre Nivel y Nivel 1). */
 const gruposEdad = (s, m, edad) => filtrarGrupos(s.id, { modalidad: m.id, edad, soloIngreso: comp(m) });
 
-/** Los horarios que siguen: en Competitiva llevan si es nueva o ya entrena (para no volver a preguntarlo). */
-export const enlaceHorarios = (sede, m, tipo = null) =>
-  `#sede/${sede}/horarios?${conMod(m)}&solo=1${comp(m) && tipo ? `&tipo=${tipo}` : ''}`;
+/** Los horarios que siguen: en Competitiva llevan si es nueva o ya entrena (y su nivel), para no volver a preguntarlo. */
+export const enlaceHorarios = (sede, m, tipo = null, grupo = null) =>
+  `#sede/${sede}/horarios?${conMod(m)}&solo=1${comp(m) && tipo ? `&tipo=${tipo}` : ''}${grupo ? `&grupo=${grupo}` : ''}`;
 
 /** Un brinquito de Kiki en la columna tocada. */
 function brinca(col) {
@@ -48,29 +49,39 @@ export const vistaNivel = {
   id: 'nivel',
   nivel: 2.8,
   titulo: ({ sede }) => `Nivel · Sede ${getSede(sede).nombre}`,
-  padre: ({ sede }) => [`#sedes?horarios=competitiva`, 'Sedes'],
+  padre: () => ['#sedes?horarios=competitiva', 'Sedes'],
   html({ sede }) {
     const s = getSede(sede);
     const m = getModalidad('competitiva');
     const t = (x) => x.replaceAll('{entradas}', entradas(s));
     const sel = tipoAtleta();
-    const opcion = (tipo, [titulo, texto], dibujo, tono) => `
-        <button class="opt opt-grande opt-nivel tono-${tono}" type="button" data-nivel-tipo="${tipo}" aria-pressed="${sel === tipo}">
-          <span class="opt-img">${imagen(dibujo)}</span>
-          <b>${esc(titulo)}</b>
-          <small>${esc(t(texto))}</small>
-          <span class="opt-check">${icono('check')}</span>
+    /* cada opción: una tarjeta grande con su escena (Kiki saludando a la nueva; Kiki celebrando con su
+       trofeo a la que ya entrena), un sello, el título, el texto y "Escoger →" */
+    const opcion = (tipo, [titulo, texto], k) => `
+        <button class="tipo-op tipo-${tipo}" type="button" data-nivel-tipo="${tipo}" aria-pressed="${sel === tipo}" style="--k:${k}">
+          <span class="to-escena" aria-hidden="true">
+            <span class="to-luz"></span>
+            <img class="to-kiki" src="${img(tipo === 'nueva' ? 'kiki-saludo' : 'kiki-brazos')}" alt="" width="${tipo === 'nueva' ? 318 : 296}" height="600" decoding="async">
+            ${tipo === 'nivel' ? `<span class="to-trofeo">${trofeoSVG()}</span>` : '<span class="to-chispas"><i></i><i></i><i></i></span>'}
+          </span>
+          <span class="to-cuerpo">
+            <span class="to-sello">${esc(N.sello[k])}</span>
+            <b class="to-titulo">${esc(titulo)}</b>
+            <small class="to-texto">${esc(t(texto))}</small>
+            <span class="to-ir">${esc(N.escoger)} ${icono('derecha')}</span>
+          </span>
+          <span class="to-check">${icono('check')}</span>
         </button>`;
     const pregunta = whatsapp(CONTENIDO.contacto.whatsapp, N.preguntarMsj.replace('{sede}', s.nombre));
     return `
       <div class="pagina pagina-nivel">
         ${guia('nivel')}
         ${encabezado({ kicker: kicker(s, m), titulo: N.titulo, texto: N.texto })}
-        <div class="opts">
-          ${opcion('nueva', N.nueva, 'aro', 'turquesa')}
-          ${opcion('nivel', N.yaEntrena, 'cinta', 'morado')}
+        <div class="tipo-ops">
+          ${opcion('nueva', N.nueva, 0)}
+          ${opcion('nivel', N.yaEntrena, 1)}
         </div>
-        <p class="note">${esc(N.noSabe)} <a href="${pregunta}" target="_blank" rel="noopener">${esc(N.preguntar)}</a></p>
+        <p class="tipo-ayuda">${icono('whatsapp')} <span>${esc(N.noSabe)} <a href="${pregunta}" target="_blank" rel="noopener">${esc(N.preguntar)}</a></span></p>
       </div>`;
   },
   montar(root, { sede }) {
@@ -83,13 +94,49 @@ export const vistaNivel = {
       guardarTipo(tipo);
       root.querySelectorAll('[data-nivel-tipo]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
       clearTimeout(t);
-      // nueva → escoge la edad; ya entrena → los niveles (su edad no importa: va donde la ubicó la entrenadora)
+      // nueva → escoge la edad; ya entrena → escoge su nivel (su edad no importa: va donde la ubicó la entrenadora)
       if (tipo === 'nivel') guardarEdad(null);
-      const ir = tipo === 'nueva' ? `#sede/${sede}/edad?${conMod(m)}` : enlaceHorarios(sede, m, 'nivel');
+      const ir = tipo === 'nueva' ? `#sede/${sede}/edad?${conMod(m)}` : `#sede/${sede}/niveles?${conMod(m)}`;
       t = setTimeout(() => { location.hash = ir; }, espera(450));
     };
     root.addEventListener('click', alTocar);
     return () => { clearTimeout(t); root.removeEventListener('click', alTocar); };
+  },
+};
+
+// ── Ya entrena: escoger su nivel ──
+// los niveles van del celeste al morado, como subiendo
+const TONOS_NIVEL = ['#50BBB8', '#4E9FB5', '#5B83B0', '#6C68A8', '#5E348B', '#4B2775'];
+
+export const vistaNiveles = {
+  id: 'niveles',
+  nivel: 2.9,
+  titulo: ({ sede }) => `Su nivel · Sede ${getSede(sede).nombre}`,
+  padre: ({ sede }) => [`#sede/${sede}/nivel?modalidad=competitiva`, 'Nivel'],
+  entrar() { guardarTipo('nivel'); guardarEdad(null); },
+  html({ sede }) {
+    const s = getSede(sede);
+    const m = getModalidad('competitiva');
+    const grupos = filtrarGrupos(s.id, { modalidad: 'competitiva' });
+    return `
+      <div class="pagina pagina-niveles">
+        ${guia('niveles')}
+        ${encabezado({ kicker: kicker(s, m), titulo: N.elegirTitulo, texto: N.elegirTexto })}
+        <ul class="niveles-lista">
+          ${grupos.map((g, k) => `
+          <li style="--k:${k}; --c:${TONOS_NIVEL[Math.round((k / Math.max(1, grupos.length - 1)) * (TONOS_NIVEL.length - 1))]}">
+            <a class="nivel-op" href="${enlaceHorarios(s.id, m, 'nivel', g.id)}">
+              <span class="no-medalla" aria-hidden="true">${icono('trofeo')}<i>${k + 1}</i></span>
+              <span class="no-txt">
+                <b>${esc(g.nombre)}</b>
+                <small>${esc(diasTexto(g.dias, g.o))}${g.horas ? ` · ${esc(g.horas.split('.')[0])}` : ''}</small>
+              </span>
+              ${icono('derecha')}
+            </a>
+          </li>`).join('')}
+        </ul>
+        <p class="tipo-ayuda">${icono('whatsapp')} <span>${esc(N.noSabe)} <a href="${whatsapp(CONTENIDO.contacto.whatsapp, N.preguntarMsj.replace('{sede}', s.nombre))}" target="_blank" rel="noopener">${esc(N.preguntar)}</a></span></p>
+      </div>`;
   },
 };
 

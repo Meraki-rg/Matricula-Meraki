@@ -122,9 +122,10 @@ export const CONTENIDO = {
     titulo: 'Horarios',
     texto: 'Escoja la modalidad y, si quiere, la edad de su atleta.',
     textoSolo: 'Estos son los grupos para su atleta. Toque «Matricular» en el que le sirva.',
-    textoNivel: 'Busque el nivel que le indicó la entrenadora y toque «Matricular».',
+    textoNivel: 'Este es el horario de su nivel. Toque «Matricular» en la opción que le sirva.',
+    nivelEtq: 'Su nivel',
     desliza: 'Deslice para ver los demás grupos',
-    nivelChip: 'Ya entrena en competitiva',
+    nivelChip: 'Todos los niveles',
     nivelCambiar: 'Cambiar',
     todas: 'Ver todas las modalidades',
     edadTitulo: 'Escoja la edad', // en la letra de títulos (sin tildes ni ¿)
@@ -138,9 +139,7 @@ export const CONTENIDO = {
     hoy: 'Hoy',
     sinClases: 'Sin clases',
     verDia: 'Ver',
-    queDias: '¿Qué días viene?',
     opcional: 'opcional',
-    marqueDia: 'Marque al menos un día para matricular',
     // la ventanita cuando la edad escogida no tiene grupos en esta modalidad (p. ej. 3–5 años en Competitiva)
     edadNoTitulo: 'Esa edad no tiene grupos de {modalidad}',
     edadNoTexto: 'En la sede {sede} no hay grupos de {modalidad} para {edad}.{desde} Así, al llegar a la matrícula no le saldría ningún horario.',
@@ -255,6 +254,11 @@ export const CONTENIDO = {
       confirmaNo: ['No, es nueva en competitiva', 'Todavía no ha entrenado en competitiva con Meraki.'],
       confirmaNueva: 'Las atletas nuevas en competitiva empiezan en {entradas}, según su edad. Ahí puede escoger su grupo.',
       verEntradas: 'Ver grupos para nuevas',
+      // la pantalla para escoger el nivel (las que ya entrenan), antes de ver su horario
+      elegirTitulo: '¿En qué nivel está?',
+      elegirTexto: 'Toque el nivel que le indicó la entrenadora para este año y le mostramos su horario.',
+      sello: ['Nueva', 'Ya entrena'],
+      escoger: 'Escoger',
     },
     grupal: {
       titulo: 'Conjuntos y tríos',

@@ -83,6 +83,15 @@ export function enlacesMapa(s) {
 /** La mensualidad según cuántos días viene (para los grupos de "uno o ambos días"). */
 export const precioPorDias = (g, n) => (g.precios ? (g.precios[Math.min(n, g.precios.length) - 1]?.[1] ?? g.precio) : g.precio);
 
+/** El grupo deja escoger uno o varios de sus días (y la mensualidad cambia según cuántos). */
+export const escogeDias = (g) => Boolean(g?.o && g.dias.length > 1 && g.precios);
+
+/**
+ * Las formas de matricular un grupo, cada una con sus días: en los de "uno o ambos días", solo
+ * cada día por aparte y todos juntos (miércoles · viernes · miércoles y viernes); en los demás, una.
+ */
+export const opcionesDias = (g) => (escogeDias(g) ? [...g.dias.map((d) => [d]), [...g.dias]] : [[...g.dias]]);
+
 /** "Martes y jueves". */
 export const nombresDeDias = (dias) => {
   const n = dias.map((d) => DIAS[d][2].toLowerCase());

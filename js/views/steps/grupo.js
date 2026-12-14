@@ -1,22 +1,28 @@
 import { CONTENIDO } from '../../data/contenido.js';
 import { DIAS } from '../../data/grupos.js';
-import { edadTexto, filtrarGrupos, getModalidad, getSede, horarioTexto, libres, nombresDeDias, ocupados, precioPorDias, precioTexto } from '../../services/grupos.js';
+import { edadTexto, escogeDias, filtrarGrupos, getModalidad, getSede, horarioDeDias, horarioTexto, libres, nombresDeDias, ocupados, opcionesDias, precioPorDias, precioTexto } from '../../services/grupos.js';
 import { state } from '../../state/store.js';
 import { rangoDe, rangos, textoRango } from '../../ui/edades.js';
 import { crc, esc, whatsapp } from '../../utils/format.js';
 import { acciones } from '../components.js';
 import { icono } from '../icons.js';
 
-function tarjetaGrupo(g) {
+/** Una tarjeta por cada forma de matricular el grupo (en los de uno o ambos días: cada día solo y los dos). */
+const tarjetas = (grupos) => grupos.flatMap((g) => opcionesDias(g).map((dias) => tarjetaGrupo(g, dias))).join('');
+
+function tarjetaGrupo(g, dias = g.dias) {
   const quedan = libres(g);
   const pct = Math.min(100, Math.round((ocupados(g) / g.cupo) * 100));
+  const op = escogeDias(g);
+  const sel = state.grupo === g.id && (!op || String(state.dias) === String(dias));
+  const cuales = dias.length === 1 ? `Solo ${DIAS[dias[0]][2].toLowerCase()}` : nombresDeDias(dias);
   return `
-    <button class="opt" data-grupo="${g.id}" aria-pressed="${state.grupo === g.id}" ${quedan ? '' : 'disabled'}>
-      <b>${esc(g.nombre)}</b>
-      <span class="dias dias-chicos" aria-hidden="true">${Object.entries(DIAS).map(([id, [ini]]) => `<i class="${g.dias.includes(id) ? 'si' : ''}">${ini}</i>`).join('')}</span>
-      <small>${icono('reloj')} ${esc(horarioTexto(g))}</small>
+    <button class="opt" data-grupo="${g.id}" ${op ? `data-dias="${dias.join(',')}"` : ''} aria-pressed="${sel}" ${quedan ? '' : 'disabled'}>
+      <b>${esc(g.nombre)}${op ? ` · ${esc(cuales)}` : ''}</b>
+      <span class="dias dias-chicos" aria-hidden="true">${Object.entries(DIAS).map(([id, [ini]]) => `<i class="${dias.includes(id) ? 'si' : ''}">${ini}</i>`).join('')}</span>
+      <small>${icono('reloj')} ${esc(op ? horarioDeDias(g, dias) : horarioTexto(g))}</small>
       ${g.horas ? `<small>${esc(g.horas)}</small>` : ''}
-      <small>${edadTexto(g)} · ${state.grupo === g.id && state.dias?.length && g.precios ? `${nombresDeDias(state.dias)} · ${crc(precioPorDias(g, state.dias.length))}` : precioTexto(g)} al mes</small>
+      <small>${edadTexto(g)} · ${op ? crc(precioPorDias(g, dias.length)) : precioTexto(g)} al mes</small>
       <span class="meter"><i class="${quedan ? '' : 'full'}" style="--w:${pct}%"></i></span>
       <span class="tag ${quedan ? '' : 'no'}">${quedan ? `Quedan ${quedan} de ${g.cupo}` : 'Grupo lleno'}</span>
       <span class="opt-check">${icono('check')}</span>
@@ -30,7 +36,7 @@ function pasoNivelAsignado() {
   return `
     <h2 tabindex="-1">¿En qué nivel está?</h2>
     <p class="lead">${esc(s.nombre)} · Escoja el que le indicó la entrenadora para este año.</p>
-    <div class="opts">${grupos.map(tarjetaGrupo).join('')}</div>
+    <div class="opts">${tarjetas(grupos)}</div>
     ${acciones('next', !!state.grupo)}`;
 }
 
@@ -44,7 +50,7 @@ export function pasoGrupo() {
   const grupos = filtrarGrupos(state.sede, { modalidad: state.modalidad, edad, soloIngreso: true });
   const aviso = `Hola, busco grupo ${m.nombre.toLowerCase()} para ${edadTxt} en la sede de ${s.nombre}.`;
   const contenido = grupos.length
-    ? `<div class="opts">${grupos.map(tarjetaGrupo).join('')}</div>`
+    ? `<div class="opts">${tarjetas(grupos)}</div>`
     : `<div class="vacio">
         <p>No hay grupos de modalidad ${esc(m.nombre.toLowerCase())} para ${esc(edadTxt)} en esta sede.</p>
         <a class="btn ghost" href="${whatsapp(CONTENIDO.contacto.whatsapp, aviso)}" target="_blank" rel="noopener">${icono('whatsapp')} Avísenme cuando abra uno</a>

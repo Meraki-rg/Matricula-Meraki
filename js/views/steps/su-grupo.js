@@ -1,7 +1,7 @@
 import { MATRICULA } from '../../config/constants.js';
 import { CONTENIDO } from '../../data/contenido.js';
 import { DIAS } from '../../data/grupos.js';
-import { edadTexto, getGrupo, getModalidad, getSede, horaDelDia, precioPorDias } from '../../services/grupos.js';
+import { edadTexto, escogeDias, getGrupo, getModalidad, getSede, horaDelDia, precioPorDias } from '../../services/grupos.js';
 import { state } from '../../state/store.js';
 import { crc, esc } from '../../utils/format.js';
 import { acciones } from '../components.js';
@@ -9,14 +9,12 @@ import { icono } from '../icons.js';
 
 const S = CONTENIDO.formulario.suGrupo;
 
-/** El grupo deja escoger uno o ambos días (competitiva). */
-export const escogeDias = (g) => Boolean(g?.o && g.dias.length > 1 && g.precios);
 
-/** Los días a los que viene: los que marcó (si escoge días) o todos los del grupo. */
+/** Los días a los que viene: los de la opción que escogió (si el grupo deja escoger) o todos los del grupo. */
 export function diasQueViene(g = getGrupo(state.grupo)) {
   if (!g) return [];
-  if (!escogeDias(g)) return g.dias;
-  return g.dias.filter((d) => state.dias?.includes(d));
+  if (!escogeDias(g) || !state.dias?.length) return g.dias;
+  return g.dias.filter((d) => state.dias.includes(d));
 }
 
 /** Lo que paga: matrícula + primera mensualidad (según los días). */
@@ -47,23 +45,21 @@ export function sumaHTML({ mensual, total, n }) {
 }
 
 /*
- * "Su grupo": una ficha por cada día de clase, con todo lo de ese día. Si el grupo deja escoger
- * uno o ambos días, cada ficha tiene su cuadrito («Vengo este día»); tiene que quedar al menos uno.
+ * "Su grupo": una ficha por cada día al que viene, con todo lo de ese día (la opción de días ya la
+ * escogió en su ficha de Horarios o en el paso del grupo: aquí no se marca nada).
  */
 export function pasoSuGrupo() {
   const g = getGrupo(state.grupo);
   const s = getSede(state.sede);
   const m = getModalidad(state.modalidad);
-  const escoge = escogeDias(g);
   const vienen = diasQueViene(g);
   const { mensual, total, n } = montos(g);
   const cambiar = state.fijos.grupo
     ? `<a class="link" href="#sede/${s.id}/horarios?modalidad=${m.id}">${esc(S.cambiar)}</a>`
     : '';
-  const fichas = g.dias.map((d, k) => {
-    const viene = vienen.includes(d);
+  const fichas = vienen.map((d, k) => {
     return `
-      <article class="sg-ficha tono-${m.color} ${viene ? '' : 'sg-no'}" style="--k:${k}">
+      <article class="sg-ficha tono-${m.color}" style="--k:${k}">
         <header class="sg-dia">
           <span class="sg-aros" aria-hidden="true"><i></i><i></i></span>
           <small>${esc(S.dia)}</small>
@@ -75,12 +71,6 @@ export function pasoSuGrupo() {
           <div><dt>${icono('sonrisa')} Edades</dt><dd>${esc(edadTexto(g))}</dd></div>
           <div><dt>${icono('pin')} Sede</dt><dd>${esc(s.nombre)} · ${esc(s.dir)}</dd></div>
         </dl>
-        ${escoge ? `
-        <label class="fc-dia sg-viene">
-          <input type="checkbox" name="diasViene" value="${d}" ${viene ? 'checked' : ''} data-dia-viene>
-          <span class="fc-caja" aria-hidden="true">${icono('check')}</span>
-          <span class="fc-dia-txt"><b>Vengo este día</b></span>
-        </label>` : ''}
       </article>`;
   }).join('');
   return `
@@ -88,7 +78,7 @@ export function pasoSuGrupo() {
     <p class="lead">${esc(S.texto)} ${cambiar}</p>
     <div class="sg-fichas">${fichas}</div>
     ${m.nota ? `<p class="sg-nota">${icono('trofeo')} <span>${esc(m.nota)}</span></p>` : ''}
-    ${n ? sumaHTML({ mensual, total, n }) : `<p class="sg-nota">${icono('calendario')} <span>Marque al menos un día para ver cuánto paga.</span></p>`}
+    ${sumaHTML({ mensual, total, n })}
     <p class="note">${esc(CONTENIDO.precios.iva)}</p>
     ${acciones('suGrupo', vienen.length > 0)}`;
 }

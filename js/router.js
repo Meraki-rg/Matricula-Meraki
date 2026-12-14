@@ -2,7 +2,7 @@ import { getModalidad, getSede } from './services/grupos.js';
 import { reducirMovimiento } from './ui/movimiento.js';
 import { revelar } from './ui/revelar.js';
 import { vistaCupos } from './views/cupos.js';
-import { vistaEdad, vistaEdadOk, vistaNivel } from './views/edad-dia.js';
+import { vistaEdad, vistaEdadOk, vistaNivel, vistaNiveles } from './views/edad-dia.js';
 import { vistaElegida } from './views/elegida.js';
 import { vistaHorarios } from './views/horarios.js';
 import { vistaInicio } from './views/inicio.js';
@@ -23,6 +23,7 @@ import { icono } from './views/icons.js';
  *   #sede/:id                     → menú de la sede
  *   #sede/:id/ubicacion           → ubicación
  *   #sede/:id/nivel              → Competitiva: ¿es nueva o ya entrena?
+ *   #sede/:id/niveles            → ya entrena: escoger su nivel (y de ahí, su horario)
  *   #sede/:id/edad[?e=]          → escoger la edad (y con ?e= confirmarla)
  *   #sede/:id/dia                → (ya no existe: lleva a los horarios, por enlaces viejos)
  *   #sede/:id/horarios[?modalidad=]
@@ -37,6 +38,7 @@ import { icono } from './views/icons.js';
 const SUB_SEDE = {
   ubicacion: vistaUbicacion,
   nivel: vistaNivel,
+  niveles: vistaNiveles,
   edad: vistaEdad,
   dia: vistaHorarios,
   horarios: vistaHorarios,

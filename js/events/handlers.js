@@ -255,9 +255,12 @@ function onClick(e) {
     return marcar(boton, 'data-edad');
   }
   if (grupo) {
-    if (state.grupo !== grupo) { state.dias = null; olvidarAdelante(); }
+    // cada opción de días es su propia tarjeta (data-dias: «mie», «vie» o «mie,vie»)
+    const dias = boton.dataset.dias ? boton.dataset.dias.split(',') : null;
+    if (state.grupo !== grupo || String(state.dias) !== String(dias)) olvidarAdelante();
     state.grupo = grupo;
-    return seleccionar(`[data-grupo="${grupo}"]`);
+    state.dias = dias;
+    return seleccionar(`[data-grupo="${grupo}"]${dias ? `[data-dias="${dias.join(',')}"]` : ''}`);
   }
   acciones[a]?.(boton);
 }
@@ -319,15 +322,6 @@ function pegarCedula(e) {
   escribirCedula(e.target, e.clipboardData.getData('text'));
 }
 
-/** Re-pinta el total de «Su grupo» al marcar o desmarcar un día. */
-function cambiarDias(input) {
-  const g = getGrupo(state.grupo);
-  const marcados = [...document.querySelectorAll('#app [data-dia-viene]:checked')].map((i) => i.value);
-  state.dias = g.dias.filter((d) => marcados.includes(d));
-  state.dir = 'quieto';
-  render({ enfocar: `[data-dia-viene][value="${input.value}"]` });
-}
-
 async function cambiarComprobante(input) {
   const archivo = input.files?.[0];
   if (!archivo) return;
@@ -371,7 +365,7 @@ function onChange(e) {
     cuenta.innerHTML = cuentaCompromisos(n);
     cuenta.classList.toggle('completo', n === todos.length);
     document.querySelector('#app [data-a=datos]').disabled = n < todos.length;
-  } else if (t.matches('[data-dia-viene]')) cambiarDias(t);
+  }
   else if (t.matches('[data-comprobante]')) cambiarComprobante(t);
 }
 

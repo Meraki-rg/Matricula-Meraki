@@ -270,3 +270,36 @@
 .ae-texto { margin: 0 0 14px; color: var(--mute); }
 button.ms-op { width: 100%; border: 0; font: inherit; text-align: left; cursor: pointer; }
 .aviso-edad .ms-lista li:nth-child(1) .ms-ic { background: var(--morado); color: var(--blanco); }
+
+/* ── Clase de prueba (solo «Es mi primera vez») ───────────────────────────── */
+.prueba-aviso {
+  display: flex; align-items: center; gap: 10px;
+  margin: 0 0 14px; padding: 10px 14px;
+  border-radius: 16px; background: #FFF4D6; color: #6B4A00; font-weight: 600; font-size: 14.5px;
+}
+.prueba-aviso svg { flex: none; width: 20px; height: 20px; color: #E0A100; }
+.fc-prueba { width: 100%; margin-top: 8px; justify-content: center; gap: 8px; font-size: 14.5px; }
+.fc-prueba svg { width: 18px; height: 18px; color: #E0A100; }
+
+.prueba .ms-cab h2 { font-size: 20px; }
+.pr-grupo { display: flex; align-items: center; gap: 8px; margin: 0 0 14px; font-size: 14.5px; }
+.pr-grupo svg { flex: none; width: 20px; height: 20px; color: var(--morado); }
+.pr-dias { border: 0; padding: 0; margin: 0 0 14px; display: flex; flex-wrap: wrap; gap: 8px; }
+.pr-dias legend { padding: 0; margin: 0 0 8px; font: 700 15.5px var(--font-body); color: var(--ink); }
+.pr-dia { position: relative; cursor: pointer; }
+.pr-dia input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.pr-dia span {
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
+  min-width: 92px; padding: 9px 14px; border-radius: 14px;
+  border: 2px solid rgba(94, 52, 139, .18); background: var(--blanco);
+  transition: border-color .2s, background .2s, transform .2s;
+}
+.pr-dia small { color: var(--mute); font-size: 12.5px; }
+.pr-dia input:checked + span { border-color: var(--morado); background: #F2ECFA; transform: translateY(-2px); }
+.pr-dia input:focus-visible + span { outline: 3px solid var(--turquesa, #50BBB8); outline-offset: 2px; }
+.pr-campos { display: grid; grid-template-columns: 1fr 110px; gap: 10px; margin-bottom: 16px; }
+.pr-campos label { display: flex; flex-direction: column; gap: 4px; font-size: 13.5px; color: var(--mute); }
+.pr-campos input { font: inherit; font-size: 16px; color: var(--tinta, #2A2627); padding: 10px 12px; border-radius: 12px; border: 1.5px solid rgba(42, 38, 39, .15); background: var(--blanco); }
+.pr-enviar { width: 100%; justify-content: center; gap: 8px; background: #25A35A; }
+.pr-enviar svg { width: 20px; height: 20px; }
+.pr-nota { margin: 10px 0 0; text-align: center; font-size: 13px; color: var(--mute); }

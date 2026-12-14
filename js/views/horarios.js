@@ -2,13 +2,13 @@ import { CONTENIDO } from '../data/contenido.js';
 import { DIAS } from '../data/grupos.js';
 import { MODALIDADES } from '../data/modalidades.js';
 import { MATRICULA } from '../config/constants.js';
-import { abierto, diasTexto, edadTexto, escogeDias, filtrarGrupos, getGrupo, getModalidad, getSede, libres, nombresDeDias, ocupados, opcionesDias, precioPorDias } from '../services/grupos.js';
+import { abierto, diasTexto, edadTexto, escogeDias, filtrarGrupos, getGrupo, getModalidad, getSede, horaDelDia, libres, nombresDeDias, ocupados, opcionesDias, precioPorDias } from '../services/grupos.js';
 import { crc, esc, whatsapp } from '../utils/format.js';
 import { reducirMovimiento } from '../ui/movimiento.js';
 import { edadElegida, guardarEdad, guardarModalidad, guardarTipo, modalidadElegida } from '../services/eleccion.js';
 import { colorEdad, rangoDe, rangos, textoRango } from '../ui/edades.js';
 import { crearHistoria, historiaHTML } from '../ui/historia-modalidad.js';
-import { encabezado, guia } from './components.js';
+import { caminoActual, encabezado, guia } from './components.js';
 import { icono } from './icons.js';
 
 const H = CONTENIDO.horarios;
@@ -54,7 +54,8 @@ function ficha(g, dias, s, r, n) {
   const nota = abre || tipo() === 'nivel' ? '' : `<p class="fc-nota">${icono('trofeo')} ${esc(H.nivel)}</p>`;
   const accion = nota + (quedan
       ? `<div class="fc-cupos"><span class="meter"><i style="--w:${pct}%"></i></span><small>Quedan <b>${quedan}</b> de ${g.cupo} cupos</small></div>
-        <a class="btn fc-btn" href="${enlaceMatricula(s, g, dias)}">${esc(H.escoger)} ${icono('derecha')}</a>`
+        <a class="btn fc-btn" href="${enlaceMatricula(s, g, dias)}">${esc(H.escoger)} ${icono('derecha')}</a>
+        ${conPrueba() ? `<button type="button" class="btn ghost fc-prueba" data-prueba="${g.id}" data-dias="${dias.join(',')}" aria-haspopup="dialog">${icono('estrella')} ${esc(H.prueba.boton)}</button>` : ''}`
       : `<div class="fc-cupos"><span class="meter"><i class="full" style="--w:100%"></i></span><small><b>Grupo lleno</b></small></div>
         <a class="btn ghost fc-btn" href="${whatsapp(CONTENIDO.contacto.whatsapp, `Hola, quisiera estar en lista de espera para ${g.nombre} (${s.nombre}).`)}" target="_blank" rel="noopener">${icono('whatsapp')} Lista de espera</a>`);
   return `
@@ -81,11 +82,53 @@ const gruposVisibles = (s) => filtrarGrupos(s.id, {
   soloIngreso: tipo() === 'nueva',
 }).filter((g) => tipo() !== 'nivel' || !filtro.grupo || g.id === filtro.grupo);
 
+/* La clase de prueba: solo para quien entra por «Es mi primera vez» (no para las que ya entrenan). */
+const conPrueba = () => caminoActual() === 'nuevo' && tipo() !== 'nivel';
+
+/** La ventanita para agendar la clase de prueba de un grupo (en esos días). */
+function pruebaHTML(s, g, dias) {
+  const P = H.prueba;
+  const m = getModalidad(g.modalidad);
+  return `
+        <div class="ms-hoja">
+          <span class="ms-asa" aria-hidden="true"></span>
+          <header class="ms-cab">
+            <h2 id="t-prueba">${esc(P.titulo)}</h2>
+            <button class="ms-cerrar" type="button" aria-label="${esc(H.cerrar)}" data-prueba-cerrar>${icono('cerrar')}</button>
+          </header>
+          <p class="ae-texto">${esc(P.texto)}</p>
+          <p class="pr-grupo">${icono('aparatos')} <span><b>${esc(g.nombre)}</b> · ${esc(m.nombre)} · Sede ${esc(s.nombre)}</span></p>
+          <fieldset class="pr-dias">
+            <legend class="mini">${esc(P.dia)}</legend>
+            ${dias.map((d, k) => `
+            <label class="pr-dia"><input type="radio" name="prDia" value="${d}" ${k === 0 ? 'checked' : ''}><span><b>${DIAS[d][2]}</b><small>${esc(horaDelDia(g, d))}</small></span></label>`).join('')}
+          </fieldset>
+          <div class="pr-campos">
+            <label>${esc(P.nombre)}<input type="text" name="prNombre" autocomplete="off"></label>
+            <label>${esc(P.edad)}<input type="number" name="prEdad" min="2" max="99" inputmode="numeric"></label>
+          </div>
+          <a class="btn pr-enviar" data-prueba-enviar data-grupo="${g.id}" target="_blank" rel="noopener">${icono('whatsapp')} ${esc(P.enviar)}</a>
+          <p class="pr-nota">${esc(P.nota)}</p>
+        </div>`;
+}
+
+/** El mensaje de WhatsApp con lo que escogió en la ventanita. */
+function mensajePrueba(s, caja) {
+  const g = getGrupo(caja.querySelector('[data-prueba-enviar]').dataset.grupo);
+  const d = caja.querySelector('[name=prDia]:checked')?.value ?? g.dias[0];
+  const nombre = caja.querySelector('[name=prNombre]').value.trim();
+  const edad = caja.querySelector('[name=prEdad]').value.trim();
+  const quien = nombre || edad ? ` para ${nombre || 'nuestra atleta'}${edad ? ` (${edad} años)` : ''}` : '';
+  return H.prueba.mensaje.replace('{quien}', quien).replace('{grupo}', g.nombre).replace('{modalidad}', getModalidad(g.modalidad).nombre)
+    .replace('{sede}', s.nombre).replace('{dia}', DIAS[d][2].toLowerCase()).replace('{hora}', horaDelDia(g, d));
+}
+
 function lista(s) {
   const fichas = gruposVisibles(s).flatMap((g) => opcionesDias(g).map((dias) => [g, dias]));
   if (!fichas.length) return `<p class="vacio">${esc(H.vacio)}</p>`;
   const r = rangos(filtrarGrupos(s.id, { modalidad: filtro.modalidad }));
-  return `
+  return `${conPrueba() ? `
+      <p class="prueba-aviso">${icono('estrella')} <span>${esc(H.prueba.aviso)}</span></p>` : ''}
       <div class="fichas ${fichas.length === 1 ? 'una' : ''}" role="list">
         ${fichas.map(([g, dias], n) => ficha(g, dias, s, r, n)).join('')}
       </div>
@@ -245,6 +288,7 @@ export const vistaHorarios = {
         <div class="filtros" data-filtros>${filtros(s)}</div>
         <div class="horario-fichas" data-lista aria-live="polite">${lista(s)}</div>
         <dialog class="menu-sede aviso-edad" aria-labelledby="t-aviso-edad" data-aviso-edad></dialog>
+        <dialog class="menu-sede prueba" aria-labelledby="t-prueba" data-prueba-caja></dialog>
       </div>`;
     }
     const seg = `
@@ -260,6 +304,7 @@ export const vistaHorarios = {
         <div class="filtros" data-filtros>${filtros(s)}</div>
         <div class="horario-fichas" data-lista aria-live="polite">${lista(s)}</div>
         <dialog class="menu-sede aviso-edad" aria-labelledby="t-aviso-edad" data-aviso-edad></dialog>
+        <dialog class="menu-sede prueba" aria-labelledby="t-prueba" data-prueba-caja></dialog>
       </div>`;
   },
   montar(root, { sede }) {
@@ -268,6 +313,33 @@ export const vistaHorarios = {
     const caja = root.querySelector('[data-lista]');
     const cajaFiltros = root.querySelector('[data-filtros]');
     if (!filtro.solo) seg.dataset.pos = MODALIDADES.findIndex((m) => m.id === filtro.modalidad);
+
+    // la clase de prueba: el botón de cada ficha abre la ventanita; el enlace de WhatsApp lleva lo escogido
+    const prueba = root.querySelector('[data-prueba-caja]');
+    const cerrarPrueba = () => {
+      if (!prueba.open) return;
+      if (reducirMovimiento()) { prueba.close(); return; }
+      prueba.classList.add('cerrando');
+      setTimeout(() => { prueba.classList.remove('cerrando'); prueba.close(); }, 220);
+    };
+    const enlacePrueba = () => {
+      const a = prueba.querySelector('[data-prueba-enviar]');
+      if (a) a.href = whatsapp(CONTENIDO.contacto.whatsapp, mensajePrueba(s, prueba));
+    };
+    caja.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-prueba]');
+      if (!b) return;
+      prueba.innerHTML = pruebaHTML(s, getGrupo(b.dataset.prueba), b.dataset.dias.split(','));
+      enlacePrueba();
+      prueba.showModal();
+    });
+    prueba.addEventListener('input', enlacePrueba);
+    prueba.addEventListener('change', enlacePrueba);
+    prueba.addEventListener('click', (e) => {
+      if (e.target === prueba || e.target.closest('[data-prueba-cerrar]')) cerrarPrueba();
+      else if (e.target.closest('[data-prueba-enviar]')) { enlacePrueba(); setTimeout(cerrarPrueba, 300); }
+    });
+    prueba.addEventListener('cancel', (e) => { e.preventDefault(); cerrarPrueba(); });
 
     // el menú de la sede: se abre como hoja; se cierra con la X, tocando afuera, con Esc o al escoger
     const menu = root.querySelector('.menu-sede');

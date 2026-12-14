@@ -20,7 +20,7 @@ export const CONTENIDO = {
 
   inicio: {
     saludo: 'Hola!', // Eyeful DEMO: sin tildes ni ¡¿
-    titulo: '¡Los esperamos para empezar esta aventura gimnástica!',
+    titulo: 'Bienvenidos a Meraki',
     texto: 'Muchas gracias por su interés en nuestra academia. Para guiarle por el camino correcto, cuéntenos:',
     pregunta: '¿Ya forma parte de la familia Meraki?',
     ctaPrincipal: 'Ya soy parte del equipo', // → escoger modalidad → escoger sede → sus horarios
@@ -124,6 +124,20 @@ export const CONTENIDO = {
     textoSolo: 'Estos son los grupos para su atleta. Toque «Escoger» en el que le sirva.',
     textoNivel: 'Este es el horario de su nivel. Toque «Escoger» en la opción que le sirva.',
     nivelEtq: 'Su nivel',
+    // la clase de prueba (solo para quien entra por «Es mi primera vez»): se agenda por WhatsApp con la academia
+    // TODO: confirmar con la academia si la clase de prueba no se cobra (por ahora no se dice nada del precio)
+    prueba: {
+      aviso: '¿Es su primera vez? Puede agendar una clase de prueba en el horario que le sirva.',
+      boton: 'Agendar clase de prueba',
+      titulo: 'Clase de prueba',
+      texto: 'Escoja el día que le sirve y le escribimos a la academia por WhatsApp para agendarla.',
+      dia: '¿Qué día le sirve?',
+      nombre: 'Nombre de la atleta (opcional)',
+      edad: 'Edad (opcional)',
+      enviar: 'Agendar por WhatsApp',
+      nota: 'La academia le confirma por WhatsApp si hay espacio ese día.',
+      mensaje: 'Hola, quisiéramos agendar una clase de prueba{quien} en {grupo} ({modalidad}, sede {sede}): el {dia} de {hora}. ¿Hay espacio?',
+    },
     escoger: 'Escoger',
     desliza: 'Deslice para ver los demás grupos',
     nivelChip: 'Todos los niveles',

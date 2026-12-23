@@ -25,7 +25,6 @@ export function detalleDia(r, dia) {
         <ul class="mh-lista">
           <li>${icono('estrella')} <span><b>${esc(r.nombre.split(' ')[0])}</b> en ${esc(g.nombre)} · ${esc(m.nombre)} <small>(${esc(edadTexto(g))})</small></span></li>
           <li>${icono('pin')} <span>Sede ${esc(s.nombre)} · ${esc(s.dir)} <a href="#sede/${s.id}/ubicacion">Cómo llegar</a></span></li>
-          <li>${icono('libro')} <span>Lleve la hoja de aceptación firmada en los primeros 15 días de entrenamiento.</span></li>
         </ul>
         <p class="mh-fin">¡Nos vemos en clase! ${icono('aplauso')}</p>
       </div>`;

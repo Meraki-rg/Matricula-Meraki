@@ -227,7 +227,7 @@ export const CONTENIDO = {
   },
 
   // Las preguntas de la matrícula (las del formulario de Google de la academia), una cosa por pantalla.
-  // TODO: confirmar si Naranjo usa el mismo reglamento y la misma hoja de aceptación.
+  // TODO: confirmar si Naranjo usa el mismo reglamento.
   formulario: {
     correo: {
       titulo: 'Su correo',
@@ -246,7 +246,6 @@ export const CONTENIDO = {
         'Soy consciente de cómo debe ir la atleta a sus clases y qué debe llevar.',
         'Me comprometo a llevar a la atleta a tiempo y sin falta a sus entrenamientos.',
         'Leí y comprendí el reglamento y el código ético, y soy consciente de que si los incumplimos no podremos asistir más a la academia.',
-        'Me comprometo a llevar la hoja de aceptación firmada a la academia en un plazo no mayor a 15 días, después del inicio de los entrenamientos.',
       ],
     },
     responsable: {
@@ -368,8 +367,6 @@ export const CONTENIDO = {
       tipo: 'Adjunte una imagen o un PDF.',
       terminar: 'Terminar matrícula',
     },
-    hojaAceptacion: 'https://drive.google.com/file/d/1c3oN9e_59XB8EGEaKVfg2rmiedVro8EN/view?usp=sharing',
-    hojaAceptacionTexto: 'Descargar la hoja de aceptación',
     enviando: 'Enviando…',
     noEnviada: 'No pudimos enviar la matrícula. Revise el internet y toque otra vez «Terminar matrícula»; si sigue sin salir, escríbanos por WhatsApp.',
   },

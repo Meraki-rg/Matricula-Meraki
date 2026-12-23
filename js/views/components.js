@@ -67,8 +67,9 @@ export function guia(donde) {
   // Nivel solo en Competitiva; a las que ya entrenan no se les pregunta la edad sino su nivel
   const comp = modalidadElegida() === 'competitiva';
   const porNivel = comp && tipoAtleta() === 'nivel';
+  // (y la primera vez en Meraki tampoco el nivel: es nueva)
   const pasos = G[caminoActual()]
-    ?.filter(([id]) => id !== 'nivel' || comp)
+    ?.filter(([id]) => id !== 'nivel' || (comp && caminoActual() !== 'nuevo'))
     .map(([id, label]) => (id === 'edad' && porNivel ? ['niveles', 'Su nivel'] : [id, label]))
     .map(([id, label]) => [id, label, enlacePaso(id)]);
   const i = pasos?.findIndex(([id]) => id === donde) ?? -1;

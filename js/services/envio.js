@@ -3,6 +3,7 @@ import { CONTENIDO } from '../data/contenido.js';
 import { edadDe } from '../utils/dates.js';
 import { getGrupo, getModalidad, getSede, horarioDeDias, nombresDeDias, sumarOcupado } from './grupos.js';
 import { backendListo, rpc, subirArchivo } from './supabase.js';
+import { quienesWhats } from '../views/steps/datos.js';
 
 /*
  * Envía cada matrícula a la academia (Supabase): primero sube el comprobante del SINPE al
@@ -62,7 +63,8 @@ export function filaDeMatricula(r) {
     'Encargado(a)': encargado,
     'Parentesco': fam.includes('encargado') ? r.parentesco : '',
     'Teléfono encargado(a)': encargadoTel,
-    'Grupo de WhatsApp': r.whatsapp ? `${ROL[r.whatsapp]}: ${r[r.whatsapp]} (${r[`${r.whatsapp}Tel`]})` : '',
+    // 1 o 2 personas por atleta: "Mamá: Ana (8888-8888); Papá: Luis (7777-7777)"
+    'Grupo de WhatsApp': quienesWhats(r).map((w) => `${ROL[w]}: ${r[w]} (${r[`${w}Tel`]})`).join('; '),
     'Autoriza fotos': r.fotos,
     'Matrícula': MATRICULA,
     'Mensualidad': r.mensual,

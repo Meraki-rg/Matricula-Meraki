@@ -60,10 +60,16 @@ export function guardarDiasDeGrupo(grupo, dias) {
   } catch { /* sin almacenamiento */ }
 }
 
+/**
+ * ¿Entró por «Es mi primera vez»? (el camino 'nuevo' que guarda components.js). En Competitiva no se le
+ * pregunta si ya entrena: si es su primera vez en Meraki es nueva (no puede ir a los niveles más altos).
+ */
+export const esPrimeraVez = () => leer('meraki-camino') === 'nuevo';
+
 /*
- * El recorrido al escoger una modalidad en una sede (igual venga de Sedes, de la hoja de la modalidad o
- * de «Cambiarme a…»): Competitiva pregunta primero si es nueva o ya entrena (y las nuevas, la edad);
- * Recreativa pregunta la edad. elegir: además deja guardada esa modalidad al llegar.
+ * El recorrido al escoger una modalidad en una sede (venga de Sedes o de la hoja de la modalidad):
+ * Competitiva pregunta primero si es nueva o ya entrena (y las nuevas, la edad), salvo la primera vez,
+ * que va directo a la edad; Recreativa pregunta la edad. elegir: además deja guardada esa modalidad al llegar.
  */
 export const enlaceRecorrido = (sede, modalidad, elegir = false) =>
-  `#sede/${sede}/${modalidad === 'competitiva' ? 'nivel' : 'edad'}?modalidad=${modalidad}${elegir ? '&elegir=1' : ''}`;
+  `#sede/${sede}/${modalidad === 'competitiva' && !esPrimeraVez() ? 'nivel' : 'edad'}?modalidad=${modalidad}${elegir ? '&elegir=1' : ''}`;

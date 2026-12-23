@@ -300,6 +300,7 @@ button.ms-op { width: 100%; border: 0; font: inherit; text-align: left; cursor: 
 .pr-campos { display: grid; grid-template-columns: 1fr 110px; gap: 10px; margin-bottom: 16px; }
 .pr-campos label { display: flex; flex-direction: column; gap: 4px; font-size: 13.5px; color: var(--mute); }
 .pr-campos input { font: inherit; font-size: 16px; color: var(--tinta, #2A2627); padding: 10px 12px; border-radius: 12px; border: 1.5px solid rgba(42, 38, 39, .15); background: var(--blanco); }
+.pr-falta { margin: -6px 0 12px; color: #A3261C; font-weight: 700; font-size: 14px; }
 .pr-enviar { width: 100%; justify-content: center; gap: 8px; background: #25A35A; }
 .pr-enviar svg { width: 20px; height: 20px; }
 .pr-nota { margin: 10px 0 0; text-align: center; font-size: 13px; color: var(--mute); }

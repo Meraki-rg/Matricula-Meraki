@@ -32,7 +32,7 @@ export const CONTENIDO = {
   // (los enlaces de cada paso se arman en components.js, con la modalidad que escogió)
   guia: {
     nombre: 'Su recorrido',
-    // 'nivel' sale solo en Competitiva y 'edad' se salta si ya entrena (ver guia() en components.js)
+    // 'nivel' sale solo en Competitiva (y no la primera vez: es nueva) y 'edad' se salta si ya entrena (ver guia() en components.js)
     nuevo: [['modalidades', 'Conocer'], ['elegida', 'Elegir'], ['sedes', 'Sede'], ['nivel', 'Nivel'], ['edad', 'Edad'], ['horarios', 'Horario'], ['matricula', 'Matrícula']],
     equipo: [['elegida', 'Modalidad'], ['sedes', 'Sede'], ['nivel', 'Nivel'], ['edad', 'Edad'], ['horarios', 'Horario'], ['matricula', 'Matrícula']],
   },
@@ -132,9 +132,10 @@ export const CONTENIDO = {
       titulo: 'Clase de prueba',
       texto: 'Escoja el día que le sirve y le escribimos a la academia por WhatsApp para agendarla.',
       dia: '¿Qué día le sirve?',
-      nombre: 'Nombre de la atleta (opcional)',
-      edad: 'Edad (opcional)',
+      nombre: 'Nombre de la atleta',
+      edad: 'Edad',
       enviar: 'Agendar por WhatsApp',
+      falta: 'Escriba el nombre y la edad de la atleta para agendarla.',
       nota: 'La academia le confirma por WhatsApp si hay espacio ese día.',
       mensaje: 'Hola, quisiéramos agendar una clase de prueba{quien} en {grupo} ({modalidad}, sede {sede}): el {dia} de {hora}. ¿Hay espacio?',
     },
@@ -173,7 +174,6 @@ export const CONTENIDO = {
     cerrar: 'Cerrar',
     vacio: 'No hay grupos con esos filtros. Pruebe con otra edad u otro día.',
     nivel: 'Para atletas que la entrenadora ya ubicó en este nivel',
-    niveles: 'Las nuevas empiezan en Pre Nivel o Nivel 1',
   },
 
   modalidades: {
@@ -200,13 +200,11 @@ export const CONTENIDO = {
       verHorarios: 'Ver horarios', // con sede: va directo a los horarios de esta modalidad en esa sede
       // si ya escogió modalidad (el texto va en Eyeful: sin tildes)
       cierreEsLaSuya: '¡Esta es su modalidad!',
-      cierreCambiar: 'Puede cambiarse a esta modalidad cuando quiera', // va en Eyeful: sin ¿?
+      cierreOtra: 'Su modalidad es {modalidad}', // escogió la otra: esta hoja solo se ve (va en Eyeful: sin tildes)
       seguirMatricula: 'Seguir con la matrícula',
       seguirSede: 'Seguir: escoger sede',
-      cambiarA: 'Cambiarme a {modalidad}',
-      verOtra: 'Ver', // a la par de "Ver sedes": "Ver Competitiva" o "Ver Recreativa"
-      quedarme: 'Escoger {modalidad}', // sin sede: la escoge como su modalidad (y sigue a escoger la sede)
-      escogerOtra: 'Escoger {modalidad}', // sin sede y sin escoger: escoger la otra desde esta misma hoja
+      verOtra: 'Ver modalidad', // "Ver modalidad Competitiva" o "Ver modalidad Recreativa"
+      elegir: 'Elegir esta modalidad', // sin sede: la escoge como su modalidad (y sigue a escoger la sede)
       cierreSinSede: 'Escoja esta modalidad y le ayudamos con el siguiente paso', // va en Eyeful: sin tildes ni ¿?
     },
     quiz: {
@@ -246,7 +244,6 @@ export const CONTENIDO = {
         'Soy consciente de cómo debe ir la atleta a sus clases y qué debe llevar.',
         'Me comprometo a llevar a la atleta a tiempo y sin falta a sus entrenamientos.',
         'Leí y comprendí el reglamento y el código ético, y soy consciente de que si los incumplimos no podremos asistir más a la academia.',
-        'Me comprometo a llevar la hoja de aceptación firmada a la academia en un plazo no mayor a 15 días, después del inicio de los entrenamientos.',
       ],
     },
     responsable: {
@@ -299,7 +296,7 @@ export const CONTENIDO = {
       lesionesDetalle: 'Indique cuáles.',
       sangre: 'Tipo de sangre',
       sangreOpciones: ['A+', 'A−', 'B+', 'B−', 'AB+', 'AB−', 'O+', 'O−', 'No lo sé'],
-      mano: 'Mano predominante',
+      mano: '¿Con cuál mano pinta, escribe o lanza la pelota?',
       manoOpciones: ['Derecha', 'Izquierda'],
       direccion: 'Dirección de la atleta',
       direccionAyuda: 'Provincia, cantón, distrito y señas.',
@@ -324,7 +321,7 @@ export const CONTENIDO = {
       titulo: 'Un poquito más de ella',
       texto: 'Para cuidarla bien en cada entrenamiento.',
       sangreAyuda: 'Toque su gotita.',
-      manoAyuda: '¿Con cuál mano escribe o lanza la pelota?',
+      manoAyuda: 'La que más usa.',
     },
     familia: {
       titulo: 'La familia',
@@ -335,8 +332,10 @@ export const CONTENIDO = {
       parentesco: 'Parentesco con la atleta',
       parentescoAyuda: 'Por ejemplo: abuela, tía, madrina…',
       whatsTitulo: 'Grupo de WhatsApp',
-      whatsTexto: 'Al grupo de WhatsApp de la academia se agrega solo una persona por atleta, para que esté pendiente de las noticias. Marque quién:',
-      whatsUno: 'Al grupo de WhatsApp de la academia se agrega solo una persona por atleta: {nombre}.',
+      // al grupo de WhatsApp de la academia se agregan 1 o 2 personas por atleta
+      whatsUno: 'Este contacto será agregado al grupo de WhatsApp de la academia. Si necesita que se agregue otra persona encargada, agréguela con «Agregar familiar».',
+      whatsDos: 'Al grupo de WhatsApp de la academia se agregan las dos: {nombres}.',
+      whatsTexto: 'Al grupo de WhatsApp de la academia se agregan 1 o 2 personas por atleta. Marque quiénes:',
     },
     fotos: {
       titulo: 'Autorización para la publicación de imágenes de la atleta',

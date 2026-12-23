@@ -284,6 +284,10 @@ async function navegar() {
     q.delete('camino');
     history.replaceState(history.state, '', `${h}${q.size ? `?${q}` : ''}`);
   }
+  // la primera vez en Meraki no se pregunta si ya entrena en Competitiva: de la pantalla de nivel, a la edad
+  if (ruta0.vista.id === 'nivel' && caminoActual() === 'nuevo') {
+    history.replaceState(history.state, '', location.hash.replace('/nivel', '/edad'));
+  }
   const sig = resolver();
   const primera = !actual;
   const antes = actual;

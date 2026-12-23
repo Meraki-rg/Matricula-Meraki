@@ -52,7 +52,7 @@ export const GRUPOS = [
     precio: 20000, precios: [['1 día', 20000], ['2 días', 25000]], cupo: 15, ocup: 0 },
   { id: 'sr-n2-3', cod: 'N23', sede: 'san-ramon', modalidad: 'competitiva', nombre: 'Nivel 2 y 3', min: null, max: null, dias: ['mie', 'vie'], hora: '5:00 – 7:00 pm', horas: '4 horas a la semana', precio: 30000, ingreso: false, cupo: 15, ocup: 0 },
   { id: 'sr-n4', cod: 'N4', sede: 'san-ramon', modalidad: 'competitiva', nombre: 'Nivel 4 o más', min: null, max: null, dias: ['mar', 'mie', 'jue', 'vie'],
-    tramos: [{ dias: ['mar', 'jue'], hora: '2:30 – 5:30 pm' }, { dias: ['mie', 'vie'], hora: '2:00 – 5:00 pm' }], horas: '12 horas a la semana', precio: 38000, ingreso: false, cupo: 15, ocup: 0 },
+    tramos: [{ dias: ['mar', 'jue'], hora: '2:30 – 5:30 pm' }, { dias: ['mie', 'vie'], hora: '2:00 – 5:00 pm' }], horas: '12 horas a la semana disponibles (mínimo 7)', precio: 38000, ingreso: false, cupo: 15, ocup: 0 },
 ];
 
 /** Etiquetas de los días: [inicial, abreviatura, nombre completo]. */

@@ -7,7 +7,7 @@ import { agregarRegistro, borrarRegistros, ultimoRegistro } from '../services/st
 import { detalleDia } from '../views/steps/exito.js';
 import { confirmaNivel, indicePaso, pasoActual, pasosActivos, state } from '../state/store.js';
 import { render } from '../router.js';
-import { ROLES, abrirRueda, avisoEdad, contacto, cuentaCompromisos, escogerParte, familia, fechaHTML, formatoCedula, idsDoc, leerDatos, revisarEdad, validarDatos } from '../views/steps/datos.js';
+import { ROLES, abrirRueda, avisoEdad, contacto, cuentaCompromisos, escogerParte, familia, fechaHTML, MAX_WHATS, quienesWhats, formatoCedula, idsDoc, leerDatos, revisarEdad, validarDatos } from '../views/steps/datos.js';
 import { reducirMovimiento } from '../ui/movimiento.js';
 import { codigoPago, cuadroComprobante } from '../views/steps/pago.js';
 import { diasQueViene, montos } from '../views/steps/su-grupo.js';
@@ -120,7 +120,7 @@ const acciones = {
     leerDatos();
     const fam = familia().filter((r) => r !== boton.dataset.rol);
     state.datos.familia = fam;
-    if (!fam.includes(state.datos.whatsapp)) state.datos.whatsapp = fam.length === 1 ? fam[0] : '';
+    state.datos.whatsapp = quienesWhats(); // si queda una o dos, se agregan todas
     seleccionar('[data-a=agregarFam]');
   },
 
@@ -365,6 +365,12 @@ function onChange(e) {
     cuenta.innerHTML = cuentaCompromisos(n);
     cuenta.classList.toggle('completo', n === todos.length);
     document.querySelector('#app [data-a=datos]').disabled = n < todos.length;
+  }
+  // el grupo de WhatsApp: con 2 marcadas, la otra no se puede marcar
+  else if (t.name === 'whatsapp' && t.type === 'checkbox') {
+    const todas = [...document.querySelectorAll('#app [name=whatsapp]')];
+    const lleno = todas.filter((c) => c.checked).length >= MAX_WHATS;
+    todas.forEach((c) => { c.disabled = !c.checked && lleno; });
   }
   else if (t.matches('[data-comprobante]')) cambiarComprobante(t);
   else if (t.matches('[data-doc]')) cambiarDocumento(t);

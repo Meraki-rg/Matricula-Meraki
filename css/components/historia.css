@@ -689,12 +689,8 @@ html:has(.hoja[open]) { overflow: hidden; }
 }
 .siguiente p { margin: 0; color: var(--mute); text-wrap: balance; }
 
-/* "Escoger la otra" desde esta misma hoja: con el color de la otra modalidad */
-.f-btn-escoger-otra { color: var(--o-tono, var(--morado)); text-decoration: none; }
-.f-btn-escoger-otra .ic { stroke-width: 3; }
-
 /* ── Los dibujos de cada modalidad (en lugar de las bolitas) ──────────────────
-   Competitiva: un trofeo dorado. Recreativa: Kiki dando la vuelta de carreta. Van dentro de .bola,
+   Competitiva: un trofeo dorado. Recreativa: la cinta de la academia. Van dentro de .bola,
    así la entrada, el brinquito y el toque siguen igual. */
 .bola.dibujo {
   padding: 0;
@@ -714,31 +710,94 @@ html:has(.hoja[open]) { overflow: hidden; }
 .tr-base { fill: #7A4BB0; }
 .tr-pie { fill: var(--morado); }
 
-.kiki-rueda {
+/* ── Recreativa: la cinta ──
+   .cinta-ico da las vueltas (al tocarla y en «Elige tu camino»); .ci-todo se mece desde el mango;
+   el listón ondea desde la punta del palito; un brillo de satín le pasa por encima; chispitas alrededor. */
+.cinta-ico { position: absolute; inset: 0; transform-origin: 50% 55%; }
+.ci-todo {
   position: absolute;
-  inset: 2% 0 6%;
-  transform-origin: 50% 52%;
-  rotate: 165deg; /* de cabeza, con las manos en el piso: como el emoji 🤸 */
+  top: 2%;
+  bottom: 2%;
+  left: 50%;
+  aspect-ratio: 493 / 560;
+  translate: -50% 0;
+  transform-origin: 6% 96%; /* el mango */
+  filter: drop-shadow(0 6px 7px rgba(42, 38, 39, .2));
 }
-.kiki-rueda img { position: absolute; left: 50%; top: 0; height: 100%; width: auto; max-width: none; translate: -50% 0; filter: drop-shadow(0 6px 6px rgba(42, 38, 39, .2)); }
-
-/* Recreativa: Kiki va y viene dando vueltas de carreta (en vez del brinquito) */
-.motion .caminos.listos .camino-recreativa,
-.motion .caminos.listos .camino-recreativa::after,
-.motion .caminos.listos .manta-recreativa i { animation: none; }
-.motion .kiki-rueda { animation: rueda 4.2s ease-in-out infinite; }
-.motion .elegir-bola .kiki-rueda, .motion .f-bolita .kiki-rueda { animation-duration: 3.2s; }
-@keyframes rueda {
-  /* se queda de cabeza (como el emoji), da la vuelta de carreta hacia un lado y vuelve */
-  0%, 22% { transform: translateX(-10%) rotate(0deg); }
-  48%, 72% { transform: translateX(10%) rotate(360deg); }
-  98%, 100% { transform: translateX(-10%) rotate(0deg); }
+.ci-todo > * { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; }
+.ci-liston { transform-origin: 31% 1.5%; } /* donde el listón se amarra al palito */
+.ci-luz {
+  transform-origin: 31% 1.5%;
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+  background: linear-gradient(115deg, transparent 38%, rgba(255, 255, 255, .35) 46%, rgba(255, 255, 255, .7) 50%, rgba(255, 255, 255, .35) 54%, transparent 62%) no-repeat;
+  background-size: 300% 100%;
+  background-position: 120% 0;
+  opacity: 0;
 }
-/* al tocarla (o pasar el mouse) da una vuelta de carreta rapidita */
-.motion .bola.girando .kiki-rueda { animation: rueda-toque var(--giro, .9s) ease-in-out; }
-@keyframes rueda-toque { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+.ci-chispas, .tr-chispa { pointer-events: none; }
+.ci-chispas { position: absolute; inset: -6%; width: 112%; height: 112%; overflow: visible; }
+.ci-chispa, .tr-chispa { opacity: 0; transform-box: fill-box; transform-origin: center; }
+.ci-chispa-1 { fill: #9A4FD6; }
+.ci-chispa-2 { fill: #2BC4CC; }
+.ci-chispa-3 { fill: #A6D63A; }
 
-/* Competitiva: el trofeo gira sobre sí mismo al tocarlo y de vez en cuando le pasa un brillo */
+.motion .ci-todo { animation: ci-mece 3.6s ease-in-out infinite; }
+.motion .ci-liston, .motion .ci-luz { animation: ci-ondea 1.8s ease-in-out infinite; }
+.motion .ci-luz { animation: ci-ondea 1.8s ease-in-out infinite, ci-satin 4.2s ease-in-out infinite; }
+.motion .ci-chispa { animation: chispa 3s ease-in-out infinite; }
+.motion .ci-chispa-2, .motion .tr-chispa-2 { animation-delay: 1s; }
+.motion .ci-chispa-3, .motion .tr-chispa-3 { animation-delay: 2s; }
+@keyframes ci-mece {
+  0%, 100% { rotate: -4deg; }
+  50% { rotate: 4deg; }
+}
+@keyframes ci-ondea {
+  /* el listón se estira y se encoge un poquito, como si lo moviera el aire */
+  0%, 100% { transform: rotate(0deg) skewX(0deg) scale(1, 1); }
+  25% { transform: rotate(-2.5deg) skewX(3deg) scale(1.02, .98); }
+  50% { transform: rotate(1deg) skewX(-1.5deg) scale(.99, 1.025); }
+  75% { transform: rotate(2.5deg) skewX(-3deg) scale(1.01, .99); }
+}
+@keyframes ci-satin {
+  0%, 30% { background-position: 120% 0; opacity: 0; }
+  35% { opacity: 1; }
+  65% { background-position: -20% 0; opacity: 1; }
+  70%, 100% { background-position: -20% 0; opacity: 0; }
+}
+@keyframes chispa {
+  0%, 60%, 100% { opacity: 0; scale: 0; rotate: 0deg; }
+  72% { opacity: 1; scale: 1.15; rotate: 45deg; }
+  86% { opacity: .9; scale: .8; rotate: 90deg; }
+}
+/* al tocarla (o pasar el mouse) da una vuelta, como en una rutina */
+.motion .bola.girando .cinta-ico { animation: cinta-giro var(--giro, .9s) cubic-bezier(.5, 0, .3, 1); }
+@keyframes cinta-giro {
+  0% { transform: translateY(0) rotate(0deg) scale(1); }
+  25% { transform: translateY(2%) rotate(-25deg) scale(.96); }
+  70% { transform: translateY(-10%) rotate(345deg) scale(1.08); }
+  100% { transform: translateY(0) rotate(360deg) scale(1); }
+}
+
+/* ── Competitiva: el trofeo flota, le pasa un brillo por la copa, la estrella destella y lo rodean
+   chispitas; al tocarlo gira sobre sí mismo ── */
+.tr-chispa { fill: #FFC93C; }
+.tr-chispa-2 { fill: #FFE68A; }
+.tr-luz { opacity: 0; }
+.tr-cuerpo { transform-box: view-box; transform-origin: 50% 90%; }
+.motion .trofeo .tr-cuerpo { animation: tr-flota 3.4s ease-in-out infinite; }
+.motion .trofeo .tr-luz { animation: tr-luz 3.6s ease-in-out infinite; }
+.motion .trofeo .tr-chispa { animation: chispa 3s ease-in-out infinite; }
+@keyframes tr-flota {
+  0%, 100% { transform: translateY(0) rotate(-2deg); }
+  50% { transform: translateY(-3px) rotate(2deg); }
+}
+@keyframes tr-luz {
+  0%, 40% { transform: skewX(-18deg) translateX(0); opacity: 0; }
+  45% { opacity: 1; }
+  70% { transform: skewX(-18deg) translateX(105px); opacity: 1; }
+  75%, 100% { transform: skewX(-18deg) translateX(105px); opacity: 0; }
+}
 .motion .bola.girando .trofeo { animation: trofeo-gira var(--giro, .9s) ease-in-out; }
 @keyframes trofeo-gira { from { transform: perspective(300px) rotateY(0deg); } to { transform: perspective(300px) rotateY(360deg); } }
 .motion .trofeo .tr-estrella { transform-box: fill-box; transform-origin: center; animation: tr-destello 3.6s ease-in-out infinite; }
@@ -746,8 +805,9 @@ html:has(.hoja[open]) { overflow: hidden; }
 
 /* en chiquito: en el botón "Ver …" de la hoja */
 .f-bolita .trofeo { filter: none; }
-.f-bolita .kiki-rueda { inset: -18% 0; }
-.motion .f-btn-otra.girando .kiki-rueda { animation: rueda-toque .75s ease-in-out; }
+.f-bolita .ci-todo { top: -10%; bottom: -10%; filter: none; }
+.f-bolita :is(.ci-chispas, .tr-chispa) { display: none; }
+.motion .f-btn-otra.girando .cinta-ico { animation: cinta-giro .75s cubic-bezier(.5, 0, .3, 1); }
 .motion .f-btn-otra.girando .trofeo { animation: trofeo-gira .75s ease-in-out; }
 
 /* ── la tarjeta detrás de cada camino: para que se sienta como un botón ── */
@@ -811,19 +871,20 @@ html:has(.hoja[open]) { overflow: hidden; }
 @media (min-width: 761px) { .caminos { max-width: 600px; margin-bottom: 104px; } }
 
 /* ── «Elige tu camino»: un solo ritmo para los dos dibujos (6,6 s, en bucle) ──
-   Kiki da su vuelta de carreta (1,4 s) · termina y pasa 1 s · el trofeo gira y brilla (1,2 s) ·
-   3 s quietos y vuelve a empezar. Sin brinquitos ni letras que se hunden, para que no se crucen. */
+   La cinta da su vuelta (1,4 s) · termina y pasa 1 s · el trofeo gira y brilla (1,2 s) ·
+   3 s sin vueltas (solo se mecen y brillan) y vuelve a empezar. Sin brinquitos ni letras que se hunden, para que no se crucen. */
 .motion .caminos.listos .camino,
 .motion .caminos.listos .camino::after,
 .motion .caminos.listos .manta i { animation: none; }
-.motion .caminos.listos .kiki-rueda { animation: rueda-turno 6.6s ease-in-out infinite; }
+.motion .caminos.listos .cinta-ico { animation: cinta-turno 6.6s ease-in-out infinite; }
 .motion .caminos.listos .trofeo { animation: trofeo-turno 6.6s ease-in-out infinite; }
 .motion .caminos.listos .trofeo .tr-estrella { animation: estrella-turno 6.6s ease-in-out infinite; }
-@keyframes rueda-turno {
-  0% { transform: translateY(0) rotate(0deg); }
+@keyframes cinta-turno {
   /* 0–1,4 s */
-  10.6% { transform: translateY(-12%) rotate(180deg); }
-  21.2%, 100% { transform: translateY(0) rotate(360deg); }
+  0% { transform: translateY(0) rotate(0deg) scale(1); }
+  5% { transform: translateY(2%) rotate(-25deg) scale(.96); }
+  15% { transform: translateY(-12%) rotate(345deg) scale(1.08); }
+  21.2%, 100% { transform: translateY(0) rotate(360deg) scale(1); }
 }
 @keyframes trofeo-turno {
   /* 2,4–3,6 s */

@@ -39,7 +39,7 @@ export const vistaElegida = {
   montar(root, { modalidad }) {
     if (!modalidad) return null;
     const nueva = esNueva();
-    // el dibujo de la modalidad da su vuelta (Kiki su vuelta de carreta, el trofeo gira); y si es la primera vez, lluvia de aparatos
+    // el dibujo de la modalidad da su vuelta (la cinta da una vuelta, el trofeo gira); y si es la primera vez, lluvia de aparatos
     const t = setTimeout(() => {
       if (nueva) celebrar();
       const bola = root.querySelector('.elegida-bola .bola');

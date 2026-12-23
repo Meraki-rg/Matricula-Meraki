@@ -2,6 +2,7 @@ import { MATRICULA } from '../../config/constants.js';
 import { CONTENIDO } from '../../data/contenido.js';
 import { DIAS } from '../../data/grupos.js';
 import { edadTexto, escogeDias, getGrupo, getModalidad, getSede, horaDelDia, precioPorDias } from '../../services/grupos.js';
+import { esPrimeraVez } from '../../services/eleccion.js';
 import { state } from '../../state/store.js';
 import { crc, esc } from '../../utils/format.js';
 import { acciones } from '../components.js';
@@ -57,7 +58,10 @@ export function pasoSuGrupo() {
   const { mensual, total, n } = montos(g);
   const comp = m.id === 'competitiva';
   // en Competitiva el cambio es de nivel: lleva a donde se escoge (las que ya entrenan, a la lista de niveles)
-  const aNivel = state.camino === 'nivel' ? `#sede/${s.id}/niveles?modalidad=competitiva` : `#sede/${s.id}/nivel?modalidad=competitiva`;
+  // (la primera vez en Meraki no se pregunta si ya entrena: vuelve a la edad)
+  const aNivel = state.camino === 'nivel' ? `#sede/${s.id}/niveles?modalidad=competitiva`
+    : esPrimeraVez() ? `#sede/${s.id}/edad?modalidad=competitiva`
+    : `#sede/${s.id}/nivel?modalidad=competitiva`;
   const cambiar = comp
     ? `<a class="link" href="${aNivel}">${esc(S.cambiarNivel)}</a>`
     : state.fijos.grupo

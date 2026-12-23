@@ -104,9 +104,10 @@ function pruebaHTML(s, g, dias) {
             <label class="pr-dia"><input type="radio" name="prDia" value="${d}" ${k === 0 ? 'checked' : ''}><span><b>${DIAS[d][2]}</b><small>${esc(horaDelDia(g, d))}</small></span></label>`).join('')}
           </fieldset>
           <div class="pr-campos">
-            <label>${esc(P.nombre)}<input type="text" name="prNombre" autocomplete="off"></label>
-            <label>${esc(P.edad)}<input type="number" name="prEdad" min="2" max="99" inputmode="numeric"></label>
+            <label>${esc(P.nombre)} *<input type="text" name="prNombre" autocomplete="off" required></label>
+            <label>${esc(P.edad)} *<input type="number" name="prEdad" min="2" max="99" inputmode="numeric" required></label>
           </div>
+          <p class="pr-falta" role="alert" hidden>${esc(P.falta)}</p>
           <a class="btn pr-enviar" data-prueba-enviar data-grupo="${g.id}" target="_blank" rel="noopener">${icono('whatsapp')} ${esc(P.enviar)}</a>
           <p class="pr-nota">${esc(P.nota)}</p>
         </div>`;
@@ -118,7 +119,7 @@ function mensajePrueba(s, caja) {
   const d = caja.querySelector('[name=prDia]:checked')?.value ?? g.dias[0];
   const nombre = caja.querySelector('[name=prNombre]').value.trim();
   const edad = caja.querySelector('[name=prEdad]').value.trim();
-  const quien = nombre || edad ? ` para ${nombre || 'nuestra atleta'}${edad ? ` (${edad} años)` : ''}` : '';
+  const quien = ` para ${nombre} (${edad} años)`;
   return H.prueba.mensaje.replace('{quien}', quien).replace('{grupo}', g.nombre).replace('{modalidad}', getModalidad(g.modalidad).nombre)
     .replace('{sede}', s.nombre).replace('{dia}', DIAS[d][2].toLowerCase()).replace('{hora}', horaDelDia(g, d));
 }
@@ -136,7 +137,7 @@ function lista(s) {
 }
 
 const pieLista = () => `
-  <p class="nota-precios">${icono('check')} <span>Matrícula <b>${crc(MATRICULA)}</b> · ${esc(CONTENIDO.precios.iva)}${esComp() && tipo() !== 'nivel' ? ` · ${esc(H.niveles)}` : ''}</span></p>`;
+  <p class="nota-precios">${icono('check')} <span>Matrícula <b>${crc(MATRICULA)}</b> · ${esc(CONTENIDO.precios.iva)}</span></p>`;
 
 /*
  * "Su búsqueda": la edad que escogió (o, si ya entrena en competitiva, su nivel), como una tarjetita
@@ -333,11 +334,28 @@ export const vistaHorarios = {
       enlacePrueba();
       prueba.showModal();
     });
-    prueba.addEventListener('input', enlacePrueba);
-    prueba.addEventListener('change', enlacePrueba);
+    // el nombre y la edad son obligatorios: así la academia ya sabe quién viene cuando le escriben
+    const faltaPrueba = () => [...prueba.querySelectorAll('[name=prNombre], [name=prEdad]')].find((i) => !i.value.trim());
+    const alEscribir = () => {
+      enlacePrueba();
+      const aviso = prueba.querySelector('.pr-falta');
+      if (aviso && !faltaPrueba()) aviso.hidden = true;
+    };
+    prueba.addEventListener('input', alEscribir);
+    prueba.addEventListener('change', alEscribir);
     prueba.addEventListener('click', (e) => {
       if (e.target === prueba || e.target.closest('[data-prueba-cerrar]')) cerrarPrueba();
-      else if (e.target.closest('[data-prueba-enviar]')) { enlacePrueba(); setTimeout(cerrarPrueba, 300); }
+      else if (e.target.closest('[data-prueba-enviar]')) {
+        const falta = faltaPrueba();
+        if (falta) {
+          e.preventDefault();
+          prueba.querySelector('.pr-falta').hidden = false;
+          falta.focus();
+          return;
+        }
+        enlacePrueba();
+        setTimeout(cerrarPrueba, 300);
+      }
     });
     prueba.addEventListener('cancel', (e) => { e.preventDefault(); cerrarPrueba(); });
 

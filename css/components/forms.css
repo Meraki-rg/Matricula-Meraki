@@ -242,6 +242,8 @@ select { appearance: auto; }
 .comp-cambiar { position: relative; margin: 0; }
 .comp-cambiar:focus-within { outline: 3px solid var(--foco); outline-offset: 2px; }
 .paso-quieto .sg-ficha, .paso-quieto .sino-detalle { animation: none !important; }
+.pago-promo { font-size: 14px; font-weight: 700; color: var(--turquesa-texto); overflow-wrap: anywhere; }
+.pago-promo s { font-weight: 400; color: var(--mute); }
 .pago-sinpe { display: grid; }
 .pago-sinpe small { font-size: 14px; color: var(--mute); }
 .pago-sinpe b { font-family: var(--font-display); font-size: 28px; letter-spacing: .03em; color: var(--ink); }
@@ -423,6 +425,7 @@ select { appearance: auto; }
 .sc-etq small { font-size: 12px; }
 .sc-num { position: relative; justify-self: end; font: 900 26px/1.1 var(--font-display); font-variant-numeric: tabular-nums; letter-spacing: .04em; color: var(--ink); }
 .sc-num i { position: absolute; right: calc(100% + 8px); font-style: normal; color: var(--morado); }
+.sc-promo, .sc-num.sc-promo i { color: var(--turquesa-texto); overflow-wrap: anywhere; }
 .sc-raya { grid-column: 1 / -1; height: 3px; border-radius: 3px; background: var(--ink); }
 .sc-total { font-weight: 800; color: var(--morado); }
 .sc-etq.sc-total { font-size: 16px; }

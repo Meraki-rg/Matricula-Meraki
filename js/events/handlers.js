@@ -3,6 +3,7 @@ import { CONTENIDO } from '../data/contenido.js';
 import { guardarEdad } from '../services/eleccion.js';
 import { enviarMatricula, filaDeMatricula, leerComprobante } from '../services/envio.js';
 import { getGrupo, libres } from '../services/grupos.js';
+import { cargarPromocion } from '../services/promocion.js';
 import { agregarRegistro, borrarRegistros, ultimoRegistro } from '../services/storage.js';
 import { detalleDia } from '../views/steps/exito.js';
 import { confirmaNivel, indicePaso, pasoActual, pasosActivos, state } from '../state/store.js';
@@ -11,6 +12,7 @@ import { ROLES, abrirRueda, avisoEdad, contacto, cuentaCompromisos, escogerParte
 import { reducirMovimiento } from '../ui/movimiento.js';
 import { codigoPago, cuadroComprobante } from '../views/steps/pago.js';
 import { diasQueViene, montos } from '../views/steps/su-grupo.js';
+import { crc } from '../utils/format.js';
 
 const P = CONTENIDO.formulario.pago;
 
@@ -27,6 +29,14 @@ function irAPaso(paso, dir) {
   state.paso = paso;
   state.dir = dir;
   render();
+  // antes de que pague, se confirma la promoción de hoy (si ya adjuntó el comprobante, el monto no se mueve)
+  if (pasoActual() === 'pago' && !state.comprobante) {
+    cargarPromocion().then((cambio) => {
+      if (!cambio || pasoActual() !== 'pago' || state.comprobante) return;
+      state.dir = 'quieto';
+      render();
+    });
+  }
 }
 
 /** Revisa el paso actual antes de dejarlo hacia adelante. Devuelve un mensaje de error, o null. */
@@ -168,7 +178,7 @@ const acciones = {
     if (!state.comprobante) return mostrarError('Adjunte el comprobante del SINPE.');
     if (boton.disabled) return;
     const { _trampa, ...datos } = state.datos;
-    const { mensual, total } = montos();
+    const { mensual, total, promo } = montos();
     const registro = {
       cod: 'M-' + String(Date.now()).slice(-5),
       sede: state.sede,
@@ -181,6 +191,8 @@ const acciones = {
       codigoPago: codigoPago(),
       mensual,
       total,
+      promocion: promo?.id ?? null,
+      promocionNombre: promo?.nombre ?? '',
       fecha: new Date().toLocaleString('es-CR'),
     };
     // a la academia (Supabase); se guarda también en este navegador (sin el comprobante) para la pantalla final
@@ -190,6 +202,15 @@ const acciones = {
     try {
       registro.enviada = await enviarMatricula(registro, filaDeMatricula(registro), state.comprobante, _trampa);
     } catch (e) {
+      if (e.codigo === 'PR001') {
+        // la promoción terminó o cambió mientras llenaba: se pone el monto de ahora y se le explica
+        await cargarPromocion();
+        state.dir = 'quieto';
+        render();
+        mostrarError(P.promoCambio.replace('{total}', crc(montos().total)));
+        // al pintar de nuevo la página queda arriba: se baja hasta el mensaje para que lo vea
+        return document.getElementById('err').scrollIntoView({ block: 'center' });
+      }
       boton.disabled = false;
       boton.innerHTML = texto;
       return mostrarError(`${CONTENIDO.formulario.noEnviada} ${e.estado === 0 ? '' : `(${e.message})`}`.trim());

@@ -1,6 +1,7 @@
 import { backendListo } from '../services/supabase.js';
 import { CONTENIDO } from '../data/contenido.js';
 import { modalidadElegida, sedeElegida, tipoAtleta } from '../services/eleccion.js';
+import { promocion } from '../services/promocion.js';
 import { pasosActivos, state } from '../state/store.js';
 import { esc, palabras } from '../utils/format.js';
 import { icono } from './icons.js';
@@ -88,6 +89,17 @@ export function guia(donde) {
 
 /** Flecha de enlace dentro de tarjetas. */
 export const flecha = () => `<span class="flecha">${icono('derecha')}</span>`;
+
+/** El aviso de la promoción de hoy (nada si no hay). */
+export const avisoPromocion = () => {
+  const p = promocion();
+  return p ? `
+    <aside class="promo-aviso" aria-label="Promoción">
+      <span class="promo-porc">${Number(p.porcentaje)}%</span>
+      <span class="promo-texto"><b>${esc(p.nombre)}</b><span>${esc(p.mensaje)}</span>
+      <small>Hasta el ${new Date(`${p.hasta}T12:00:00`).toLocaleDateString('es-CR', { day: 'numeric', month: 'long' })}</small></span>
+    </aside>` : '';
+};
 
 // ── Asistente de matrícula ──
 

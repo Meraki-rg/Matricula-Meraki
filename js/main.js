@@ -1,6 +1,7 @@
 import { initEventos } from './events/handlers.js';
 import { initRouter, render } from './router.js';
 import { ponerOcupacion } from './services/grupos.js';
+import { cargarPromocion } from './services/promocion.js';
 import { backendListo, rpc } from './services/supabase.js';
 import { initMovimiento } from './ui/movimiento.js';
 import { initStackTables } from './ui/stack-tables.js';
@@ -23,12 +24,15 @@ document.querySelector('.saltar').addEventListener('click', (e) => {
 initEventos(document.getElementById('app'));
 initRouter();
 
-// los cupos reales (cuántas ya se matricularon en cada grupo); llegan después y se vuelve a pintar
+// los cupos reales (cuántas ya se matricularon en cada grupo) y la promoción de hoy; llegan después y se vuelve a pintar
 if (backendListo()) {
-  rpc('ocupacion').then((lista) => {
-    ponerOcupacion(lista);
-    // la portada no muestra cupos: si se vuelve a pintar, se corta la bienvenida (el truco de magia)
+  Promise.all([
+    rpc('ocupacion').then((lista) => { ponerOcupacion(lista); return true; }, () => false /* sin internet: quedan los cupos de este navegador */),
+    cargarPromocion(),
+  ]).then((cambios) => {
+    if (!cambios.includes(true)) return;
+    // la portada no muestra cupos ni promociones: si se vuelve a pintar, se corta la bienvenida (el truco de magia)
     if (document.querySelector('#app [data-hero]')) return;
     if (!document.querySelector('#app :is(input, select, textarea):focus')) render();
-  }).catch(() => { /* sin internet: quedan los cupos de este navegador */ });
+  });
 }

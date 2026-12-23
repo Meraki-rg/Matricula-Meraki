@@ -1,7 +1,7 @@
 import { getSede } from '../services/grupos.js';
 import { celebrar } from '../ui/celebrar.js';
 import { pasoActual, prepararMatricula, state } from '../state/store.js';
-import { encabezado, nota, reiniciarKiki, stepper } from './components.js';
+import { avisoPromocion, encabezado, nota, reiniciarKiki, stepper } from './components.js';
 import { PASOS_VISTAS } from './steps/index.js';
 
 export const vistaMatricula = {
@@ -20,6 +20,7 @@ export const vistaMatricula = {
     return `
       <div class="pagina pagina-matricula">
         ${enExito ? '' : encabezado({ kicker: s ? `Sede ${s.nombre}` : 'Meraki', titulo: 'Matrícula' })}
+        ${enExito ? '' : avisoPromocion()}
         <div class="card card-matricula">
           ${enExito ? '' : stepper()}
           <div class="paso paso-${state.dir}" data-paso="${paso}">${PASOS_VISTAS[paso]()}</div>

@@ -10,7 +10,7 @@ export function mensajeRegistro(r) {
   const s = getSede(r.sede);
   const m = getModalidad(r.modalidad);
   const dias = r.dias?.length ? r.dias : g.dias;
-  return `Hola, acabo de matricular a ${r.nombre} en ${g.nombre} (${m.nombre}), sede ${s.nombre}. Días: ${nombresDeDias(dias).toLowerCase()}. Pagué ${crc(r.total)} por SINPE con el código «${r.codigoPago}».`;
+  return `Hola, acabo de matricular a ${r.nombre} en ${g.nombre} (${m.nombre}), sede ${s.nombre}. Días: ${nombresDeDias(dias).toLowerCase()}. Pagué ${crc(r.total)}${r.promocionNombre ? ` (con la promoción ${r.promocionNombre})` : ''} por SINPE con el código «${r.codigoPago}».`;
 }
 
 

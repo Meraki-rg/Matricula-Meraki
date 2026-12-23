@@ -216,3 +216,13 @@
 @media (min-width: 640px) {
   .sede-menu-deco { top: 6px; right: max(2vw, 8px); width: clamp(180px, 24vw, 250px); }
 }
+
+/* el aviso de la promoción de hoy (en Horarios y arriba de la matrícula) */
+.promo-aviso {
+  display: flex; align-items: center; gap: 14px; width: 100%; max-width: 640px; margin: 0 auto 16px; padding: 14px 16px;
+  border-radius: 18px; background: var(--lila-suave); box-shadow: inset 0 0 0 2px var(--lila); text-align: left;
+}
+.promo-porc { flex: none; padding: 12px; border-radius: 14px; background: var(--lima-claro); color: var(--ink); font: 900 24px/1 var(--font-display); }
+.promo-texto { display: grid; gap: 2px; min-width: 0; font-size: 14px; line-height: 1.4; overflow-wrap: anywhere; }
+.promo-texto b { font-size: 17px; }
+.promo-texto small { color: var(--mute); font-size: 13px; }

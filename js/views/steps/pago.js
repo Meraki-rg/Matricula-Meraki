@@ -65,13 +65,14 @@ export function cuadroComprobante() {
 }
 
 export function pasoPago() {
-  const { total } = montos();
+  const { total, promo, descuento } = montos();
   const codigo = codigoPago();
   return `
     <h2 tabindex="-1">${esc(P.titulo)}</h2>
     <p class="lead">${esc(P.texto)}</p>
     <div class="pago-caja">
       <p class="pago-monto"><small>${esc(P.monto)}</small><b>${crc(total)}</b></p>
+      ${promo ? `<p class="pago-promo">Ya tiene el descuento de ${esc(promo.nombre)}: <s>${crc(total + descuento)}</s> − ${crc(descuento)}</p>` : ''}
       <p class="pago-sinpe"><small>${esc(P.sinpe)}</small><b>${esc(PAGO.sinpe)}</b></p>
       <p class="pago-titular">${esc(P.aNombre)} ${esc(PAGO.titular)}</p>
       <details class="pago-banco">

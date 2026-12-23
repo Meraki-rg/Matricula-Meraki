@@ -3,6 +3,7 @@ import { CONTENIDO } from '../../data/contenido.js';
 import { DIAS } from '../../data/grupos.js';
 import { edadTexto, escogeDias, getGrupo, getModalidad, getSede, horaDelDia, precioPorDias } from '../../services/grupos.js';
 import { esPrimeraVez } from '../../services/eleccion.js';
+import { enQue, promocion, rebajas } from '../../services/promocion.js';
 import { state } from '../../state/store.js';
 import { crc, esc } from '../../utils/format.js';
 import { acciones } from '../components.js';
@@ -19,27 +20,31 @@ export function diasQueViene(g = getGrupo(state.grupo)) {
   return g.dias.filter((d) => state.dias.includes(d));
 }
 
-/** Lo que paga: matrícula + primera mensualidad (según los días). */
+/** Lo que paga: matrícula + primera mensualidad (según los días), menos la promoción si hay. */
 export function montos(g = getGrupo(state.grupo)) {
   const n = diasQueViene(g).length;
   const mensual = precioPorDias(g, Math.max(1, n));
-  return { mensual, total: MATRICULA + mensual, n };
+  const promo = promocion();
+  const { matricula, mensualidad } = rebajas(mensual, promo);
+  const descuento = matricula + mensualidad;
+  return { mensual, promo, descuento, total: MATRICULA + mensual - descuento, n };
 }
 
 /** Los colones sin el símbolo, con espacios de miles ("12 000"). */
 const numero = (n) => crc(n).replace('₡', '');
 
 /*
- * Lo que se paga, como una suma de la escuela: matrícula + mensualidad, la raya y el total.
+ * Lo que se paga, como una suma de la escuela: matrícula + mensualidad (− la promoción), la raya y el total.
  */
-export function sumaHTML({ mensual, total, n }) {
+export function sumaHTML({ mensual, promo, descuento, total, n }) {
   const dias = n === 1 ? '1 día' : `${n} días`;
   return `
-    <div class="suma" role="group" aria-label="Al matricular paga: matrícula ${crc(MATRICULA)} más la primera mensualidad ${crc(mensual)}, total ${crc(total)}">
+    <div class="suma" role="group" aria-label="Al matricular paga: matrícula ${crc(MATRICULA)} más la primera mensualidad ${crc(mensual)}${promo ? `, menos el descuento de ${esc(promo.nombre)} ${crc(descuento)}` : ''}, total ${crc(total)}">
       <p class="suma-titulo">${icono('plata')} Al matricular paga</p>
       <div class="suma-cuenta" aria-hidden="true">
         <span class="sc-etq">Matrícula</span><span class="sc-num">${numero(MATRICULA)}</span>
         <span class="sc-etq">1.ª mensualidad <small>(${dias} a la semana)</small></span><span class="sc-num"><i>+</i>${numero(mensual)}</span>
+        ${promo ? `<span class="sc-etq sc-promo">${esc(promo.nombre)} <small>(${Number(promo.porcentaje)}% ${esc(enQue(promo))})</small></span><span class="sc-num sc-promo"><i>−</i>${numero(descuento)}</span>` : ''}
         <span class="sc-raya"></span>
         <span class="sc-etq sc-total">Total</span><span class="sc-num sc-total">₡${numero(total)}</span>
       </div>
@@ -55,7 +60,7 @@ export function pasoSuGrupo() {
   const s = getSede(state.sede);
   const m = getModalidad(state.modalidad);
   const vienen = diasQueViene(g);
-  const { mensual, total, n } = montos(g);
+  const pagos = montos(g);
   const comp = m.id === 'competitiva';
   // en Competitiva el cambio es de nivel: lleva a donde se escoge (las que ya entrenan, a la lista de niveles)
   // (la primera vez en Meraki no se pregunta si ya entrena: vuelve a la edad)
@@ -88,7 +93,7 @@ export function pasoSuGrupo() {
     <p class="lead">${esc(comp ? S.textoNivel : S.texto)} ${cambiar}</p>
     <div class="sg-fichas">${fichas}</div>
     ${m.nota ? `<p class="sg-nota">${icono('trofeo')} <span>${esc(m.nota)}</span></p>` : ''}
-    ${sumaHTML({ mensual, total, n })}
+    ${sumaHTML(pagos)}
     <p class="note">${esc(CONTENIDO.precios.iva)}</p>
     ${acciones('suGrupo', vienen.length > 0)}`;
 }

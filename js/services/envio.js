@@ -108,6 +108,7 @@ export async function enviarMatricula(registro, fila, comprobante, trampa) {
       atleta: registro.nombre,
       correo: registro.correo,
       total: registro.total,
+      promocion: registro.promocion,
       datos: fila,
       comprobante: comprobante.subido,
     },

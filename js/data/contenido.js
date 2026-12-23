@@ -347,6 +347,7 @@ export const CONTENIDO = {
       titulo: 'El pago',
       texto: 'Haga el SINPE Móvil y adjunte el comprobante para terminar la matrícula.',
       monto: 'Monto a pagar',
+      promoCambio: 'La promoción cambió o ya terminó mientras llenaba la matrícula: ahora el total es {total}. Si ya pagó otro monto, no pague de nuevo: escríbanos por WhatsApp.',
       sinpe: 'SINPE Móvil',
       aNombre: 'A nombre de',
       transferencia: '¿Prefiere transferencia bancaria?',

@@ -8,7 +8,7 @@ import { reducirMovimiento } from '../ui/movimiento.js';
 import { edadElegida, guardarEdad, guardarModalidad, guardarTipo, modalidadElegida } from '../services/eleccion.js';
 import { colorEdad, rangoDe, rangos, textoRango } from '../ui/edades.js';
 import { crearHistoria, historiaHTML } from '../ui/historia-modalidad.js';
-import { caminoActual, encabezado, guia } from './components.js';
+import { avisoPromocion, caminoActual, encabezado, guia } from './components.js';
 import { icono } from './icons.js';
 
 const H = CONTENIDO.horarios;
@@ -136,7 +136,7 @@ function lista(s) {
       ${fichas.length > 1 ? `<p class="fichas-pista">${esc(H.desliza)} ${icono('derecha')}</p>` : ''}` + pieLista();
 }
 
-const pieLista = () => `
+const pieLista = () => `${avisoPromocion()}
   <p class="nota-precios">${icono('check')} <span>Matrícula <b>${crc(MATRICULA)}</b> · ${esc(CONTENIDO.precios.iva)}</span></p>`;
 
 /*

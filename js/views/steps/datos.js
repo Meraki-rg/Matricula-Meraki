@@ -376,12 +376,11 @@ export const familia = () => {
 /** Al grupo de WhatsApp de la academia se agregan 1 o 2 personas por atleta. */
 export const MAX_WHATS = 2;
 /**
- * Quiénes se agregan al grupo de WhatsApp (roles, en el orden de la familia). Con 1 o 2 familiares son
- * todos; con 3 se marcan 1 o 2. (Antes se guardaba uno solo, como texto: también sirve.)
+ * Quiénes se agregan al grupo de WhatsApp (roles, en el orden de la familia): solo los que la familia
+ * marcó; nunca se da por hecho. (Antes se guardaba uno solo, como texto: también sirve.)
  */
 export function quienesWhats(d = state.datos) {
   const fam = Array.isArray(d.familia) && d.familia.length ? d.familia : ['madre'];
-  if (fam.length <= MAX_WHATS) return [...fam];
   const marcados = [].concat(d.whatsapp || []);
   return fam.filter((r) => marcados.includes(r));
 }
@@ -405,10 +404,9 @@ export function pasoFamilia() {
   const fam = familia();
   const faltan = ROLES.filter((r) => !fam.includes(r));
   const d = state.datos;
-  if (fam.length <= MAX_WHATS) d.whatsapp = [...fam];
-  const quien = (r) => `${esc(L.roles[r])}${d[r] ? `<small>&nbsp;· ${esc(d[r])}</small>` : ''}`;
+  const quien = (r) => `${esc(L.roles[r])}<small data-whats-nombre="${r}">${d[r] ? ` · ${esc(d[r])}` : ''}</small>`;
   const marcados = quienesWhats(d);
-  // con 3 familiares se marcan 1 o 2 (con 2 marcados, la tercera no se puede marcar)
+  // sale cada familiar que se agregó y se marcan 1 o 2 (con 2 marcados, el tercero no se puede marcar)
   const escoger = () => `
       <fieldset class="pastillas whats-quien">
         <legend class="mini">${esc(L.whatsTexto)} *</legend>
@@ -430,9 +428,7 @@ export function pasoFamilia() {
     </div>` : ''}
     <section class="whats-aviso">
       <p class="whats-titulo">${icono('whatsapp')} <b>${esc(L.whatsTitulo)}</b></p>
-      ${fam.length > MAX_WHATS ? escoger()
-        : fam.length === 2 ? `<p>${esc(L.whatsDos.replace('{nombres}', fam.map((r) => d[r] || L.roles[r].toLowerCase()).join(' y ')))}</p>`
-        : `<p>${esc(L.whatsUno)}</p>`}
+      ${escoger()}
     </section>
     ${acciones('datos')}`;
 }
@@ -500,9 +496,8 @@ export function validarDatos(paso, d) {
         if (digitos(d[`${r}Tel`]) < 8) return `Revise el teléfono (${L[r].toLowerCase()}): debe tener al menos 8 dígitos.`;
       }
       if (fam.includes('encargado') && falta('parentesco')) return 'Escriba el parentesco del encargado con la atleta.';
-      if (fam.length <= MAX_WHATS) d.whatsapp = [...fam];
       { const n = quienesWhats(d).length;
-        if (!n) return 'Marque quién se agrega al grupo de WhatsApp.';
+        if (!n) return 'Toque a quién agregamos al grupo de WhatsApp (1 o 2 personas).';
         if (n > MAX_WHATS) return `Al grupo de WhatsApp se agregan como máximo ${MAX_WHATS} personas.`; }
       break;
     }

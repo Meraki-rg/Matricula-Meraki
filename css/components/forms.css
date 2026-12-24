@@ -167,7 +167,12 @@ select { appearance: auto; }
 .whats-titulo .ic { width: 22px; height: 22px; }
 .whats-aviso legend.mini { margin-top: 4px; font-weight: 400; }
 .whats-quien .pastilla span { background: var(--blanco); }
-.whats-quien .pastilla small { font-weight: 400; opacity: .85; }
+.whats-quien .pastilla small { font-weight: 400; opacity: .85; white-space: pre-wrap; overflow-wrap: anywhere; color: inherit; }
+/* sin marcar: una bolita vacía, para que se note que hay que tocar */
+.whats-quien .pastilla input:not(:checked) + span::before { content: ""; flex: none; width: 16px; height: 16px; margin-right: 8px; border: 2px solid var(--turquesa-texto); border-radius: 50%; }
+.whats-quien .pastilla input:disabled + span { opacity: .5; cursor: not-allowed; }
+.motion .whats-quien .recien { animation: whats-sale .55s var(--ease-spring) both; }
+@keyframes whats-sale { from { opacity: 0; transform: translateY(-18px) scale(.85); } }
 
 /* "Su grupo": una ficha por día */
 .sg-fichas { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); margin: 14px 0 18px; }

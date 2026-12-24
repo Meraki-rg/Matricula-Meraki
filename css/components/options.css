@@ -95,24 +95,34 @@
 .opt-nivel b { font-size: 24px; white-space: normal; max-width: 66%; text-wrap: balance; }
 .opt-nivel small { max-width: 60%; }
 
-/* el aro da vueltas y la cinta hace formitas, despacito */
+/* el aro da vueltas despacito y la cinta ondea */
 .opt-nivel .opt-img { width: 40%; max-width: 160px; }
 .opt-nivel .opt-img { right: 6px; bottom: 6px; }
 .opt-nivel:hover .opt-img { rotate: none; scale: 1.05; }
 .opt-nivel[aria-pressed=true] .opt-img { rotate: none; }
-.aro-gira { display: block; width: 100%; height: auto; overflow: visible; }
-.aro-gira circle { fill: none; stroke-width: 9; }
-.ag-aro { stroke: var(--morado); }
-.ag-tira { stroke: var(--turquesa); stroke-dasharray: 7 33; }
-.ag-tira-2 { stroke: var(--lima-claro); stroke-dashoffset: -7; }
-.ag-luz { fill: none; stroke: #fff; stroke-width: 2.5; stroke-linecap: round; opacity: .5; }
-.ag-gira { transform-origin: 60px 60px; }
-.motion .ag-gira { animation: aro-vuelta 9s linear infinite; }
-.motion .aro-gira { animation: aro-ladea 7s ease-in-out infinite; }
+/* el aro: los colores se difuminan de uno a otro, con un resplandor suave alrededor */
+.aro-suave { position: relative; display: block; aspect-ratio: 1; }
+.aro-suave i {
+  position: absolute;
+  inset: 5%;
+  border-radius: 50%;
+  background: conic-gradient(#B79ACB, #CDB8DC, #A9DAD5, #7CCBC6, #C9E2A8, #DDE9A6, #A5D9D0, #9C86C6, #B79ACB);
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 9px), #000 calc(100% - 8px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - 9px), #000 calc(100% - 8px));
+}
+.aro-suave .as-luz { inset: 2%; filter: blur(7px); opacity: .5; }
+.motion .aro-suave { animation: aro-ladea 8s ease-in-out infinite; }
+.motion .aro-suave i { animation: aro-vuelta 14s linear infinite; }
 @keyframes aro-vuelta { to { transform: rotate(360deg); } }
-@keyframes aro-ladea { 0%, 100% { transform: perspective(400px) rotateY(-14deg); } 50% { transform: perspective(400px) rotateY(38deg); } }
-.cinta-formas { display: block; width: 100%; height: auto; overflow: visible; }
-.cinta-formas path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
-.cf-palo { stroke: #A9A6A7; stroke-width: 4; }
-.cf-liston { stroke: url(#gradMarca); stroke-width: 9; }
-.cf-brillo { stroke: #fff; stroke-width: 2; opacity: .45; translate: -1px -1.5px; }
+@keyframes aro-ladea { 0%, 100% { transform: perspective(400px) rotateY(-14deg); } 50% { transform: perspective(400px) rotateY(34deg); } }
+.cinta-ondea { display: block; width: 100%; aspect-ratio: 1; }
+.opt-nivel .on-cinta { width: 46%; max-width: 190px; right: 0; bottom: 0; }
+
+/* «¿Qué modalidad?»: la pelota que cae y las mazas de malabares, dentro de su card (js/ui/aparatos-cards.js) */
+.opt-modalidad { min-height: 190px; }
+.opt-modalidad .opt-check { z-index: 1; }
+.opt-pelota { position: absolute; right: 16px; bottom: 16px; width: 27%; max-width: 104px; }
+.opt-pelota img { display: block; width: 100%; height: auto; transform-origin: 50% 100%; will-change: transform; }
+.op-sombra { position: absolute; left: 12%; right: 12%; bottom: -6px; height: 11px; border-radius: 50%; background: radial-gradient(closest-side, rgba(42, 38, 39, .28), transparent); }
+.opt-mazas { position: absolute; right: 0; top: 0; bottom: 0; width: 38%; max-width: 170px; pointer-events: none; }
+.opt-mazas .maza { position: absolute; left: -15px; top: -44px; width: 30px; height: 88px; will-change: transform; }

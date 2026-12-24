@@ -1,4 +1,5 @@
 import { getSede } from '../services/grupos.js';
+import { animarAparatos } from '../ui/aparatos-cards.js';
 import { celebrar } from '../ui/celebrar.js';
 import { pasoActual, prepararMatricula, state } from '../state/store.js';
 import { avisoHermana, encabezado, nota, reiniciarKiki, stepper } from './components.js';
@@ -28,10 +29,11 @@ export const vistaMatricula = {
         ${nota()}
       </div>`;
   },
-  montar() {
+  montar(app) {
     if (pasoActual() === 'exito' && !state.celebrado) {
       state.celebrado = true;
       celebrar();
     }
+    return animarAparatos(app);
   },
 };

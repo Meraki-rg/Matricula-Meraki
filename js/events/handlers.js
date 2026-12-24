@@ -229,12 +229,14 @@ const acciones = {
     if (!fam.includes(boton.dataset.rol)) fam.push(boton.dataset.rol);
     state.datos.familia = ROLES.filter((r) => fam.includes(r));
     seleccionar(`#f-${boton.dataset.rol}`);
+    // sale abajo, entre las opciones del grupo de WhatsApp
+    document.querySelector(`#app [name=whatsapp][value=${boton.dataset.rol}]`)?.parentElement.classList.add('recien');
   },
   quitarFam(boton) {
     leerDatos();
     const fam = familia().filter((r) => r !== boton.dataset.rol);
     state.datos.familia = fam;
-    state.datos.whatsapp = quienesWhats(); // si queda una o dos, se agregan todas
+    state.datos.whatsapp = quienesWhats(); // sin la persona que se quitó
     seleccionar('[data-a=agregarFam]');
   },
 
@@ -488,6 +490,9 @@ function onInput(e) {
     if (v && Number(t.dataset.k) < 8) t.closest('.cedula').querySelectorAll('.ced-d')[Number(t.dataset.k) + 1].focus();
     return;
   }
+  // el nombre de cada familiar se va escribiendo también en su opción del grupo de WhatsApp
+  const enWhats = document.querySelector(`#app [data-whats-nombre="${t.name}"]`);
+  if (enWhats) enWhats.textContent = t.value.trim() ? ` · ${t.value.trim()}` : '';
   // Sí / No: con Sí se abre el espacio para el detalle
   if (t.dataset.sino) {
     const det = document.querySelector(`#app [data-detalle="${t.dataset.sino}"]`);

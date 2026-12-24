@@ -332,10 +332,8 @@ export const CONTENIDO = {
       parentesco: 'Parentesco con la atleta',
       parentescoAyuda: 'Por ejemplo: abuela, tía, madrina…',
       whatsTitulo: 'Grupo de WhatsApp',
-      // al grupo de WhatsApp de la academia se agregan 1 o 2 personas por atleta
-      whatsUno: 'Este contacto será agregado al grupo de WhatsApp de la academia. Si necesita que se agregue otra persona encargada, agréguela con «Agregar familiar».',
-      whatsDos: 'Al grupo de WhatsApp de la academia se agregan las dos: {nombres}.',
-      whatsTexto: 'Al grupo de WhatsApp de la academia se agregan 1 o 2 personas por atleta. Marque quiénes:',
+      // al grupo de WhatsApp de la academia se agregan 1 o 2 personas por atleta; la familia escoge quiénes
+      whatsTexto: '¿A quién agregamos al grupo de la academia? Toque 1 o 2 personas. Cada familiar que agregue arriba va saliendo aquí.',
     },
     fotos: {
       titulo: 'Autorización para la publicación de imágenes de la atleta',

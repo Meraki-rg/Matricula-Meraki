@@ -2,7 +2,8 @@ import { CONTENIDO } from '../../data/contenido.js';
 import { edadTexto, filtrarGrupos, getGrupo, getSede } from '../../services/grupos.js';
 import { confirmaNivel, state } from '../../state/store.js';
 import { esc, whatsapp } from '../../utils/format.js';
-import { acciones, imagen } from '../components.js';
+import { aroGira, cintaFormas } from '../../ui/dibujos-camino.js';
+import { acciones } from '../components.js';
 import { icono } from '../icons.js';
 
 const N = CONTENIDO.formulario.nivel;
@@ -13,10 +14,10 @@ const entradas = (sede) =>
     .map((g) => `${g.nombre} (${edadTexto(g)})`)
     .join(' o ');
 
-/** Una opción grande: [título, texto]. */
-const opcion = (camino, [titulo, texto], dibujo) => `
+/** Una opción grande: [título, texto]; la nueva con el aro que gira, la que ya entrena con la cinta que hace formas. */
+const opcion = (camino, [titulo, texto]) => `
       <button class="opt opt-grande opt-nivel tono-${camino === 'nueva' ? 'turquesa' : 'morado'}" data-tipo-atleta="${camino}" aria-pressed="${state.camino === camino}">
-        <span class="opt-img">${imagen(dibujo)}</span>
+        <span class="opt-img ${camino === 'nueva' ? 'on-aro' : 'on-cinta'}">${camino === 'nueva' ? aroGira() : cintaFormas()}</span>
         <b>${esc(titulo)}</b>
         <small>${esc(texto)}</small>
         <span class="opt-check">${icono('check')}</span>
@@ -40,8 +41,8 @@ export function pasoNivel() {
     <h2 tabindex="-1">${esc(c(N.confirmaTitulo))}</h2>
     <p class="lead">${esc(c(N.confirmaTexto))}</p>
     <div class="opts">
-      ${opcion('nivel', N.confirmaSi.map(c), 'cinta')}
-      ${opcion('nueva', N.confirmaNo.map(c), 'aro')}
+      ${opcion('nivel', N.confirmaSi.map(c))}
+      ${opcion('nueva', N.confirmaNo.map(c))}
     </div>
     ${nueva ? `
     <div class="vacio">
@@ -55,8 +56,8 @@ export function pasoNivel() {
     <h2 tabindex="-1">${esc(N.titulo)}</h2>
     <p class="lead">${esc(N.texto)}</p>
     <div class="opts">
-      ${opcion('nueva', N.nueva.map(t), 'aro')}
-      ${opcion('nivel', N.yaEntrena.map(t), 'cinta')}
+      ${opcion('nueva', N.nueva.map(t))}
+      ${opcion('nivel', N.yaEntrena.map(t))}
     </div>
     <p class="note">${esc(N.noSabe)} <a href="${pregunta}" target="_blank" rel="noopener">${esc(N.preguntar)}</a></p>
     ${acciones('next', !!state.camino)}`;

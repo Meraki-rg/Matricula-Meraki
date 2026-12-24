@@ -1,4 +1,5 @@
 import { img } from '../views/components.js';
+import { reducirMovimiento } from './movimiento.js';
 
 /*
  * Los dibujos de cada modalidad en "Elige tu camino" (y en chiquito en el botón "Ver …" de la hoja):
@@ -62,6 +63,39 @@ export const cintaIcono = () => `
       ${chispa(94, 70, 5, 'ci-chispa ci-chispa-3')}
     </svg>
   </span>`;
+
+/** El aro con su cinta de colores enrollada (así se nota que gira) y se ladea un poquito. */
+export const aroGira = () => `
+    <svg class="aro-gira" viewBox="0 0 120 120" aria-hidden="true" focusable="false">
+      <g class="ag-gira">
+        <circle class="ag-aro" cx="60" cy="60" r="48"/>
+        <circle class="ag-tira" cx="60" cy="60" r="48" pathLength="120"/>
+        <circle class="ag-tira ag-tira-2" cx="60" cy="60" r="48" pathLength="120"/>
+      </g>
+      <path class="ag-luz" d="M24 42A40 40 0 0 1 44 23"/>
+    </svg>`;
+
+/*
+ * La cinta haciendo formitas (en «¿Ya entrena en competitiva?» de la matrícula): el listón pasa despacito
+ * de olas a un rizo y a un ocho, quedándose un ratito en cada una. Las tres formas tienen los mismos
+ * puntos, por eso una se convierte en la otra. Sin movimiento, queda quieta en olas.
+ */
+const FORMAS = [
+  'M34 26C46 6 58 8 62 26C66 44 78 46 84 30C90 14 106 18 106 38C106 62 74 62 62 88',
+  'M34 26C58 14 78 26 72 44C66 62 44 54 52 40C60 26 96 36 92 62C88 86 60 76 54 102',
+  'M34 26C62 12 104 34 86 58C68 82 44 66 60 48C76 30 112 58 98 82C88 100 66 90 48 100',
+];
+export function cintaFormas() {
+  const [a, b, c] = FORMAS;
+  const mueve = reducirMovimiento() ? '' : `<animate attributeName="d" dur="11s" repeatCount="indefinite" calcMode="spline"
+        values="${[a, a, b, b, c, c, a].join(';')}" keyTimes="0;.1;.33;.43;.66;.76;1" keySplines="${Array(6).fill('.45 0 .55 1').join(';')}"/>`;
+  return `
+    <svg class="cinta-formas" viewBox="0 0 120 120" aria-hidden="true" focusable="false">
+      <path class="cf-palo" d="M10 84L34 26"/>
+      <path class="cf-liston" d="${a}">${mueve}</path>
+      <path class="cf-brillo" d="${a}">${mueve}</path>
+    </svg>`;
+}
 
 /** El dibujo de una modalidad. */
 export const dibujoCamino = (id) => (id === 'competitiva' ? trofeoSVG() : cintaIcono());

@@ -1,5 +1,5 @@
 import { PASOS } from '../config/constants.js';
-import { edadElegida } from '../services/eleccion.js';
+import { edadElegida, esPrimeraVez } from '../services/eleccion.js';
 import { abierto, getGrupo } from '../services/grupos.js';
 
 // Estado del asistente de matrícula.
@@ -17,6 +17,18 @@ const inicial = () => ({
   /** Los días escogidos en Horarios para un grupo de "uno o ambos días" (null = no aplica / no se sabe). */
   dias: null,
   datos: {},
+  /** El código de beca u oferta que canjeó para esta atleta ({ codigo, nombre, porcentaje, aplica_a, quedan }), o null. */
+  codigo: null,
+  /** ¿Está abierta la pantalla para canjear un código? (dentro del paso Cuenta) */
+  canje: false,
+  /**
+   * Las atletas que se matriculan juntas (hermanas) y cuál se está llenando. Lo de esa vive aquí arriba
+   * (modalidad, grupo, datos…) y su lugar en la lista se guarda al pasar a otra: para leerlas todas, atletas().
+   */
+  atletas: [null],
+  cual: 0,
+  /** La ruta con la que se entró (para saber si, al volver, escogió otro grupo). */
+  ruta: '',
   /** El comprobante del SINPE: { nombre, tipo, datos (data: URL) }. */
   comprobante: null,
   /** Lo que ya viene escogido desde la navegación (y por eso se salta en el asistente). */
@@ -32,6 +44,12 @@ export function resetState() {
   Object.assign(state, inicial());
 }
 
+/** ¿Se están matriculando varias hermanas? */
+export const sonVarias = () => state.atletas.length > 1;
+
+/** Los pasos que se llenan una sola vez aunque sean varias hermanas. */
+const DE_LA_FAMILIA = ['correo', 'reglamento', 'responsable', 'familia'];
+
 /** Viene de Horarios con un grupo de nivel (no es para nuevas): hay que confirmar que ya está en ese nivel. */
 // (si ya contestó en el recorrido que ya entrena, no se vuelve a preguntar)
 export const confirmaNivel = () => state.fijos.grupo && !state.fijos.camino && !abierto(getGrupo(state.grupo) ?? {});
@@ -40,6 +58,9 @@ export const confirmaNivel = () => state.fijos.grupo && !state.fijos.camino && !
 export const pasosActivos = () => {
   const comp = state.modalidad === 'competitiva';
   return PASOS.filter(({ id }) =>
+    !(id === (sonVarias() ? 'otra' : 'resumen')) &&
+    !(state.cual > 0 && DE_LA_FAMILIA.includes(id)) &&
+    !(id === 'nivel' && state.cual > 0 && state.fijos.camino) &&
     !(id === 'sede' && state.fijos.sede) &&
     !(id === 'modalidad' && state.fijos.modalidad) &&
     !(id === 'nivel' && (!comp || (state.fijos.grupo && !confirmaNivel()))) &&
@@ -62,6 +83,14 @@ export const indicePaso = (id) => pasosActivos().findIndex((p) => p.id === id);
 export function prepararMatricula({ sede = null, modalidad = null, grupo = null, dias = null, tipo = null } = {}) {
   if (modalidad !== 'competitiva' || !['nueva', 'nivel'].includes(tipo)) tipo = null;
   const termino = pasoActual() === 'exito';
+  const ruta = JSON.stringify([sede, modalidad, grupo, dias, tipo]);
+  if (sonVarias() && !termino) {
+    // varias hermanas: salir y volver no borra nada; si escogió otro grupo en Horarios, es para la que está llenando
+    if (ruta === state.ruta || !grupo) return;
+    Object.assign(state, { ruta, sede, modalidad, grupo, dias, camino: tipo, comprobante: null, paso: 0, alcanzado: 0, dir: 'adelante' });
+    state.fijos = { sede: true, modalidad: !!modalidad, grupo: true, camino: !!tipo };
+    return;
+  }
   const cambia =
     state.fijos.sede !== !!sede ||
     (sede && state.sede !== sede) ||
@@ -74,9 +103,10 @@ export function prepararMatricula({ sede = null, modalidad = null, grupo = null,
     (tipo && state.camino !== tipo) ||
     termino;
   if (!cambia) return;
-  const datos = termino ? {} : state.datos;
+  const { datos, codigo } = termino ? { datos: {}, codigo: null } : state;
   resetState();
-  state.datos = datos;
+  Object.assign(state, { datos, codigo });
+  state.ruta = ruta;
   state.edad = edadElegida();
   if (sede) {
     state.sede = sede;
@@ -98,3 +128,67 @@ export function prepararMatricula({ sede = null, modalidad = null, grupo = null,
   }
 }
 
+// ── varias hermanas ──────────────────────────────────────────────────────────────────────────
+
+/** Lo que es de cada atleta; lo demás (correo, quien llena, la familia…) se comparte entre las hermanas. */
+const DE_LA_ATLETA = ['nombre', 'nac', 'nacD', 'nacM', 'nacA', 'nacionalidad', 'pais', 'docTipo', 'cedula', 'direccion',
+  'sangre', 'mano', 'centro', 'salud', 'saludDetalle', 'lesiones', 'lesionesDetalle', 'fotos'];
+
+/** La atleta que se está llenando, como se guarda en la lista. */
+const laDeAhora = () => ({
+  sede: state.sede, modalidad: state.modalidad, edad: state.edad, camino: state.camino, grupo: state.grupo, dias: state.dias,
+  codigo: state.codigo, fijos: { ...state.fijos },
+  datos: Object.fromEntries(DE_LA_ATLETA.filter((k) => k in state.datos).map((k) => [k, state.datos[k]])),
+});
+
+/** Todas las atletas, en orden. */
+export const atletas = () => state.atletas.map((a, i) => (i === state.cual ? laDeAhora() : a));
+
+/** Los datos que comparten las hermanas. */
+export const datosFamilia = () => Object.fromEntries(Object.entries(state.datos).filter(([k]) => !DE_LA_ATLETA.includes(k)));
+
+/** Pone una atleta en el asistente (los datos de la familia se quedan). */
+function poner(lista, i) {
+  const { datos, ...a } = lista[i];
+  Object.assign(state, a, { atletas: lista, cual: i, datos: { ...datosFamilia(), ...datos } });
+}
+
+/** Deja el asistente en las fichas (o en «¿Otra atleta?», si quedó una sola), con todos los pasos ya hechos. */
+function alFinal() {
+  state.alcanzado = pasosActivos().length - 1;
+  state.paso = indicePaso(sonVarias() ? 'resumen' : 'otra');
+}
+
+/** Le pone (o le quita, con null) un código a una de las atletas. */
+export function ponerCodigo(i, codigo) {
+  if (i === state.cual) state.codigo = codigo;
+  else state.atletas[i].codigo = codigo;
+}
+
+/** Agrega otra hermana y empieza a llenarla: misma sede y dirección, lo demás en blanco. */
+export function agregarAtleta() {
+  const lista = atletas();
+  const nuevaFamilia = esPrimeraVez(); // la primera vez en Meraki no se pregunta si ya entrena: es nueva
+  lista.push({
+    sede: state.sede, modalidad: null, edad: null, camino: nuevaFamilia ? 'nueva' : null, grupo: null, dias: null, codigo: null,
+    fijos: { sede: true, modalidad: false, grupo: false, camino: nuevaFamilia },
+    datos: { direccion: state.datos.direccion ?? '' },
+  });
+  poner(lista, lista.length - 1);
+  Object.assign(state, { paso: 0, alcanzado: 0, comprobante: null });
+}
+
+/** Vuelve a abrir una atleta para corregirla. */
+export function abrirAtleta(i) {
+  poner(atletas(), i);
+  alFinal();
+  state.paso = indicePaso('su-grupo');
+}
+
+export function quitarAtleta(i) {
+  const lista = atletas();
+  lista.splice(i, 1);
+  poner(lista, Math.min(state.cual > i ? state.cual - 1 : state.cual, lista.length - 1));
+  state.comprobante = null; // el monto cambió
+  alFinal();
+}

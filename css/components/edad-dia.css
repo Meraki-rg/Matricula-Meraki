@@ -419,3 +419,17 @@
 @media (min-width: 761px) {
   .pagina-edad .edades { max-width: none; }
 }
+
+/* los niveles dentro de la matrícula: son botones, y Nivel 1 abre sus días */
+.niveles-paso { max-width: none; margin: 14px 0 18px; }
+button.nivel-op { width: 100%; border: 0; font: inherit; text-align: left; cursor: pointer; }
+.nivel-op[aria-pressed=true] { box-shadow: inset 0 0 0 3px var(--c); background: color-mix(in srgb, var(--c) 12%, var(--blanco)); }
+.nivel-op[disabled] { opacity: .5; cursor: not-allowed; }
+.no-dias { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; padding-left: 16px; }
+.no-dias p { flex: 1 1 100%; margin: 0; font-weight: 700; font-size: 14px; }
+.no-dia { min-height: 48px; padding: 8px 16px; border: 2px solid var(--line); border-radius: 16px; background: var(--blanco); color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
+.no-dia :is(b, small) { display: block; }
+.no-dia small { font-size: 13px; color: var(--mute); }
+.no-dia[aria-pressed=true] { border-color: var(--c); background: color-mix(in srgb, var(--c) 14%, var(--blanco)); }
+.no-dia:focus-visible { outline: 3px solid var(--foco); outline-offset: 2px; }
+.paso-quieto .niveles-lista li { animation: none !important; }

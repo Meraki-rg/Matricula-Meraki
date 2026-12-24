@@ -2,7 +2,7 @@ import { CONTENIDO } from '../../data/contenido.js';
 import { DIAS } from '../../data/grupos.js';
 import { edadTexto, escogeDias, filtrarGrupos, getModalidad, getSede, horarioDeDias, horarioTexto, libres, nombresDeDias, ocupados, opcionesDias, precioPorDias, precioTexto } from '../../services/grupos.js';
 import { state } from '../../state/store.js';
-import { rangoDe, rangos, textoRango } from '../../ui/edades.js';
+import { colorNivel, rangoDe, rangos, textoRango } from '../../ui/edades.js';
 import { crc, esc, whatsapp } from '../../utils/format.js';
 import { acciones } from '../components.js';
 import { icono } from '../icons.js';
@@ -29,14 +29,41 @@ function tarjetaGrupo(g, dias = g.dias) {
     </button>`;
 }
 
-/** Competitiva, ya entrena: todos los niveles de la sede, para escoger el que le dio la entrenadora. */
+/*
+ * Competitiva, ya entrena: todos los niveles de la sede, para escoger el que le dio la entrenadora (la
+ * misma lista del recorrido, sin preguntar la edad). Si el nivel deja escoger días (Nivel 1), al tocarlo
+ * se abren sus opciones.
+ */
+function filaNivel(g, k, n) {
+  const quedan = libres(g);
+  const sel = state.grupo === g.id;
+  const ops = escogeDias(g);
+  return `
+      <li style="--k:${k}; --c:${colorNivel(k, n)}">
+        <button class="nivel-op" type="button" data-grupo="${g.id}" ${ops ? `data-dias="${g.dias.join(',')}"` : ''} aria-pressed="${sel}" ${quedan ? '' : 'disabled'}>
+          <span class="no-medalla" aria-hidden="true">${icono('trofeo')}<i>${k + 1}</i></span>
+          <span class="no-txt">
+            <b>${esc(g.nombre)}</b>
+            <small>${esc(horarioTexto(g))}</small>
+            <small>${g.horas ? `${esc(g.horas)} · ` : ''}${ops ? esc(precioTexto(g)) : `${precioTexto(g)} al mes`}${quedan ? '' : ' · Grupo lleno'}</small>
+          </span>
+          ${icono(sel ? 'check' : 'derecha')}
+        </button>
+        ${sel && ops ? `
+        <div class="no-dias" role="group" aria-label="¿Cuáles días viene?">
+          <p>¿Cuáles días viene?</p>
+          ${opcionesDias(g).map((d) => `<button class="no-dia" type="button" data-grupo="${g.id}" data-dias="${d.join(',')}" aria-pressed="${String(state.dias) === String(d)}">
+            <b>${d.length === 1 ? `Solo ${DIAS[d[0]][2].toLowerCase()}` : esc(nombresDeDias(d))}</b><small>${crc(precioPorDias(g, d.length))} al mes</small></button>`).join('')}
+        </div>` : ''}
+      </li>`;
+}
 function pasoNivelAsignado() {
   const s = getSede(state.sede);
   const grupos = filtrarGrupos(state.sede, { modalidad: 'competitiva' });
   return `
     <h2 tabindex="-1">¿En qué nivel está?</h2>
     <p class="lead">${esc(s.nombre)} · Escoja el que le indicó la entrenadora para este año.</p>
-    <div class="opts">${tarjetas(grupos)}</div>
+    <ul class="niveles-lista niveles-paso">${grupos.map((g, k) => filaNivel(g, k, grupos.length)).join('')}</ul>
     ${acciones('next', !!state.grupo)}`;
 }
 

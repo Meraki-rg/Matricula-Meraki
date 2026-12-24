@@ -242,8 +242,6 @@ select { appearance: auto; }
 .comp-cambiar { position: relative; margin: 0; }
 .comp-cambiar:focus-within { outline: 3px solid var(--foco); outline-offset: 2px; }
 .paso-quieto .sg-ficha, .paso-quieto .sino-detalle { animation: none !important; }
-.pago-promo { font-size: 14px; font-weight: 700; color: var(--turquesa-texto); overflow-wrap: anywhere; }
-.pago-promo s { font-weight: 400; color: var(--mute); }
 .pago-sinpe { display: grid; }
 .pago-sinpe small { font-size: 14px; color: var(--mute); }
 .pago-sinpe b { font-family: var(--font-display); font-size: 28px; letter-spacing: .03em; color: var(--ink); }
@@ -554,3 +552,69 @@ select { appearance: auto; }
 .motion .centro-campo:focus-within .escuelita { animation: es-brinca 1.6s var(--ease-spring) infinite; }
 .centro-campo:has(input:not(:placeholder-shown)) .es-bandera { fill: var(--lima, #8DB31F); }
 @keyframes es-brinca { 0%, 60%, 100% { translate: 0 0; } 75% { translate: 0 -5px; } }
+
+/* ── varias hermanas en la misma matrícula ── */
+/* el botón para agregar a otra (antes del comprobante y en el resumen) */
+.otra-atleta {
+  display: flex; align-items: center; gap: 14px; width: 100%; margin: 18px 0; padding: 16px; border: 2px dashed var(--turquesa); border-radius: 22px;
+  background: var(--menta-suave); color: var(--ink); font: inherit; text-align: left; cursor: pointer; transition: background .2s, scale .25s var(--ease-spring);
+}
+.otra-atleta:hover { background: var(--menta); scale: 1.01; }
+.otra-atleta:focus-visible { outline: 3px solid var(--foco); outline-offset: 2px; }
+.otra-atleta b { display: block; font-family: var(--font-display); font-size: 20px; line-height: 1.15; color: var(--morado); }
+.otra-atleta small { display: block; margin-top: 3px; font-size: 14px; line-height: 1.4; }
+.oa-mas { flex: none; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: var(--morado); color: var(--blanco); font: 900 30px/1 var(--font-display); }
+
+/* a cuál hermana se le están llenando los datos */
+.hermana-aviso { display: flex; align-items: center; gap: 10px; margin: 0 0 16px; padding: 10px 14px; border-radius: 16px; background: var(--menta-suave); font-size: 14px; }
+.hermana-aviso .ic { flex: none; width: 24px; height: 24px; color: var(--turquesa-texto); }
+
+/* las fichas: una por atleta */
+.sg-ficha.ra-ficha { align-content: start; }
+.sg-ficha.ra-ficha .sg-dia b { font-size: 24px; overflow-wrap: anywhere; }
+.ra-ficha dd small { display: block; font-weight: 400; font-size: 13px; color: var(--mute); }
+.ra-botones { display: flex; align-items: center; gap: 14px; margin: auto 14px 0; padding-top: 4px; }
+.ra-botones .link { min-height: 44px; }
+
+/* la suma de todas */
+.sc-atleta { grid-column: 1 / -1; margin-top: 6px; padding-top: 8px; border-top: 1px dashed var(--line); overflow-wrap: anywhere; }
+.sc-atleta:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
+.suma-familia .sc-num:not(.sc-total) { font-size: 20px; }
+.mi-horario + .mi-horario { margin-top: 36px; }
+
+/* ── ¿va a matricular a otra?: las dos tarjetas con Kiki ── */
+.opt-kiki { min-height: 210px; }
+.ok-kikis { position: absolute; right: 12px; bottom: -34px; display: flex; align-items: flex-end; gap: 2px; transition: translate .4s var(--ease-spring); }
+.ok-kikis img { width: auto; height: 172px; }
+.ok-kikis img + img { height: 144px; margin-left: -16px; }
+.opt-kiki b, .opt-kiki small { max-width: 58%; }
+.opt-kiki:has(img + img) :is(b, small) { max-width: 44%; }
+.opt-kiki:hover .ok-kikis { translate: 0 -10px; }
+.motion .ok-kikis img { animation: ok-saluda 4.2s ease-in-out infinite; transform-origin: 50% 100%; }
+.motion .ok-kikis img + img { animation-delay: -1.4s; }
+@keyframes ok-saluda { 0%, 100% { rotate: -1.5deg; } 50% { rotate: 1.5deg; } }
+
+/* ── lo que paga: los descuentos juntos, y el código ── */
+.descuentos { max-width: 520px; margin: 0 auto 20px; }
+.descuentos h3 { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; font-family: var(--font-display); font-size: 20px; color: var(--morado); }
+.descuentos h3 .ic { width: 22px; height: 22px; }
+.descuentos ul { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.descuentos .promo-aviso { margin: 0; }
+.motion .descuentos .promo-aviso { animation: aparece-abajo .45s var(--ease-out) both; }
+.motion .descuentos .promo-aviso:nth-child(2) { animation-delay: .1s; }
+.paso-quieto .descuentos .promo-aviso { animation: none !important; }
+.promo-ahorra { font-weight: 400; color: var(--turquesa-texto); font-size: 15px; }
+.descuentos .link { flex: none; margin-left: auto; min-height: 44px; }
+.nota-centro { text-align: center; }
+.codigo-invita { margin: 14px 0 0; text-align: center; }
+.codigo-invita .link { min-height: 44px; font-weight: 700; }
+
+/* canjear: el código en un cupón */
+.cupon { max-width: 460px; margin: 18px auto 0; padding: 18px 20px 20px; border-radius: 20px; border: 2px dashed var(--morado); background: var(--lila-suave); text-align: center; }
+.cupon label { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 0 0 10px; color: var(--morado); }
+.cupon label .ic { width: 22px; height: 22px; }
+.cupon input { min-height: 60px; border-color: transparent; background: var(--blanco); font: 800 24px/1.2 ui-monospace, 'Cascadia Mono', Consolas, monospace; letter-spacing: .08em; text-align: center; text-transform: uppercase; }
+.codigo-para { text-align: center; }
+.codigo-para .pastillas-ops { justify-content: center; }
+.codigo-pedir { display: grid; justify-items: center; gap: 10px; margin-top: 22px; padding-top: 18px; border-top: 1px dashed var(--line); text-align: center; }
+.codigo-pedir p { margin: 0; font-size: 15px; }

@@ -8,10 +8,14 @@ La academia las ve, revisa y descarga en Excel desde la página de administraci�
 | Quién | Qué puede hacer |
 |---|---|
 | Una familia (la página de matrícula, sin cuenta) | Subir **un** comprobante (foto o PDF, máx. 5 MB) y registrar su matrícula con `registrar_matricula()`. **No** puede ver, cambiar ni borrar nada. |
+| Una familia con varias hermanas | Registrarlas juntas (de 2 a 4, con un solo comprobante) con `registrar_hermanas()`: una fila por atleta, con el mismo valor en `familia`. La beca de hermanas queda «por revisar». |
 | Cualquiera | Saber cuántos cupos van ocupados por grupo con `ocupacion()` (solo números, sin datos personales). |
-| Una administradora (con cuenta, y anotada en la tabla `administradoras`) | Ver todas las matrículas y los comprobantes, cambiar el **estado** (por revisar · pago confirmado · anulada) y la **nota**. Lo que llenó la familia no se puede cambiar. |
+| Una administradora (con cuenta, y anotada en la tabla `administradoras`) | Ver todas las matrículas y los comprobantes, cambiar el **estado** (por revisar · pago confirmado · anulada) y la **nota**, y decir si las que se matricularon juntas sí son hermanas (`beca_estado`). Lo que llenó la familia no se puede cambiar. |
 
 - `registrar_matricula()` revisa que el comprobante exista, que no sea de otra matrícula y frena envíos seguidos (máx. 6 por correo en una hora).
+- El porcentaje de la beca de hermanas se cambia en el panel (**Promociones → Beca de hermanas**); se guarda en la tabla `beca_hermanas` y la página de matrícula lo toma de ahí.
+- Las becas y ofertas con código se crean en el panel (**Promociones y becas → Con código**) y quedan en la tabla `codigos`. El público no la puede leer: solo pregunta por un código que ya tiene con `validar_codigo()`. Los descuentos no se suman (en la matrícula, y aparte en la mensualidad, queda el que más rebaja) y las anuladas devuelven el uso del código.
+- Solo cuando el total es ₡0 (un código que cubre todo) la matrícula entra sin comprobante.
 - Las anuladas no cuentan para los cupos.
 - La llave que va en `js/config/constants.js` es la **publicable** (`sb_publishable_…`): está hecha para ir en la página. **Nunca** ponga ahí la llave secreta (`sb_secret_…` o `service_role`).
 - Todo el esquema está en `supabase/migrations/` (en orden).

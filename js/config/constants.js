@@ -18,7 +18,10 @@ export const STORAGE_KEY = 'meraki-matriculas-demo-v4';
  * Pasos posibles del asistente de matrícula, en orden (icono: el dibujito de su bolita en la barra de pasos). Sede y modalidad se saltan si ya vienen escogidas;
  * Edad y Grupo, si ya viene el grupo (desde Horarios); Nivel solo sale en Competitiva (Nivel
  * pregunta si es nueva o ya entrena: las nuevas escogen por edad; las que ya entrenan, el nivel que
- * les asignó la entrenadora, y entonces no se pregunta la edad).
+ * les asignó la entrenadora, y entonces no se pregunta la edad). Al final: con una
+ * sola atleta se pregunta si va a matricular a otra (Otra); con varias salen sus fichas (Resumen). Luego
+ * Cuenta (los descuentos y la suma) y Pago (solo el total y el SINPE). De la segunda en adelante no se
+ * repiten los pasos con los datos de la familia.
  */
 export const PASOS = [
   { id: 'sede', label: 'Sede', icono: 'pin' },
@@ -34,8 +37,14 @@ export const PASOS = [
   { id: 'detalles', label: 'Más de ella', icono: 'sonrisa' },
   { id: 'familia', label: 'Familia', icono: 'casa' },
   { id: 'fotos', label: 'Fotos', icono: 'camara' },
+  { id: 'otra', label: '¿Otra atleta?', icono: 'usuarios' },
+  { id: 'resumen', label: 'Sus atletas', icono: 'usuarios' },
+  { id: 'cuenta', label: 'Lo que paga', icono: 'etiqueta' },
   { id: 'pago', label: 'Pago', icono: 'plata' },
 ];
+
+/** Máximo de atletas (hermanas) que se matriculan juntas; la base de datos tampoco acepta más. */
+export const MAX_ATLETAS = 4;
 
 /** Máximo de familiares por atleta (mamá, papá y encargado). */
 export const MAX_FAMILIA = 3;

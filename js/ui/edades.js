@@ -27,6 +27,11 @@ const PALETA = { 1: [1], 2: [1, 3], 3: [0, 1, 3], 4: [0, 1, 2, 3] };
 // cinta, con la pierna arriba; si hubiera más columnas, con las manos en la cintura y con los brazos arriba
 const KIKIS = [['kiki-saludo', 240, 599], ['kiki-pase', 375, 600], ['kiki-cinta', 376, 600], ['kiki-pierna', 375, 600], ['kiki-aro', 240, 599], ['kiki-brazos', 296, 600]];
 
+// los niveles de Competitiva van del celeste al morado, como subiendo
+const TONOS_NIVEL = ['#50BBB8', '#4E9FB5', '#5B83B0', '#6C68A8', '#5E348B', '#4B2775'];
+/** Color del nivel k de n. */
+export const colorNivel = (k, n) => TONOS_NIVEL[Math.round((k / Math.max(1, n - 1)) * (TONOS_NIVEL.length - 1))];
+
 /** Color de la columna k de r. */
 export const colorEdad = (r, k) => COLORES[(PALETA[r.length] ?? [0, 1, 2, 3])[k % 4]];
 /** Tamaño de Kiki en la columna k (va creciendo). */

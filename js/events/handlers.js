@@ -1,20 +1,22 @@
 import { MAX_COMPROBANTE_MB } from '../config/constants.js';
 import { CONTENIDO } from '../data/contenido.js';
 import { guardarEdad } from '../services/eleccion.js';
-import { enviarMatricula, filaDeMatricula, leerComprobante } from '../services/envio.js';
+import { enviarMatricula, leerComprobante } from '../services/envio.js';
 import { getGrupo, libres } from '../services/grupos.js';
-import { cargarPromocion } from '../services/promocion.js';
-import { agregarRegistro, borrarRegistros, ultimoRegistro } from '../services/storage.js';
+import { cargarPromocion, limpiarCodigo, validarCodigo } from '../services/promocion.js';
+import { agregarRegistro, borrarRegistros, ultimosRegistros } from '../services/storage.js';
 import { detalleDia } from '../views/steps/exito.js';
-import { confirmaNivel, indicePaso, pasoActual, pasosActivos, state } from '../state/store.js';
+import { abrirAtleta, agregarAtleta, atletas, confirmaNivel, datosFamilia, indicePaso, pasoActual, pasosActivos, ponerCodigo, quitarAtleta, state } from '../state/store.js';
 import { render } from '../router.js';
 import { ROLES, abrirRueda, avisoEdad, contacto, cuentaCompromisos, escogerParte, familia, fechaHTML, MAX_WHATS, quienesWhats, formatoCedula, idsDoc, leerDatos, revisarEdad, validarDatos } from '../views/steps/datos.js';
 import { reducirMovimiento } from '../ui/movimiento.js';
-import { codigoPago, cuadroComprobante } from '../views/steps/pago.js';
-import { diasQueViene, montos } from '../views/steps/su-grupo.js';
+import { codigoPago, codigoSinpe, cuadroComprobante } from '../views/steps/pago.js';
+import { diasQueViene, montosFamilia } from '../views/steps/su-grupo.js';
 import { crc } from '../utils/format.js';
 
 const P = CONTENIDO.formulario.pago;
+const H = CONTENIDO.formulario.hermanas;
+const K = CONTENIDO.formulario.codigo;
 
 const mostrarError = (msg) => {
   document.getElementById('err').textContent = msg;
@@ -28,30 +30,65 @@ function irAPaso(paso, dir) {
   state.alcanzado = Math.max(state.alcanzado, state.paso, paso);
   state.paso = paso;
   state.dir = dir;
+  state.canje = false;
   render();
-  // antes de que pague, se confirma la promoción de hoy (si ya adjuntó el comprobante, el monto no se mueve)
-  if (pasoActual() === 'pago' && !state.comprobante) {
+  // antes de que pague, se confirman los descuentos de hoy (si ya adjuntó el comprobante, el monto no se mueve)
+  const conMontos = () => ['cuenta', 'pago'].includes(pasoActual()) && !state.comprobante && !state.canje;
+  if (conMontos()) {
     cargarPromocion().then((cambio) => {
-      if (!cambio || pasoActual() !== 'pago' || state.comprobante) return;
+      if (!cambio || !conMontos()) return;
       state.dir = 'quieto';
       render();
     });
   }
 }
 
+/** Revisa los datos del paso (y que dos hermanas no lleven el mismo documento). */
+function revisarDatos() {
+  const paso = pasoActual();
+  leerDatos();
+  const error = validarDatos(paso, state.datos);
+  if (error || paso !== 'atleta') return error;
+  const doc = (d) => String(d.cedula).replace(/[\s-]/g, '').toUpperCase();
+  const otra = atletas().find((a, i) => i !== state.cual && doc(a.datos) === doc(state.datos));
+  return otra ? H.mismaCedula.replace('{nombre}', otra.datos.nombre) : null;
+}
+
+/** ¿Hay campo para todas? (dos hermanas pueden ir al mismo grupo). Devuelve un mensaje de error, o null. */
+function revisarCampos() {
+  const lista = atletas().map((a) => getGrupo(a.grupo)).filter(Boolean);
+  const lleno = lista.find((g) => libres(g) < lista.filter((x) => x === g).length);
+  if (!lleno) return null;
+  return lista.length > 1 ? H.sinCampo.replace('{grupo}', lleno.nombre) : 'Este grupo se llenó. Vuelva atrás y escoja otro.';
+}
+
+/** Los códigos canjeados que ya no sirven (se apagaron, vencieron o alguien usó el último) se quitan. */
+async function revisarCodigos() {
+  await Promise.all(atletas().map(async (a, i) => {
+    if (a.codigo) ponerCodigo(i, await validarCodigo(a.codigo.codigo).catch(() => a.codigo));
+  }));
+}
+
+/** Un botón que borra algo pide que lo toquen otra vez. Devuelve true si ya lo confirmó. */
+function confirmado(boton) {
+  if (boton.dataset.seguro) return true;
+  const antes = boton.innerHTML;
+  boton.dataset.seguro = '1';
+  boton.textContent = H.seguro;
+  setTimeout(() => { if (boton.isConnected) { delete boton.dataset.seguro; boton.innerHTML = antes; } }, 4000);
+  return false;
+}
+
 /** Revisa el paso actual antes de dejarlo hacia adelante. Devuelve un mensaje de error, o null. */
 function revisarPaso() {
   const paso = pasoActual();
-  if (DE_DATOS.includes(paso)) {
-    leerDatos();
-    return validarDatos(paso, state.datos);
-  }
+  if (DE_DATOS.includes(paso)) return revisarDatos();
   if (paso === 'sede' && !state.sede) return 'Escoja la sede.';
   if (paso === 'modalidad' && !state.modalidad) return 'Escoja la modalidad.';
   if (paso === 'nivel' && !state.camino) return 'Escoja una opción.';
   if (paso === 'nivel' && state.camino !== 'nivel' && state.fijos.grupo) return 'Las atletas nuevas escogen su grupo en Horarios.';
   if (paso === 'edad' && state.edad == null) return 'Escoja la edad.';
-  if (paso === 'grupo' && !state.grupo) return 'Escoja el grupo.';
+  if (paso === 'grupo') return state.grupo ? revisarCampos() : 'Escoja el grupo.';
   if (paso === 'su-grupo' && !diasQueViene().length) return 'Marque al menos un día.';
   return null;
 }
@@ -100,14 +137,81 @@ const acciones = {
     irAPaso(destino, 'adelante');
   },
   datos() {
-    leerDatos();
-    const error = validarDatos(pasoActual(), state.datos);
+    const error = revisarDatos();
     if (error) return mostrarError(error);
     irAPaso(state.paso + 1, 'adelante');
   },
   suGrupo() {
     if (!diasQueViene().length) return mostrarError('Marque al menos un día.');
+    const error = state.atletas.length > 1 ? revisarCampos() : null;
+    if (error) return mostrarError(error);
     irAPaso(state.paso + 1, 'adelante');
+  },
+
+  // varias hermanas en la misma matrícula
+  otraAtleta() {
+    agregarAtleta();
+    irAPaso(state.paso, 'adelante');
+  },
+  editarAtleta(boton) {
+    abrirAtleta(Number(boton.dataset.i));
+    irAPaso(state.paso, 'atras');
+  },
+  quitarAtleta(boton) {
+    const i = Number(boton.dataset.i);
+    // si todavía no ha escrito nada de ella, no hay nada que confirmar
+    if (atletas()[i].datos.nombre && !confirmado(boton)) return;
+    quitarAtleta(i);
+    irAPaso(state.paso, 'atras');
+  },
+  otroGrupo() {
+    irAPaso(indicePaso('grupo'), 'atras');
+  },
+
+  // becas y ofertas con código: su propia pantalla, dentro de la cuenta
+  abrirCodigo() {
+    Object.assign(state, { canje: true, dir: 'adelante' });
+    render();
+  },
+  cerrarCodigo() {
+    Object.assign(state, { canje: false, dir: 'atras' });
+    render();
+  },
+  async canjear() {
+    const boton = document.querySelector('#app [data-a=canjear]');
+    if (boton.disabled) return;
+    const codigo = limpiarCodigo(document.getElementById('codigoDesc').value);
+    if (!codigo) return mostrarError(K.falta);
+    const i = Number(document.querySelector('#app [name=codigoPara]:checked')?.value ?? 0);
+    const texto = boton.innerHTML;
+    mostrarError('');
+    boton.disabled = true;
+    boton.textContent = K.revisando;
+    let c = null;
+    let error = '';
+    try {
+      c = await validarCodigo(codigo);
+      if (!c) error = K.noSirve;
+    } catch { error = K.sinRed; }
+    if (!boton.isConnected) return; // se fue de la pantalla mientras se revisaba
+    if (c) {
+      const lista = atletas();
+      const enOtras = lista.filter((a, k) => k !== i && a.codigo?.codigo === c.codigo).length;
+      if (c.quedan != null && enOtras >= c.quedan) error = K.noAlcanza;
+      else {
+        ponerCodigo(i, c);
+        if (montosFamilia().lista[i].enCodigo) return acciones.cerrarCodigo();
+        ponerCodigo(i, lista[i].codigo); // no le conviene: queda como estaba
+        error = K.sinMejora;
+      }
+    }
+    boton.disabled = false;
+    boton.innerHTML = texto;
+    mostrarError(error);
+  },
+  quitarCodigo(boton) {
+    ponerCodigo(Number(boton.dataset.i), null);
+    seleccionar('[data-a=abrirCodigo]');
   },
 
   // la familia: agregar (hasta 3) y quitar personas
@@ -172,42 +276,52 @@ const acciones = {
   },
 
   async fin(boton) {
-    if (!libres(getGrupo(state.grupo))) {
-      return mostrarError('Este grupo se llenó. Vuelva atrás y escoja otro.');
-    }
-    if (!state.comprobante) return mostrarError('Adjunte el comprobante del SINPE.');
+    const sinCampo = revisarCampos();
+    if (sinCampo) return mostrarError(sinCampo);
+    if (!state.comprobante && montosFamilia().total > 0) return mostrarError('Adjunte el comprobante del SINPE.');
     if (boton.disabled) return;
-    const { _trampa, ...datos } = state.datos;
-    const { mensual, total, promo } = montos();
-    const registro = {
-      cod: 'M-' + String(Date.now()).slice(-5),
-      sede: state.sede,
-      modalidad: state.modalidad,
-      camino: state.camino,
-      grupo: state.grupo,
-      dias: diasQueViene(),
-      ...datos,
-      ...contacto(datos),
-      codigoPago: codigoPago(),
-      mensual,
-      total,
-      promocion: promo?.id ?? null,
-      promocionNombre: promo?.nombre ?? '',
-      fecha: new Date().toLocaleString('es-CR'),
-    };
+    const { _trampa, ...deLaFamilia } = datosFamilia();
+    const pagos = montosFamilia().lista;
+    const cod = 'M-' + String(Date.now()).slice(-5);
+    // un registro por atleta: lo de la familia es igual en todas
+    const registros = atletas().map((a, i) => {
+      const datos = { ...deLaFamilia, ...a.datos };
+      const { mensual, total, promo, beca, codigo } = pagos[i];
+      return {
+        cod,
+        lote: pagos.length > 1 ? cod : null,
+        sede: a.sede,
+        modalidad: a.modalidad,
+        camino: a.camino,
+        grupo: a.grupo,
+        dias: diasQueViene(getGrupo(a.grupo), a.dias),
+        ...datos,
+        ...contacto(datos),
+        codigoPago: codigoPago({ sede: a.sede, grupo: a.grupo, nombre: a.datos.nombre }),
+        codigoSinpe: codigoSinpe(),
+        mensual,
+        total,
+        beca,
+        promocion: promo?.id ?? null,
+        promocionNombre: promo?.nombre ?? '',
+        codigo: codigo?.codigo ?? null,
+        fecha: new Date().toLocaleString('es-CR'),
+      };
+    });
     // a la academia (Supabase); se guarda también en este navegador (sin el comprobante) para la pantalla final
     const texto = boton.innerHTML;
     boton.disabled = true;
     boton.textContent = CONTENIDO.formulario.enviando;
     try {
-      registro.enviada = await enviarMatricula(registro, filaDeMatricula(registro), state.comprobante, _trampa);
+      const enviada = await enviarMatricula(registros, state.comprobante, _trampa);
+      registros.forEach((r) => { r.enviada = enviada; });
     } catch (e) {
-      if (e.codigo === 'PR001') {
-        // la promoción terminó o cambió mientras llenaba: se pone el monto de ahora y se le explica
-        await cargarPromocion();
+      if (['PR001', 'PR002'].includes(e.codigo)) {
+        // un descuento terminó o cambió mientras llenaba: se pone el monto de ahora y se le explica
+        await Promise.all([cargarPromocion(), revisarCodigos()]);
         state.dir = 'quieto';
         render();
-        mostrarError(P.promoCambio.replace('{total}', crc(montos().total)));
+        mostrarError(P.promoCambio.replace('{total}', crc(montosFamilia().total)));
         // al pintar de nuevo la página queda arriba: se baja hasta el mensaje para que lo vea
         return document.getElementById('err').scrollIntoView({ block: 'center' });
       }
@@ -215,15 +329,16 @@ const acciones = {
       boton.innerHTML = texto;
       return mostrarError(`${CONTENIDO.formulario.noEnviada} ${e.estado === 0 ? '' : `(${e.message})`}`.trim());
     }
-    agregarRegistro(registro);
+    registros.forEach(agregarRegistro);
     irAPaso(pasosActivos().length, 'adelante');
   },
   // la pantalla final: cada día de su horario se despliega con todo
   verDia(boton) {
     const abierto = boton.getAttribute('aria-expanded') === 'true';
-    document.querySelectorAll('#app .mh-dia.si').forEach((b) => b.setAttribute('aria-expanded', 'false'));
-    const caja = document.getElementById('mh-detalle');
-    caja.innerHTML = abierto ? '' : detalleDia(ultimoRegistro(), boton.dataset.dia);
+    const { r, dia } = boton.dataset;
+    boton.closest('.mh-semana').querySelectorAll('.mh-dia.si').forEach((b) => b.setAttribute('aria-expanded', 'false'));
+    const caja = document.getElementById(`mh-detalle-${r}`);
+    caja.innerHTML = abierto ? '' : detalleDia(ultimosRegistros()[r], dia);
     if (!abierto) boton.setAttribute('aria-expanded', 'true');
   },
   copiar(boton) {
@@ -251,7 +366,11 @@ function onClick(e) {
     return marcar(boton, 'data-sede');
   }
   if (modalidad) {
-    if (state.modalidad !== modalidad) { state.grupo = null; state.camino = null; olvidarAdelante(); }
+    if (state.modalidad !== modalidad) {
+      state.grupo = null;
+      if (!state.fijos.camino) state.camino = null;
+      olvidarAdelante();
+    }
     state.modalidad = modalidad;
     return marcar(boton, 'data-modalidad');
   }
@@ -413,6 +532,7 @@ export function initEventos(app) {
   app.addEventListener('input', onInput);
   app.addEventListener('change', onChange);
   app.addEventListener('keydown', teclaCedula);
+  app.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.id === 'codigoDesc') acciones.canjear(); });
   app.addEventListener('paste', pegarCedula);
   app.addEventListener('focusin', (e) => { if (e.target.classList?.contains('ced-d')) e.target.select(); });
 }

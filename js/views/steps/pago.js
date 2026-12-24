@@ -1,11 +1,11 @@
 import { MAX_COMPROBANTE_MB, PAGO } from '../../config/constants.js';
 import { CONTENIDO } from '../../data/contenido.js';
 import { getGrupo, getSede } from '../../services/grupos.js';
-import { state } from '../../state/store.js';
+import { atletas, sonVarias, state } from '../../state/store.js';
 import { crc, esc } from '../../utils/format.js';
 import { acciones } from '../components.js';
 import { icono } from '../icons.js';
-import { montos } from './su-grupo.js';
+import { montosFamilia } from './su-grupo.js';
 
 const P = CONTENIDO.formulario.pago;
 
@@ -32,18 +32,24 @@ export function codigoPago(r) {
   return `${p.sede}${p.grupo} ${p.nombre} ${p.desc}`;
 }
 
+/** Lo que se escribe en el detalle del SINPE: con varias hermanas, todas en un solo código («SRR1 AnaM y SRR2 SofiaM Matricula»). */
+export function codigoSinpe(lista = atletas()) {
+  const p = lista.map((a) => partesCodigo({ sede: a.sede, grupo: a.grupo, nombre: a.datos.nombre }));
+  return `${p.map((x) => `${x.sede}${x.grupo} ${x.nombre}`).join(' y ')} ${p[0].desc}`;
+}
+
 /** El código en bloques, con lo que es cada uno arriba (como la imagen «Códigos para pagos»). */
-function bloquesCodigo() {
-  const p = partesCodigo();
-  const g = getGrupo(state.grupo);
+function bloquesCodigo(a) {
+  const p = partesCodigo({ sede: a.sede, grupo: a.grupo, nombre: a.datos.nombre });
+  const g = getGrupo(a.grupo);
   const bloque = (etq, valor, detalle, k) => `
         <span class="cb" style="--k:${k}"><small>${etq}</small><b>${esc(valor)}</b><em>${esc(detalle)}</em></span>`;
   return `
       <div class="codigo-bloques" aria-hidden="true">
-        ${bloque('Sede', p.sede, getSede(state.sede)?.nombre ?? '', 0)}<i>+</i>
+        ${bloque('Sede', p.sede, getSede(a.sede)?.nombre ?? '', 0)}<i>+</i>
         ${bloque('Grupo', p.grupo, g?.nombre ?? '', 1)}<i>+</i>
-        ${bloque('Nombre', p.nombre, 'Nombre e inicial del apellido', 2)}<i>+</i>
-        ${bloque('Descripción', p.desc, 'Lo que paga', 3)}
+        ${bloque('Nombre', p.nombre, 'Nombre e inicial del apellido', 2)}${sonVarias() ? '' : `<i>+</i>
+        ${bloque('Descripción', p.desc, 'Lo que paga', 3)}`}
       </div>`;
 }
 
@@ -64,15 +70,24 @@ export function cuadroComprobante() {
       </label>`;
 }
 
+/* La última pantalla: solo el total, a dónde se paga y el código del detalle (la suma va en el paso anterior). */
 export function pasoPago() {
-  const { total, promo, descuento } = montos();
-  const codigo = codigoPago();
+  const { total } = montosFamilia();
+  const varias = sonVarias();
+  // un código que cubre todo: no hay SINPE que hacer
+  if (total === 0) {
+    return `
+    <h2 tabindex="-1">${esc(P.nadaTitulo)}</h2>
+    <p class="lead">${esc(P.nadaTexto)}</p>
+    <div class="pago-caja"><p class="pago-monto"><small>${esc(P.monto)}</small><b>${crc(0)}</b></p></div>
+    ${acciones('fin', true, P.terminar)}`;
+  }
+  const codigo = codigoSinpe();
   return `
     <h2 tabindex="-1">${esc(P.titulo)}</h2>
     <p class="lead">${esc(P.texto)}</p>
     <div class="pago-caja">
       <p class="pago-monto"><small>${esc(P.monto)}</small><b>${crc(total)}</b></p>
-      ${promo ? `<p class="pago-promo">Ya tiene el descuento de ${esc(promo.nombre)}: <s>${crc(total + descuento)}</s> − ${crc(descuento)}</p>` : ''}
       <p class="pago-sinpe"><small>${esc(P.sinpe)}</small><b>${esc(PAGO.sinpe)}</b></p>
       <p class="pago-titular">${esc(P.aNombre)} ${esc(PAGO.titular)}</p>
       <details class="pago-banco">
@@ -88,8 +103,8 @@ export function pasoPago() {
     </div>
     <div class="pago-codigo">
       <p class="mini-titulo">${esc(P.codigo)}</p>
-      <p class="ayuda">Así se arma su código:</p>
-      ${bloquesCodigo()}
+      <p class="ayuda">${varias ? 'Un solo código, con todas:' : 'Así se arma su código:'}</p>
+      ${atletas().map(bloquesCodigo).join('')}
       <div class="codigo-fila">
         <code id="codigoPago">${esc(codigo)}</code>
         <button class="btn btn-chico" type="button" data-a="copiarCodigo">${esc(P.copiar)}</button>

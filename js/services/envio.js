@@ -84,36 +84,38 @@ function tipoDe(c) {
 }
 
 /**
- * Manda la matrícula. Devuelve true si llegó, null si todavía no hay backend configurado; si no se
+ * Manda la matrícula (o las de varias hermanas, con el mismo comprobante: llegan todas o ninguna). Devuelve true si llegó, null si todavía no hay backend configurado; si no se
  * pudo, lanza un error con un mensaje para la familia. Si el comprobante ya había subido en un
  * intento anterior, no lo vuelve a subir.
  */
-export async function enviarMatricula(registro, fila, comprobante, trampa) {
+export async function enviarMatricula(registros, comprobante, trampa) {
   if (!backendListo()) return null;
   if (trampa) return true; // un robot llenó el campo escondido: se hace como que salió
-  const tipo = tipoDe(comprobante);
-  if (!tipo) throw new Error('El comprobante tiene que ser una foto o un PDF.');
-  if (!comprobante.subido) {
+  // comprobante es null solo cuando no hay nada que pagar (un código que cubre todo)
+  const tipo = comprobante && tipoDe(comprobante);
+  if (tipo === '') throw new Error('El comprobante tiene que ser una foto o un PDF.');
+  if (comprobante && !comprobante.subido) {
     const blob = new Blob([await (await fetch(comprobante.datos)).arrayBuffer()], { type: tipo });
     const nombre = `${crypto.randomUUID()}.${EXTENSION[tipo]}`;
     await subirArchivo('comprobantes', nombre, blob);
     comprobante.subido = nombre;
   }
-  await rpc('registrar_matricula', {
-    matricula: {
-      codigo_pago: registro.codigoPago,
-      sede: registro.sede,
-      modalidad: registro.modalidad,
-      grupo: registro.grupo,
-      atleta: registro.nombre,
-      correo: registro.correo,
-      total: registro.total,
-      promocion: registro.promocion,
-      datos: fila,
-      comprobante: comprobante.subido,
-    },
-  });
-  sumarOcupado(registro.grupo);
+  const matriculas = registros.map((r) => ({
+    codigo_pago: r.codigoPago,
+    sede: r.sede,
+    modalidad: r.modalidad,
+    grupo: r.grupo,
+    atleta: r.nombre,
+    correo: r.correo,
+    total: r.total,
+    promocion: r.promocion,
+    ...(r.codigo ? { codigo: r.codigo } : {}),
+    datos: filaDeMatricula(r),
+    comprobante: comprobante?.subido ?? null,
+  }));
+  if (matriculas.length > 1) await rpc('registrar_hermanas', { matriculas });
+  else await rpc('registrar_matricula', { matricula: matriculas[0] });
+  registros.forEach((r) => sumarOcupado(r.grupo));
   return true;
 }
 

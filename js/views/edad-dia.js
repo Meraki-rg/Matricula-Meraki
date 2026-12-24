@@ -2,7 +2,7 @@ import { CONTENIDO } from '../data/contenido.js';
 import { edadElegida, esPrimeraVez, guardarEdad, guardarModalidad, guardarTipo, modalidadElegida, tipoAtleta } from '../services/eleccion.js';
 import { diasTexto, edadTexto, filtrarGrupos, getModalidad, getSede } from '../services/grupos.js';
 import { trofeoSVG } from '../ui/dibujos-camino.js';
-import { colorEdad, columnasEdad, kikiHTML, numRango, rangoDe, rangos, tamKiki, textoRango } from '../ui/edades.js';
+import { colorEdad, colorNivel, columnasEdad, kikiHTML, numRango, rangoDe, rangos, tamKiki, textoRango } from '../ui/edades.js';
 import { reducirMovimiento } from '../ui/movimiento.js';
 import { esc, whatsapp } from '../utils/format.js';
 import { encabezado, guia, img } from './components.js';
@@ -106,9 +106,6 @@ export const vistaNivel = {
 };
 
 // ── Ya entrena: escoger su nivel ──
-// los niveles van del celeste al morado, como subiendo
-const TONOS_NIVEL = ['#50BBB8', '#4E9FB5', '#5B83B0', '#6C68A8', '#5E348B', '#4B2775'];
-
 export const vistaNiveles = {
   id: 'niveles',
   nivel: 2.9,
@@ -125,7 +122,7 @@ export const vistaNiveles = {
         ${encabezado({ kicker: kicker(s, m), titulo: N.elegirTitulo, texto: N.elegirTexto })}
         <ul class="niveles-lista">
           ${grupos.map((g, k) => `
-          <li style="--k:${k}; --c:${TONOS_NIVEL[Math.round((k / Math.max(1, grupos.length - 1)) * (TONOS_NIVEL.length - 1))]}">
+          <li style="--k:${k}; --c:${colorNivel(k, grupos.length)}">
             <a class="nivel-op" href="${enlaceHorarios(s.id, m, 'nivel', g.id)}">
               <span class="no-medalla" aria-hidden="true">${icono('trofeo')}<i>${k + 1}</i></span>
               <span class="no-txt">

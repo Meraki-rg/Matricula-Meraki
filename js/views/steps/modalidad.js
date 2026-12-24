@@ -16,7 +16,7 @@ export function pasoModalidad() {
 
   return `
     <h2 tabindex="-1">¿Qué modalidad?</h2>
-    <p class="lead">Así le mostramos solo los grupos que le sirven. <a href="${state.sede ? `#sede/${state.sede}/modalidades` : '#modalidades'}">Comparar modalidades</a></p>
+    <p class="lead">Así le mostramos solo los grupos que le sirven. ${state.cual > 0 ? '' : `<a href="${state.sede ? `#sede/${state.sede}/modalidades` : '#modalidades'}">Comparar modalidades</a>`}</p>
     <div class="opts">${opciones}</div>
     ${acciones('next', !!state.modalidad)}`;
 }

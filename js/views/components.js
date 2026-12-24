@@ -2,7 +2,7 @@ import { backendListo } from '../services/supabase.js';
 import { CONTENIDO } from '../data/contenido.js';
 import { modalidadElegida, sedeElegida, tipoAtleta } from '../services/eleccion.js';
 import { promocion } from '../services/promocion.js';
-import { pasosActivos, state } from '../state/store.js';
+import { pasoActual, pasosActivos, state } from '../state/store.js';
 import { esc, palabras } from '../utils/format.js';
 import { icono } from './icons.js';
 
@@ -145,16 +145,24 @@ export const stepper = () => {
 /** Para que Kiki aparezca quieta en el primer paso de una matrícula nueva. */
 export const reiniciarKiki = () => { kikiDesde = null; };
 
-/** Barra de acciones (Atrás / Continuar) con área de error. */
+/** Con varias hermanas, a cuál se le están llenando los datos. */
+export const avisoHermana = () => {
+  if (state.cual === 0 || ['resumen', 'cuenta', 'pago', 'exito'].includes(pasoActual())) return '';
+  const H = CONTENIDO.formulario.hermanas;
+  return `<p class="hermana-aviso">${icono('usuarios')} <span><b>${esc(H.atleta.replace('{n}', state.cual + 1))}</b> · ${esc(H.sinRepetir)}</span></p>`;
+};
+
+/** Barra de acciones (Atrás / Continuar) con área de error. Sin accion (null) solo sale «Atrás». */
 export const acciones = (accion, habilitado = true, etiqueta = 'Continuar') => {
   let atras = '<span></span>';
   if (state.paso > 0) atras = `<button class="btn ghost" data-a="back">${icono('izquierda')} Atrás</button>`;
+  else if (state.cual > 0) atras = `<button class="btn ghost" type="button" data-a="quitarAtleta" data-i="${state.cual}">${esc(CONTENIDO.formulario.hermanas.cancelar)}</button>`;
   else if (state.fijos.sede) atras = `<a class="btn ghost" href="#sede/${state.sede}">${icono('izquierda')} Menú de la sede</a>`;
   return `
     <p class="err" id="err" role="alert"></p>
     <div class="acts">
       ${atras}
-      <button class="btn" data-a="${accion}" ${habilitado ? '' : 'disabled'}>${etiqueta} ${icono('derecha')}</button>
+      ${accion ? `<button class="btn" data-a="${accion}" ${habilitado ? '' : 'disabled'}>${etiqueta} ${icono('derecha')}</button>` : ''}
     </div>`;
 };
 

@@ -32,6 +32,7 @@ const P = {
   casa: '<path d="M4 11 12 4l8 7M6 9.5V20h12V9.5M10 20v-5.5h4V20"/>',
   camara: '<path d="M4 8.5A2 2 0 0 1 6 6.5h2l1.5-2h5l1.5 2h2a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8.5Z"/><circle cx="12" cy="13" r="3.5"/>',
   plata: '<rect x="2.5" y="6" width="19" height="12" rx="2.5"/><circle cx="12" cy="12" r="2.8"/><path d="M6 9.5v5M18 9.5v5"/>',
+  etiqueta: '<path d="M12.5 3.5h6a2 2 0 0 1 2 2v6L12 20a2 2 0 0 1-2.8 0L4 14.8A2 2 0 0 1 4 12z"/><circle cx="16" cy="8" r="1.2"/>',
   bandera: '<path d="M5 21V4M5 4.5c3-1.5 5 1.5 8 0s4.5-1 6 0v8.5c-1.5-1-3-1.5-6 0s-5-1.5-8 0"/>',
 };
 

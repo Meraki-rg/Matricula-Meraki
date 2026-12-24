@@ -89,3 +89,30 @@
 @media (min-width: 640px) {
   .opt-grande b { max-width: 78%; font-size: 30px; white-space: nowrap; }
 }
+
+/* (los títulos de nivel son frases: siempre en varios renglones, nunca cortados) */
+.opt-nivel { min-height: 190px; }
+.opt-nivel b { font-size: 24px; white-space: normal; max-width: 66%; text-wrap: balance; }
+.opt-nivel small { max-width: 60%; }
+
+/* el aro da vueltas y la cinta hace formitas, despacito */
+.opt-nivel .opt-img { width: 40%; max-width: 160px; }
+.opt-nivel .opt-img { right: 6px; bottom: 6px; }
+.opt-nivel:hover .opt-img { rotate: none; scale: 1.05; }
+.opt-nivel[aria-pressed=true] .opt-img { rotate: none; }
+.aro-gira { display: block; width: 100%; height: auto; overflow: visible; }
+.aro-gira circle { fill: none; stroke-width: 9; }
+.ag-aro { stroke: var(--morado); }
+.ag-tira { stroke: var(--turquesa); stroke-dasharray: 7 33; }
+.ag-tira-2 { stroke: var(--lima-claro); stroke-dashoffset: -7; }
+.ag-luz { fill: none; stroke: #fff; stroke-width: 2.5; stroke-linecap: round; opacity: .5; }
+.ag-gira { transform-origin: 60px 60px; }
+.motion .ag-gira { animation: aro-vuelta 9s linear infinite; }
+.motion .aro-gira { animation: aro-ladea 7s ease-in-out infinite; }
+@keyframes aro-vuelta { to { transform: rotate(360deg); } }
+@keyframes aro-ladea { 0%, 100% { transform: perspective(400px) rotateY(-14deg); } 50% { transform: perspective(400px) rotateY(38deg); } }
+.cinta-formas { display: block; width: 100%; height: auto; overflow: visible; }
+.cinta-formas path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.cf-palo { stroke: #A9A6A7; stroke-width: 4; }
+.cf-liston { stroke: url(#gradMarca); stroke-width: 9; }
+.cf-brillo { stroke: #fff; stroke-width: 2; opacity: .45; translate: -1px -1.5px; }

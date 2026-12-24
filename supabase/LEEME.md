@@ -20,6 +20,14 @@ La academia las ve, revisa y descarga en Excel desde la página de administraci�
 - La llave que va en `js/config/constants.js` es la **publicable** (`sb_publishable_…`): está hecha para ir en la página. **Nunca** ponga ahí la llave secreta (`sb_secret_…` o `service_role`).
 - Todo el esquema está en `supabase/migrations/` (en orden).
 
+## Los Excel de Google de la academia
+
+`google/matriculas-a-excel.gs` corre en Google Apps Script. Los Excel son de la academia; la cuenta que lo corre solo tiene que ser editora de la carpeta del año (si le quitan el acceso, dejan de caer). Cada 5 minutos pide las matrículas nuevas con `matriculas_para_excel()` y las agrega al Excel de su sede. Las instrucciones están arriba en ese archivo.
+
+- Entra con una clave propia que solo sirve para **leer**; aquí se guarda nada más su huella (`privado.claves_lectura`).
+- Si después se anula una matrícula, la fila **no** se quita sola del Excel. Lo que cambien en el Excel tampoco cambia el panel.
+- Cada año: enlaces nuevos en un proyecto nuevo de Apps Script. Si cambian los grupos, hay que actualizar la lista `GRUPOS` del archivo.
+
 ## Agregar una administradora
 
 1. En Supabase: **Authentication → Users → Add user → Send invitation**, con el correo de la persona.

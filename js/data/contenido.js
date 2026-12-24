@@ -225,7 +225,6 @@ export const CONTENIDO = {
   },
 
   // Las preguntas de la matrícula (las del formulario de Google de la academia), una cosa por pantalla.
-  // TODO: confirmar si Naranjo usa el mismo reglamento.
   formulario: {
     correo: {
       titulo: 'Su correo',
@@ -233,17 +232,17 @@ export const CONTENIDO = {
       etiqueta: 'Correo electrónico',
     },
     reglamento: {
-      titulo: 'Reglamento interno',
+      titulo: 'Reglamento 2027',
       texto: 'Antes de completar esta matrícula, es responsabilidad de quien la llena leer con atención el reglamento interno de la academia.',
-      leer: 'Leer el reglamento',
-      enlace: 'https://drive.google.com/file/d/1S_Zfnh2Fp7WPSrkAj5ZAtkO3ey7LHZOp/view',
+      leer: 'Leer el Reglamento Meraki 2027 (PDF)',
+      enlace: 'assets/docs/reglamento-meraki-2027.pdf',
       pregunta: 'He leído y comprendido el reglamento de la Academia de Gimnasia Rítmica Meraki y con seguridad puedo indicar que:',
       compromisos: [
         'Tengo claras las fechas estipuladas para el pago de la mensualidad.',
         'Me queda claro que los días feriados no hay clase, y las fechas de salida y entrada de vacaciones.',
         'Soy consciente de cómo debe ir la atleta a sus clases y qué debe llevar.',
         'Me comprometo a llevar a la atleta a tiempo y sin falta a sus entrenamientos.',
-        'Leí y comprendí el reglamento y el código ético, y soy consciente de que si los incumplimos no podremos asistir más a la academia.',
+        'Leí y comprendí el Reglamento Meraki 2027, que incluye las normas de ética y convivencia, y soy consciente de que si lo incumplimos no podremos asistir más a la academia.',
       ],
     },
     responsable: {

@@ -2,7 +2,7 @@ import { CONTENIDO } from '../../data/contenido.js';
 import { edadTexto, filtrarGrupos, getGrupo, getSede } from '../../services/grupos.js';
 import { confirmaNivel, state } from '../../state/store.js';
 import { esc, whatsapp } from '../../utils/format.js';
-import { aroCard, cintaCard } from '../../ui/aparatos-cards.js';
+import { conCinta, mazasCard } from '../../ui/aparatos-cards.js';
 import { acciones } from '../components.js';
 import { icono } from '../icons.js';
 
@@ -14,14 +14,17 @@ const entradas = (sede) =>
     .map((g) => `${g.nombre} (${edadTexto(g)})`)
     .join(' o ');
 
-/** Una opción grande: [título, texto]; la nueva con el aro que gira, la que ya entrena con la cinta que ondea. */
-const opcion = (camino, [titulo, texto]) => `
+/** Una opción grande: [título, texto]; la nueva con las mazas que lanzan, la que ya entrena con la cinta de las hojas. */
+const opcion = (camino, [titulo, texto]) => {
+  const card = (aparato) => `
       <button class="opt opt-grande opt-nivel tono-${camino === 'nueva' ? 'turquesa' : 'morado'}" data-tipo-atleta="${camino}" aria-pressed="${state.camino === camino}">
-        <span class="opt-img ${camino === 'nueva' ? 'on-aro' : 'on-cinta'}">${camino === 'nueva' ? aroCard() : cintaCard()}</span>
+        ${aparato}
         <b>${esc(titulo)}</b>
         <small>${esc(texto)}</small>
         <span class="opt-check">${icono('check')}</span>
       </button>`;
+  return camino === 'nueva' ? card(mazasCard()) : conCinta(card);
+};
 
 /*
  * Competitiva: ¿es nueva o ya entrena? Las nuevas escogen por edad (Pre Nivel o Nivel 1); las que ya

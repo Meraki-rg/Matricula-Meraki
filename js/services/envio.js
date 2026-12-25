@@ -119,6 +119,16 @@ export async function enviarMatricula(registros, comprobante, trampa) {
   return true;
 }
 
+/** El comprobante como archivo, con el nombre de la atleta (para compartirlo por WhatsApp). */
+export function archivoComprobante(c, atleta) {
+  const tipo = tipoDe(c);
+  const bytes = Uint8Array.from(atob(c.datos.slice(c.datos.indexOf(',') + 1)), (x) => x.charCodeAt(0));
+  return new File([bytes], `Comprobante ${atleta}.${EXTENSION[tipo] ?? 'jpg'}`, { type: tipo });
+}
+
+/** ¿Este dispositivo deja compartir ese archivo con otra aplicación? */
+export const sePuedeCompartir = (archivo) => !!navigator.canShare?.({ files: [archivo] });
+
 /**
  * Lee el comprobante que escogió. Las fotos se achican (máx. 1600 px, JPG) para que suban rápido;
  * los PDF van tal cual. Devuelve { nombre, tipo, datos } con datos como data: URL.

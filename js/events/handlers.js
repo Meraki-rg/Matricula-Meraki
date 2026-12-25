@@ -1,7 +1,7 @@
 import { MAX_COMPROBANTE_MB } from '../config/constants.js';
 import { CONTENIDO } from '../data/contenido.js';
 import { guardarEdad } from '../services/eleccion.js';
-import { enviarMatricula, leerComprobante } from '../services/envio.js';
+import { archivoComprobante, enviarMatricula, leerComprobante } from '../services/envio.js';
 import { getGrupo, libres } from '../services/grupos.js';
 import { cargarPromocion, limpiarCodigo, validarCodigo } from '../services/promocion.js';
 import { agregarRegistro, borrarRegistros, ultimosRegistros } from '../services/storage.js';
@@ -334,6 +334,17 @@ const acciones = {
     registros.forEach(agregarRegistro);
     irAPaso(pasosActivos().length, 'adelante');
   },
+  // la pantalla final: el comprobante se manda por WhatsApp, después del mensaje
+  async compartirComprobante() {
+    const C = CONTENIDO.formulario.porWhatsapp;
+    const nota = document.getElementById('notaComprobante');
+    try {
+      await navigator.share({ files: [archivoComprobante(state.comprobante, ultimosRegistros()[0].nombre)] });
+      nota.textContent = C.listo;
+    } catch (e) {
+      if (e.name !== 'AbortError') nota.textContent = C.error; // AbortError: cerró la ventanita sin escoger
+    }
+  },
   // la pantalla final: cada día de su horario se despliega con todo
   verDia(boton) {
     const abierto = boton.getAttribute('aria-expanded') === 'true';
@@ -374,7 +385,7 @@ function onClick(e) {
       olvidarAdelante();
     }
     state.modalidad = modalidad;
-    return marcar(boton, 'data-modalidad');
+    return acciones.next();
   }
   if (camino) {
     if (state.camino !== camino) {

@@ -1,23 +1,14 @@
-import { MODALIDADES } from '../../data/modalidades.js';
+import { CONTENIDO } from '../../data/contenido.js';
 import { state } from '../../state/store.js';
 import { esc } from '../../utils/format.js';
-import { mazasCard, pelotaCard } from '../../ui/aparatos-cards.js';
 import { acciones } from '../components.js';
-import { icono } from '../icons.js';
+import { opcionesModalidad } from '../elegida.js';
 
+/** La misma pantalla de quien ya es parte de Meraki (#modalidad): al tocar una, sigue de una vez. */
 export function pasoModalidad() {
-  const opciones = MODALIDADES.map((m) => `
-    <button class="opt opt-grande opt-modalidad tono-${m.color}" data-modalidad="${m.id}" aria-pressed="${state.modalidad === m.id}">
-      ${m.id === 'competitiva' ? mazasCard() : pelotaCard()}
-      <b>${esc(m.nombre)}</b>
-      <small>${esc(m.resumen)}</small>
-      ${m.nota ? `<small class="opt-nota">${esc(m.nota)}</small>` : ''}
-      <span class="opt-check">${icono('check')}</span>
-    </button>`).join('');
-
   return `
-    <h2 tabindex="-1">¿Qué modalidad?</h2>
-    <p class="lead">Así le mostramos solo los grupos que le sirven. ${state.cual > 0 ? '' : `<a href="${state.sede ? `#sede/${state.sede}/modalidades` : '#modalidades'}">Comparar modalidades</a>`}</p>
-    <div class="opts">${opciones}</div>
-    ${acciones('next', !!state.modalidad)}`;
+    <h2 tabindex="-1">${esc(CONTENIDO.elegida.escogerTitulo)}</h2>
+    <p class="lead">Escójala y le mostramos solo los grupos que le sirven. ${state.cual > 0 ? '' : `<a href="${state.sede ? `#sede/${state.sede}/modalidades` : '#modalidades'}">Comparar modalidades</a>`}</p>
+    ${opcionesModalidad(state.modalidad, { enlace: false })}
+    ${acciones(null)}`;
 }

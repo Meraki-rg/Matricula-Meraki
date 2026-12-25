@@ -53,17 +53,12 @@ export const vistaElegida = {
   },
 };
 
-/** Escoger la modalidad: las dos opciones grandes y el botón para consultarlas antes. */
-function escoger() {
-  const ya = modalidadElegida();
-  return `
-      <div class="pagina pagina-elegida">
-        ${guia('elegida')}
-        ${encabezado({ kicker: E.escogerKicker, titulo: E.escogerTitulo, texto: E.escogerTexto })}
+/** Las dos modalidades en grande. En el recorrido son enlaces; en la matrícula (enlace: false), botones. */
+export const opcionesModalidad = (ya, { enlace = true } = {}) => `
         <ul class="elegir-lista">
           ${MODALIDADES.map((m, k) => `
           <li style="--k:${k}">
-            <a class="elegir-op tono-${TONO[m.id]} ${ya === m.id ? 'es-la-mia' : ''}" href="#modalidad/${m.id}">
+            <${enlace ? 'a' : 'button type="button"'} class="elegir-op tono-${TONO[m.id]} ${ya === m.id ? 'es-la-mia' : ''}" ${enlace ? `href="#modalidad/${m.id}"` : `data-modalidad="${m.id}"`}>
               <span class="elegir-bola" aria-hidden="true"><span class="bola dibujo">${dibujoCamino(m.id)}</span></span>
               <span class="elegir-txt">
                 ${ya === m.id ? `<small class="elegir-actual">${icono('check')} ${esc(E.actual)}</small>` : ''}
@@ -71,9 +66,18 @@ function escoger() {
                 <span>${esc(m.lema)}</span>
               </span>
               ${icono('derecha')}
-            </a>
+            </${enlace ? 'a' : 'button'}>
           </li>`).join('')}
-        </ul>
+        </ul>`;
+
+/** Escoger la modalidad: las dos opciones grandes y el botón para consultarlas antes. */
+function escoger() {
+  const ya = modalidadElegida();
+  return `
+      <div class="pagina pagina-elegida">
+        ${guia('elegida')}
+        ${encabezado({ kicker: E.escogerKicker, titulo: E.escogerTitulo, texto: E.escogerTexto })}
+        ${opcionesModalidad(ya)}
         <details class="elegida-ayuda">
           <summary class="ea-boton">${esc(E.consultaBoton)} ${icono('abajo')}</summary>
         <section class="elegida-consulta">

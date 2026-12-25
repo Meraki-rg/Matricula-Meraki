@@ -52,6 +52,45 @@ const flecha = (forma, clase = '') => `
     <path class="f-flecha-trazo" pathLength="1" d="${TRAZOS[forma]}"/><path class="f-flecha-punta"/>
   </svg>`;
 
+/** Las tres capas de la cinta del título: detrás de la card, sobre su fondo y encima de las letras (las mueve cintaDelTitulo). */
+export const CAPAS_CINTA = {
+  atras: `
+      <svg class="f-cinta f-cinta-atras" aria-hidden="true" focusable="false">
+        <defs>
+          <linearGradient id="fGradCinta" gradientUnits="objectBoundingBox" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stop-color="#C3D86F"/><stop offset=".5" stop-color="#50BBB8"/><stop offset="1" stop-color="#5E348B"/>
+          </linearGradient>
+        </defs>
+        <path class="f-cinta-cuerpo" fill="url(#fGradCinta)"/>
+        <path class="f-cinta-brillo"/>
+      </svg>`,
+  adelante: `
+      <svg class="f-cinta f-cinta-adelante" aria-hidden="true" focusable="false">
+        <defs>
+          <mask id="fMascaraCinta" maskUnits="userSpaceOnUse" x="-2000" y="-2000" width="5000" height="5000">
+            <path class="f-cinta-mascara"/>
+          </mask>
+        </defs>
+        <g mask="url(#fMascaraCinta)">
+          <path class="f-cinta-cuerpo" fill="url(#fGradCinta)"/>
+          <path class="f-cinta-brillo"/>
+        </g>
+      </svg>`,
+  encima: `
+      <svg class="f-cinta f-cinta-encima" aria-hidden="true" focusable="false">
+        <defs>
+          <mask id="fMascaraEncima" maskUnits="userSpaceOnUse" x="-2000" y="-2000" width="5000" height="5000">
+            <path class="f-cinta-mascara"/>
+          </mask>
+        </defs>
+        <g mask="url(#fMascaraEncima)">
+          <path class="f-cinta-cuerpo" fill="url(#fGradCinta)"/>
+          <path class="f-cinta-brillo"/>
+        </g>
+        <g class="f-varilla"><line class="f-varilla-palo"/><line class="f-varilla-mango"/></g>
+      </svg>`,
+};
+
 /** Una maza (la de los aparatos de la academia). */
 export const maza = (clase = '') => `
   <svg class="maza ${clase}" viewBox="0 0 40 118" aria-hidden="true" focusable="false">
@@ -98,41 +137,12 @@ export function fichaHTML(m, sede) {
   const otra = MODALIDADES.find((x) => x.id !== m.id); // para "Ver Competitiva" / "Ver Recreativa"
   return `
     <header class="f-cab f-aparece tono-${TONO_MODO[m.id]}">
-      <svg class="f-cinta f-cinta-atras" aria-hidden="true" focusable="false">
-        <defs>
-          <linearGradient id="fGradCinta" gradientUnits="objectBoundingBox" x1="0" y1="0" x2="1" y2="0">
-            <stop offset="0" stop-color="#C3D86F"/><stop offset=".5" stop-color="#50BBB8"/><stop offset="1" stop-color="#5E348B"/>
-          </linearGradient>
-        </defs>
-        <path class="f-cinta-cuerpo" fill="url(#fGradCinta)"/>
-        <path class="f-cinta-brillo"/>
-      </svg>
+      ${CAPAS_CINTA.atras}
       <div class="f-papel">
-      <svg class="f-cinta f-cinta-adelante" aria-hidden="true" focusable="false">
-        <defs>
-          <mask id="fMascaraCinta" maskUnits="userSpaceOnUse" x="-2000" y="-2000" width="5000" height="5000">
-            <path class="f-cinta-mascara"/>
-          </mask>
-        </defs>
-        <g mask="url(#fMascaraCinta)">
-          <path class="f-cinta-cuerpo" fill="url(#fGradCinta)"/>
-          <path class="f-cinta-brillo"/>
-        </g>
-      </svg>
+      ${CAPAS_CINTA.adelante}
         <p class="f-cab-gr">${esc(TXT.gimnasia)}</p>
         <h3 class="f-cab-modo" id="t-hoja">${esc(m.nombre)}</h3>
-      <svg class="f-cinta f-cinta-encima" aria-hidden="true" focusable="false">
-        <defs>
-          <mask id="fMascaraEncima" maskUnits="userSpaceOnUse" x="-2000" y="-2000" width="5000" height="5000">
-            <path class="f-cinta-mascara"/>
-          </mask>
-        </defs>
-        <g mask="url(#fMascaraEncima)">
-          <path class="f-cinta-cuerpo" fill="url(#fGradCinta)"/>
-          <path class="f-cinta-brillo"/>
-        </g>
-        <g class="f-varilla"><line class="f-varilla-palo"/><line class="f-varilla-mango"/></g>
-      </svg>
+      ${CAPAS_CINTA.encima}
       </div>
     </header>
 
@@ -332,7 +342,8 @@ const ARRIBA = 60; // px por encima del título que cubre el dibujo de la cinta 
 const ORILLA = 26; // px a los lados del título que cubre el dibujo de la cinta
 const ESPERA_CINTA = 1400; // ms después de abrir la hoja en que llega la cinta
 
-function cintaDelTitulo(cab, vivir, quieto) {
+/** repetir: segundos de descanso para volver a salir sola (la de la matrícula); sin él, sale al aparecer el título. */
+export function cintaDelTitulo(cab, vivir, quieto, repetir = null) {
   const atras = cab?.querySelector('.f-cinta-atras');
   const fondo = cab?.querySelector('.f-cinta-adelante');
   const encima = cab?.querySelector('.f-cinta-encima');
@@ -498,8 +509,15 @@ function cintaDelTitulo(cab, vivir, quieto) {
     irse();
   });
   irse();
+  let descanso = 0.7; // primero entra la pantalla
   vivir(encima, (dt) => {
-    if (!rastro.length || reloj >= fin + T4) return; // no ha llegado o ya se fue
+    if (!rastro.length || reloj >= fin + T4) { // no ha llegado o ya se fue
+      if (repetir !== null && (descanso -= dt) <= 0) {
+        descanso = repetir;
+        empezar();
+      }
+      return;
+    }
     for (let q = 0; q < 3; q++) {
       reloj += dt / 3;
       mover(punta(reloj));

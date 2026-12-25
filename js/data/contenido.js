@@ -428,6 +428,16 @@ export const CONTENIDO = {
       tipo: 'Adjunte una imagen o un PDF.',
       terminar: 'Terminar matrícula',
     },
+    // la pantalla final: el mensaje por WhatsApp y, de último, el comprobante del SINPE
+    porWhatsapp: {
+      solo: 'Enviar por WhatsApp',
+      mensaje: '1. Enviar el mensaje',
+      comprobante: '2. Enviar el comprobante',
+      ayuda: 'Primero envíe el mensaje. Después vuelva aquí, toque el 2, escoja WhatsApp y el chat de la academia.',
+      aMano: 'Al enviar el mensaje, adjunte también ahí el comprobante del SINPE como último mensaje.',
+      listo: '¡Listo! Si ya lo envió en el chat de la academia, no falta nada más.',
+      error: 'No se pudo abrir WhatsApp con el comprobante. Adjúntelo directamente en el chat de la academia.',
+    },
     enviando: 'Enviando…',
     noEnviada: 'No pudimos enviar la matrícula. Revise el internet y toque otra vez «Terminar matrícula»; si sigue sin salir, escríbanos por WhatsApp.',
   },

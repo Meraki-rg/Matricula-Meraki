@@ -1,7 +1,9 @@
 import { CONTENIDO } from '../../data/contenido.js';
 import { DIAS } from '../../data/grupos.js';
 import { edadTexto, getGrupo, getModalidad, getSede, horaDelDia, nombresDeDias } from '../../services/grupos.js';
+import { archivoComprobante, sePuedeCompartir } from '../../services/envio.js';
 import { ultimosRegistros } from '../../services/storage.js';
+import { state } from '../../state/store.js';
 import { crc, esc, whatsapp } from '../../utils/format.js';
 import { icono } from '../icons.js';
 
@@ -73,6 +75,11 @@ export function pasoExito() {
   // si todavía no hay backend conectado, que manden el mensaje y el comprobante por WhatsApp
   const porWhats = r.enviada !== true;
   const conPago = rs.some((x) => x.total > 0);
+  // WhatsApp no deja que una página le pegue un archivo a un chat: primero va el mensaje y de último el
+  // comprobante, que se comparte desde el celular; donde no se puede, se explica cómo adjuntarlo
+  const C = CONTENIDO.formulario.porWhatsapp;
+  const conComprobante = conPago && !!state.comprobante;
+  const compartir = conComprobante && sePuedeCompartir(archivoComprobante(state.comprobante, r.nombre));
 
   return `
     <div class="ok">
@@ -85,7 +92,9 @@ export function pasoExito() {
       ${rs.some((x) => x.beca) ? `<p class="note">${esc(CONTENIDO.formulario.hermanas.alFinal)}</p>` : ''}
     </div>
     <div class="acts-final">
-      <a class="btn btn-whatsapp" href="${whatsapp(CONTENIDO.contacto.whatsapp, msg)}" target="_blank" rel="noopener">${icono('whatsapp')} Enviar por WhatsApp</a>
+      <a class="btn btn-whatsapp" href="${whatsapp(CONTENIDO.contacto.whatsapp, msg)}" target="_blank" rel="noopener">${icono('whatsapp')} ${esc(compartir ? C.mensaje : C.solo)}</a>
+      ${compartir ? `<button class="btn btn-whatsapp" type="button" data-a="compartirComprobante">${icono('whatsapp')} ${esc(C.comprobante)}</button>` : ''}
+      ${conComprobante ? `<p class="note" id="notaComprobante" aria-live="polite">${esc(compartir ? C.ayuda : C.aMano)}</p>` : ''}
     </div>
     ${rs.map((x, k) => miHorario(x, k, varias)).join('')}`;
 }

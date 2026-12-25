@@ -301,6 +301,7 @@
   transition: scale .25s var(--ease-spring), box-shadow .25s;
   -webkit-tap-highlight-color: transparent;
 }
+button.elegir-op { width: 100%; border: 0; font: inherit; text-align: left; cursor: pointer; } /* en la matrícula son botones */
 .elegir-op:hover { box-shadow: var(--sombra-alta), inset 0 0 0 3px var(--tono); }
 .elegir-op:active { scale: .97; }
 .elegir-op.es-la-mia { box-shadow: var(--sombra-alta), inset 0 0 0 3px var(--tono); }

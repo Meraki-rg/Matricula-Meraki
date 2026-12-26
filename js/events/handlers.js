@@ -8,7 +8,7 @@ import { agregarRegistro, borrarRegistros, ultimosRegistros } from '../services/
 import { detalleDia } from '../views/steps/exito.js';
 import { abrirAtleta, agregarAtleta, atletas, confirmaNivel, datosFamilia, indicePaso, pasoActual, pasosActivos, ponerCodigo, quitarAtleta, state } from '../state/store.js';
 import { render } from '../router.js';
-import { ROLES, abrirRueda, avisoEdad, contacto, cuentaCompromisos, escogerParte, familia, fechaHTML, MAX_WHATS, quienesWhats, formatoCedula, idsDoc, leerDatos, revisarEdad, validarDatos } from '../views/steps/datos.js';
+import { ROLES, abrirRueda, avisoEdad, contacto, cuentaCompromisos, escogerLugar, escogerParte, familia, fechaHTML, MAX_WHATS, quienesWhats, formatoCedula, idsDoc, leerDatos, revisarEdad, validarDatos } from '../views/steps/datos.js';
 import { reducirMovimiento } from '../ui/movimiento.js';
 import { codigoPago, codigoSinpe, cuadroComprobante } from '../views/steps/pago.js';
 import { diasQueViene, montosFamilia } from '../views/steps/su-grupo.js';
@@ -530,6 +530,7 @@ function onChange(e) {
   }
   else if (t.matches('[data-comprobante]')) cambiarComprobante(t);
   else if (t.matches('[data-doc]')) cambiarDocumento(t);
+  else if (t.matches('[data-lugar]')) escogerLugar(t);
 }
 
 /* La nacionalidad o el tipo de documento: el paso se vuelve a pintar con el campo que toca (y el número

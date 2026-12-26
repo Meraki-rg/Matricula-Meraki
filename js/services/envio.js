@@ -52,7 +52,9 @@ export function filaDeMatricula(r) {
     'Tipo de documento': r.nacionalidad === 'Otro país' ? r.docTipo : 'Cédula',
     'Tipo de sangre': r.sangre ?? '',
     'Mano predominante': r.mano ?? '',
-    'Dirección': r.direccion ?? '',
+    'Dirección': [r.provincia, r.canton, r.distrito].filter(Boolean).join(', '),
+    // las señas (opcional): solo se ven en la ficha de la atleta en la administración, no van en los Excel
+    'Dirección exacta': r.direccionExacta ?? '',
     'Centro educativo': r.centro ?? '',
     'Enfermedad o condición': detalle('salud'),
     'Lesiones o quebraduras': detalle('lesiones'),

@@ -457,6 +457,16 @@ select { appearance: auto; }
 .gotas-ops { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; max-width: 420px; margin-top: 8px; }
 .manos, .centro-campo { margin-top: 10px; }
 .documento { margin-top: 6px; }
+/* la sangre y la mano van centradas */
+:is(.gotas, .manos) :is(legend.mini, .ayuda) { display: block; width: 100%; text-align: center; }
+.gotas-ops, .manos-ops { margin-inline: auto; }
+/* la dirección: provincia, cantón y distrito (en el cel, uno debajo del otro) y abajo las señas */
+.direccion { margin: 6px 0 0; min-width: 0; }
+.direccion-lugar { display: grid; gap: 0 14px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 160px), 1fr)); }
+.direccion-lugar label { margin-top: 4px; }
+.direccion select { cursor: pointer; text-overflow: ellipsis; }
+.direccion select:disabled { opacity: .55; cursor: not-allowed; }
+.direccion label small { font-weight: 400; color: var(--mute); }
 /* cada tipo: una pastilla con su gotita y el texto; «No sé» va abajo, a lo ancho */
 .gota {
   position: relative;
@@ -475,7 +485,7 @@ select { appearance: auto; }
   -webkit-tap-highlight-color: transparent;
 }
 .gotas-ops .gota { margin: 0; }
-.gota-nose { grid-column: 1 / -1; justify-self: start; padding: 0 16px; }
+.gota-nose { grid-column: 1 / -1; justify-self: center; padding: 0 16px; }
 .gota input, .mano-op input { position: absolute; opacity: 0; width: 1px; height: 1px; }
 .gota svg { flex: none; width: 20px; height: 20px; overflow: visible; }
 .gt-forma { fill: #FBE3E6; stroke: #E0465A; stroke-width: 1.8; transition: fill .25s; transform-origin: 12px 20px; }

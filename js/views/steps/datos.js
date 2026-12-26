@@ -1,5 +1,6 @@
 import { MAX_FAMILIA } from '../../config/constants.js';
 import { CONTENIDO } from '../../data/contenido.js';
+import { cantones, distritos, provincias } from '../../data/territorio.js';
 import { getGrupo } from '../../services/grupos.js';
 import { state } from '../../state/store.js';
 import { edadDe } from '../../utils/dates.js';
@@ -276,6 +277,47 @@ export function avisoEdad(nac) {
     </div>`;
 }
 
+// la dirección: cada lista depende de la anterior (sin provincia no hay cantones, sin cantón no hay distritos)
+const LUGAR = ['provincia', 'canton', 'distrito'];
+const opcionesLugar = (id) => ({
+  provincia: provincias, canton: () => cantones(valor('provincia')), distrito: () => distritos(valor('provincia'), valor('canton')),
+})[id]();
+const listaLugar = (id) => `<option value="">${esc(F.atleta.escoja)}</option>${opcionesLugar(id)
+  .map((o) => `<option ${valor(id) === o ? 'selected' : ''}>${esc(o)}</option>`).join('')}`;
+
+const direccion = () => {
+  const A = F.atleta;
+  return `
+    <fieldset class="direccion">
+      <legend class="mini">${esc(A.direccion)}</legend>
+      <div class="direccion-lugar">
+        ${LUGAR.map((id) => `
+        <div>
+          <label for="f-${id}">${esc(A[id])} *</label>
+          <select id="f-${id}" name="${id}" data-lugar aria-required="true" ${opcionesLugar(id).length ? '' : 'disabled'}>${listaLugar(id)}</select>
+        </div>`).join('')}
+      </div>
+      <label for="f-direccionExacta">${esc(A.exacta)} <small>${esc(A.exactaOpcional)}</small></label>
+      <small class="ayuda" id="a-direccionExacta">${esc(A.exactaAyuda)}</small>
+      <textarea id="f-direccionExacta" name="direccionExacta" rows="2" maxlength="400" aria-describedby="a-direccionExacta" autocomplete="off">${esc(valor('direccionExacta'))}</textarea>
+    </fieldset>`;
+};
+
+/** Escogió la provincia o el cantón: lo que depende de eso se borra y se llenan las listas que siguen. */
+export function escogerLugar(select) {
+  const k = LUGAR.indexOf(select.name);
+  state.datos[select.name] = select.value;
+  LUGAR.slice(k + 1).forEach((id) => {
+    state.datos[id] = '';
+    // un cantón con un solo distrito (Parrita, Monteverde…): ya queda escogido
+    const ops = opcionesLugar(id);
+    if (ops.length === 1) [state.datos[id]] = ops;
+    const sig = document.getElementById(`f-${id}`);
+    sig.innerHTML = listaLugar(id);
+    sig.disabled = !ops.length;
+  });
+}
+
 export function pasoAtleta() {
   const A = F.atleta;
   ruedaAbierta = null;
@@ -289,11 +331,7 @@ export function pasoAtleta() {
     <div class="campo-fecha" data-fecha-nac>${fechaHTML()}</div>
     <div id="edadAviso" aria-live="polite">${avisoEdad(nac)}</div>
     ${documento('', 'Número de cédula')}
-    <div>
-      <label for="f-direccion">${esc(A.direccion)} *</label>
-      <small class="ayuda" id="a-direccion">${esc(A.direccionAyuda)}</small>
-      <textarea id="f-direccion" name="direccion" rows="2" aria-describedby="a-direccion" aria-required="true" autocomplete="street-address">${esc(valor('direccion'))}</textarea>
-    </div>
+    ${direccion()}
     ${acciones('datos', revisarEdad(nac).ok)}`;
 }
 
@@ -477,7 +515,9 @@ export function validarDatos(paso, d) {
       if (!d.nac) return 'Escoja el día, el mes y el año de nacimiento.';
       if (!revisarEdad(d.nac).ok) return 'La edad no calza con el grupo escogido.';
       { const malDoc = revisarDoc('', d, ' de la atleta'); if (malDoc) return malDoc; }
-      if (falta('direccion')) return 'Escriba la dirección de la atleta.';
+      if (falta('provincia')) return 'Escoja la provincia donde vive la atleta.';
+      if (falta('canton')) return 'Escoja el cantón donde vive la atleta.';
+      if (falta('distrito')) return 'Escoja el distrito donde vive la atleta.';
       break;
     case 'detalles':
       if (!d.sangre) return 'Escoja el tipo de sangre (o «No sé»).';

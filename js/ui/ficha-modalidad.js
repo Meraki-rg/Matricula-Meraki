@@ -31,8 +31,9 @@ const TONO_MODO = { recreativa: 'lima', competitiva: 'morado' };
 
 // ── Ajustes fáciles ─────────────────────────────────────────────────────────
 // La cinta del título, en segundos: las dos vueltas envolviendo la card, las vueltas entre el texto, el
-// infinito por toda la card y la salida volando
-const RUTINA = { envolver: 1.8, texto: 1.5, infinito: 1.4, vuela: 0.6, enlace: 0.3, grosor: 9 };
+// infinito por toda la card (0: no lo hace) y la salida volando; cuántas vueltas da en las dos primeras, qué
+// tan anchas son las del texto y qué tan larga es la tela (1: la de siempre)
+const RUTINA = { envolver: 1.8, texto: 1.5, infinito: 1.4, vuela: 0.6, enlace: 0.3, grosor: 9, vueltas: 2, ancho: 0.62, largo: 1 };
 // La pelota de Objetivos: gravedad (px/s²), cuánto rebota y qué tan alto la lanzan por encima de la card
 const PELOTA = { gravedad: 1500, rebote: 0.74, lanzar: 170, diametro: 34 };
 // Las mazas: cada cuánto se lanzan (ms), cuánto tarda el vuelo y qué tan alto suben
@@ -342,8 +343,8 @@ const ARRIBA = 60; // px por encima del título que cubre el dibujo de la cinta 
 const ORILLA = 26; // px a los lados del título que cubre el dibujo de la cinta
 const ESPERA_CINTA = 1400; // ms después de abrir la hoja en que llega la cinta
 
-/** repetir: segundos de descanso para volver a salir sola (la de la matrícula); sin él, sale al aparecer el título. */
-export function cintaDelTitulo(cab, vivir, quieto, repetir = null) {
+/** repetir: segundos de descanso para volver a salir sola (la de la matrícula); sin él, sale al aparecer el título. rutina: lo que cambia de RUTINA. */
+export function cintaDelTitulo(cab, vivir, quieto, repetir = null, rutina = {}) {
   const atras = cab?.querySelector('.f-cinta-atras');
   const fondo = cab?.querySelector('.f-cinta-adelante');
   const encima = cab?.querySelector('.f-cinta-encima');
@@ -356,7 +357,7 @@ export function cintaDelTitulo(cab, vivir, quieto, repetir = null) {
   const mascaras = [fondo, encima].map((s) => s.querySelector('.f-cinta-mascara'));
   const palo = encima.querySelector('.f-varilla-palo');
   const mango = encima.querySelector('.f-varilla-mango');
-  const { envolver: T1, texto: T2, infinito: T3, vuela: T4, enlace, grosor } = RUTINA;
+  const { envolver: T1, texto: T2, infinito: T3, vuela: T4, enlace, grosor, vueltas, ancho, largo: tela } = { ...RUTINA, ...rutina };
   const fin = T1 + T2 + T3;
   const DIR = [0.55, 0.83]; // hacia dónde sale la varilla desde la punta
   let card = { x0: 0, y0: 0, x1: 0, y1: 0 }; // la card del título, en las medidas del dibujo
@@ -385,23 +386,23 @@ export function cintaDelTitulo(cab, vivir, quieto, repetir = null) {
     c = { x: W / 2, y: ARRIBA + h / 2 };
     A = Math.min(W / 2 - 14, 260);
     B = H / 2 - 8;
-    largo = Math.min(600, W * 1.45);
+    largo = Math.min(600, W * 1.45) * tela;
   }
 
   // 1. envolver la card de forma vertical: dos vueltas que avanzan de izquierda a derecha. Baja por
   //    delante (encima de todo) y sube por detrás de la card, asomándose por los bordes de arriba y abajo.
   const envolver = (u) => {
-    const a = u * 2 * Math.PI * 2;
+    const a = u * vueltas * Math.PI * 2;
     const xc = c.x - (W / 2 - ORILLA) * 0.5 + (W - 2 * ORILLA) * 0.5 * u;
     return [xc + 16 * Math.sin(a), c.y - (h / 2 + 16) * Math.cos(a)];
   };
-  const nivelEnvolver = (u) => (Math.sin(u * 2 * Math.PI * 2) > 0 ? 2 : 0);
+  const nivelEnvolver = (u) => (Math.sin(u * vueltas * Math.PI * 2) > 0 ? 2 : 0);
   // 2. un par de vueltas entre el texto: por arriba detrás de las letras y por abajo delante
   const entreTexto = (u) => {
-    const a = -Math.PI / 2 + u * 2 * Math.PI * 2;
-    return [c.x + (W / 2 - ORILLA) * 0.62 * Math.cos(a), c.y + h * 0.28 * Math.sin(a)];
+    const a = -Math.PI / 2 + u * vueltas * Math.PI * 2;
+    return [c.x + (W / 2 - ORILLA) * ancho * Math.cos(a), c.y + h * 0.28 * Math.sin(a)];
   };
-  const nivelTexto = (u) => (Math.sin(-Math.PI / 2 + u * 2 * Math.PI * 2) > 0 ? 2 : 1);
+  const nivelTexto = (u) => (Math.sin(-Math.PI / 2 + u * vueltas * Math.PI * 2) > 0 ? 2 : 1);
   // 3. un infinito por toda la card: baja por delante (sobre la card, bajo las letras) y sube por detrás
   const infinito = (u) => {
     const a = u * 2 * Math.PI;

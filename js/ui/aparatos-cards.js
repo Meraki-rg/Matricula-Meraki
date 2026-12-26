@@ -3,18 +3,20 @@ import { reducirMovimiento } from './movimiento.js';
 
 /*
  * Los aparatos que se mueven en «¿Ya entrena en competitiva?» de la matrícula:
- *   nueva      → dos mazas moradas que cada 2 segundos lanzan hacia arriba.
- *   ya entrena → la misma cinta de las hojas de Modalidades: entra, envuelve la card, hace su recorrido y
- *                se va; al ratito vuelve a salir (cintaDelTitulo, en js/ui/ficha-modalidad.js).
+ *   nueva      → dos mazas moradas que cada 3 segundos lanzan hacia arriba.
+ *   ya entrena → la misma cinta de las hojas de Modalidades, con un recorrido más corto: entra, envuelve la card
+ *                una vez, da una vueltita entre el texto y se va; al ratito vuelve a salir (cintaDelTitulo, en js/ui/ficha-modalidad.js).
  * Aquí está el dibujo de cada uno y animarAparatos(), que mueve los que haya en la pantalla. Con
  * movimiento reducido las mazas quedan quietas y la cinta no sale.
  */
 
 // ── Ajustes fáciles ─────────────────────────────────────────────────────────
 // Las mazas, en segundos: cada cuánto las lanzan, cuánto dura el vuelo y cuánto después sale la segunda; y las vueltas que dan
-const MAZAS = { cada: 2, vuelo: 1, segunda: 0.16, vueltas: 1 };
+const MAZAS = { cada: 3, vuelo: 1, segunda: 0.16, vueltas: 1 };
 // La cinta: cuántos segundos descansa antes de volver a salir
 const DESCANSO_CINTA = 2;
+// Su recorrido, más corto que el de las hojas: una vuelta a la card, una vueltita entre el texto y se va (sin el infinito)
+const RUTINA_CINTA = { envolver: 1.5, texto: 1.5, infinito: 0, enlace: 0.5, vueltas: 1, ancho: 0.42, largo: 0.75 };
 
 export const mazasCard = () => `
   <span class="opt-mazas" data-aparato="mazas" aria-hidden="true">${maza()}${maza()}</span>`;
@@ -49,7 +51,7 @@ export function animarAparatos(raiz) {
   const quieto = reducirMovimiento();
   const pasos = [];
   raiz.querySelectorAll('[data-aparato=mazas]').forEach((el) => pasos.push(mazas(el)));
-  raiz.querySelectorAll('[data-aparato=cinta]').forEach((el) => cintaDelTitulo(el, (_, paso) => pasos.push(paso), quieto, DESCANSO_CINTA));
+  raiz.querySelectorAll('[data-aparato=cinta]').forEach((el) => cintaDelTitulo(el, (_, paso) => pasos.push(paso), quieto, DESCANSO_CINTA, RUTINA_CINTA));
   if (!pasos.length) return null;
   if (quieto) {
     pasos.forEach((p) => p(-MAZAS.cada)); // en la mano

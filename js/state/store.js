@@ -131,7 +131,8 @@ export function prepararMatricula({ sede = null, modalidad = null, grupo = null,
 // ── varias hermanas ──────────────────────────────────────────────────────────────────────────
 
 /** Lo que es de cada atleta; lo demás (correo, quien llena, la familia…) se comparte entre las hermanas. */
-const DE_LA_ATLETA = ['nombre', 'nac', 'nacD', 'nacM', 'nacA', 'nacionalidad', 'pais', 'docTipo', 'cedula', 'direccion',
+const DE_LA_ATLETA = ['nombre', 'nac', 'nacD', 'nacM', 'nacA', 'nacionalidad', 'pais', 'docTipo', 'cedula',
+  'provincia', 'canton', 'distrito', 'direccionExacta',
   'sangre', 'mano', 'centro', 'salud', 'saludDetalle', 'lesiones', 'lesionesDetalle', 'fotos'];
 
 /** La atleta que se está llenando, como se guarda en la lista. */
@@ -168,11 +169,12 @@ export function ponerCodigo(i, codigo) {
 /** Agrega otra hermana y empieza a llenarla: misma sede y dirección, lo demás en blanco. */
 export function agregarAtleta() {
   const lista = atletas();
+  const { provincia = '', canton = '', distrito = '', direccionExacta = '' } = state.datos;
   const nuevaFamilia = esPrimeraVez(); // la primera vez en Meraki no se pregunta si ya entrena: es nueva
   lista.push({
     sede: state.sede, modalidad: null, edad: null, camino: nuevaFamilia ? 'nueva' : null, grupo: null, dias: null, codigo: null,
     fijos: { sede: true, modalidad: false, grupo: false, camino: nuevaFamilia },
-    datos: { direccion: state.datos.direccion ?? '' },
+    datos: { provincia, canton, distrito, direccionExacta },
   });
   poner(lista, lista.length - 1);
   Object.assign(state, { paso: 0, alcanzado: 0, comprobante: null });

@@ -57,7 +57,7 @@ export function sumaHTML({ mensual, promo, enPromo, beca: becaMonto, becaPct, co
         <span class="sc-etq">Matrícula</span><span class="sc-num">${numero(MATRICULA)}</span>
         <span class="sc-etq">1.ª mensualidad <small>(${dias} a la semana)</small></span><span class="sc-num"><i>+</i>${numero(mensual)}</span>
         ${promo ? `<span class="sc-etq sc-promo">${esc(promo.nombre)} <small>(${Number(promo.porcentaje)}% ${esc(enQue(promo))})</small></span><span class="sc-num sc-promo"><i>−</i>${numero(enPromo)}</span>` : ''}
-        ${becaMonto ? `<span class="sc-etq sc-promo">${esc(H.beca)} <small>(${Number(becaPct)}% en la primera mensualidad)</small></span><span class="sc-num sc-promo"><i>−</i>${numero(becaMonto)}</span>` : ''}
+        ${becaMonto ? `<span class="sc-etq sc-promo">${esc(H.beca)} <small>(${Number(becaPct)}% en la mensualidad)</small></span><span class="sc-num sc-promo"><i>−</i>${numero(becaMonto)}</span>` : ''}
         ${codigo ? `<span class="sc-etq sc-promo">${esc(codigo.nombre)} <small>(${Number(codigo.porcentaje)}% ${esc(enQue(codigo))})</small></span><span class="sc-num sc-promo"><i>−</i>${numero(enCodigo)}</span>` : ''}
         <span class="sc-raya"></span>
         <span class="sc-etq sc-total">Total</span><span class="sc-num sc-total">₡${numero(total)}</span>
@@ -79,7 +79,7 @@ export function sumaFamiliaHTML({ lista, total }) {
         ${fila('Matrícula', MATRICULA, i ? '+' : '')}
         ${fila('1.ª mensualidad', m.mensual)}
         ${m.promo ? fila(`${esc(m.promo.nombre)} <small>(${Number(m.promo.porcentaje)}% ${esc(enQue(m.promo))})</small>`, m.enPromo, '−', 'sc-promo') : ''}
-        ${m.beca ? fila(`${esc(H.beca)} <small>(${Number(m.becaPct)}% en la primera mensualidad)</small>`, m.beca, '−', 'sc-promo') : ''}
+        ${m.beca ? fila(`${esc(H.beca)} <small>(${Number(m.becaPct)}% en la mensualidad)</small>`, m.beca, '−', 'sc-promo') : ''}
         ${m.codigo ? fila(`${esc(m.codigo.nombre)} <small>(${Number(m.codigo.porcentaje)}% ${esc(enQue(m.codigo))})</small>`, m.enCodigo, '−', 'sc-promo') : ''}`).join('')}
         <span class="sc-raya"></span>
         <span class="sc-etq sc-total">Total</span><span class="sc-num sc-total">₡${numero(total)}</span>

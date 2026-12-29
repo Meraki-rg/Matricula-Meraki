@@ -344,12 +344,12 @@ export const CONTENIDO = {
     // varias hermanas en una sola matrícula ({pct}: el porcentaje de la beca, que se cambia en el panel de la academia)
     hermanas: {
       otra: 'Matricular a otra atleta',
-      otraTexto: 'Hasta {max} en total, sin repetir los datos de la familia y con la beca de hermanas ({pct}% en la primera mensualidad).',
+      otraTexto: 'Hasta {max} en total, sin repetir los datos de la familia y con la beca de hermanas ({pct}% en todas las mensualidades).',
       otraSinBeca: 'Hasta {max} en total, sin repetir los datos de la familia.',
       // la pantalla que pregunta si va a matricular a otra (con una sola atleta)
       pregunta: '¿Va a matricular a otra atleta?',
       preguntaTexto: 'Ya quedaron los datos de {nombre}. Si tiene otra hija, matricúlela de una vez: es un solo pago y no se repiten los datos de la familia.',
-      preguntaBeca: 'Además se le aplica la beca de hermanas: {pct}% en la primera mensualidad.',
+      preguntaBeca: 'Además se le aplica la beca de hermanas: {pct}% en todas las mensualidades.',
       yaPago: 'Ya adjuntó el comprobante de este monto. Para matricular a otra atleta, termine esta matrícula y haga otra.',
       si: ['Sí, a otra más', 'Solo le pedimos los datos de ella.'],
       no: ['No, solo a ella', 'Sigamos con lo que va a pagar.'],
@@ -365,7 +365,7 @@ export const CONTENIDO = {
       pagan: 'Al matricularlas paga',
       beca: 'Beca de hermanas',
       becaTitulo: '¡Qué lindo, vienen juntas!',
-      becaTexto: 'Beca de hermanas: {pct}% menos en la primera mensualidad. La academia la aprueba al revisar la matrícula.',
+      becaTexto: 'Beca de hermanas: {pct}% menos en todas las mensualidades. La academia la aprueba al revisar la matrícula.',
       alFinal: 'La beca de hermanas queda en proceso de aprobación: la academia la confirma al revisar la matrícula.',
       mismaCedula: 'Ese documento ya es de {nombre}. Revise el número.',
       sinCampo: 'En {grupo} no hay campo para todas las atletas que está matriculando. Escoja otro grupo.',

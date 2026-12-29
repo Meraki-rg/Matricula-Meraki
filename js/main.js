@@ -1,5 +1,6 @@
 import { initEventos } from './events/handlers.js';
 import { initRouter, render } from './router.js';
+import { initBorrador } from './services/borrador.js';
 import { cargarOcupacion } from './services/grupos.js';
 import { cargarPromocion } from './services/promocion.js';
 import { backendListo } from './services/supabase.js';
@@ -20,6 +21,7 @@ document.querySelector('.saltar').addEventListener('click', (e) => {
 });
 
 initEventos(document.getElementById('app'));
+initBorrador(); // antes de pintar: si quedó una matrícula a medias, sigue donde iba
 initRouter();
 
 // los cupos reales (cuántas van y el máximo de cada grupo) y la promoción de hoy; llegan después y se vuelve a pintar

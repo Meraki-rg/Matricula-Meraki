@@ -641,3 +641,15 @@ select { appearance: auto; }
 .privacidad dl { margin: 4px 0 0; }
 .privacidad dt { font-weight: 700; }
 .privacidad dd { margin: 2px 0 10px; }
+
+/* la matrícula que se recuperó después de que se cerró la página */
+.recuperado {
+  margin: 0 0 18px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--lima-claro);
+  color: var(--negro);
+  font-size: 15px;
+  line-height: 1.45;
+}
+.recuperado strong { display: block; margin-top: 6px; }

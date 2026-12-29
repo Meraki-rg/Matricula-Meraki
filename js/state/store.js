@@ -36,6 +36,10 @@ const inicial = () => ({
   /** Dirección de la última transición entre pasos: 'adelante' | 'atras'. */
   dir: 'adelante',
   celebrado: false,
+  /** El número de este envío (se pone al tocar «Terminar»): si se reintenta, la base no lo guarda dos veces. */
+  envio: null,
+  /** ¿Viene de un borrador? null, 'si' o 'pago' (ya había llegado a la pantalla de pago). */
+  recuperado: null,
 });
 
 export const state = inicial();
@@ -103,9 +107,9 @@ export function prepararMatricula({ sede = null, modalidad = null, grupo = null,
     (tipo && state.camino !== tipo) ||
     termino;
   if (!cambia) return;
-  const { datos, codigo } = termino ? { datos: {}, codigo: null } : state;
+  const { datos, codigo, envio, recuperado } = termino ? { datos: {}, codigo: null, envio: null, recuperado: null } : state;
   resetState();
-  Object.assign(state, { datos, codigo });
+  Object.assign(state, { datos, codigo, envio, recuperado });
   state.ruta = ruta;
   state.edad = edadElegida();
   if (sede) {
@@ -149,7 +153,7 @@ export const atletas = () => state.atletas.map((a, i) => (i === state.cual ? laD
 export const datosFamilia = () => Object.fromEntries(Object.entries(state.datos).filter(([k]) => !DE_LA_ATLETA.includes(k)));
 
 /** Pone una atleta en el asistente (los datos de la familia se quedan). */
-function poner(lista, i) {
+export function poner(lista, i) {
   const { datos, ...a } = lista[i];
   Object.assign(state, a, { atletas: lista, cual: i, datos: { ...datosFamilia(), ...datos } });
 }

@@ -1,6 +1,7 @@
 import { MAX_COMPROBANTE_MB } from '../config/constants.js';
 import { CONTENIDO } from '../data/contenido.js';
 import { guardarEdad } from '../services/eleccion.js';
+import { guardarBorrador, irALoQueFalta } from '../services/borrador.js';
 import { archivoComprobante, enviarMatricula, leerComprobante } from '../services/envio.js';
 import { cargarOcupacion, getGrupo, libres } from '../services/grupos.js';
 import { cargarPromocion, limpiarCodigo, validarCodigo } from '../services/promocion.js';
@@ -31,6 +32,7 @@ function irAPaso(paso, dir) {
   state.paso = paso;
   state.dir = dir;
   state.canje = false;
+  guardarBorrador();
   render();
   // antes de que pague, se confirman los descuentos de hoy (si ya adjuntó el comprobante, el monto no se mueve)
   const conMontos = () => ['cuenta', 'pago'].includes(pasoActual()) && !state.comprobante && !state.canje;
@@ -60,6 +62,8 @@ function revisarDatos() {
 
 /** ¿Hay campo para todas? (dos hermanas pueden ir al mismo grupo). Devuelve un mensaje de error, o null. */
 function revisarCampos() {
+  // ya tocó «Terminar»: puede que el campo ocupado sea el suyo. Lo decide la base de datos
+  if (state.envio) return null;
   const lista = atletas().map((a) => getGrupo(a.grupo)).filter(Boolean);
   const lleno = lista.find((g) => libres(g) < lista.filter((x) => x === g).length);
   if (!lleno) return null;
@@ -136,6 +140,8 @@ const acciones = {
   next() {
     const error = revisarPaso();
     if (error) return mostrarError(error);
+    // de un borrador recuperado: antes de la cuenta, lo que le falte a cualquiera de las atletas
+    if (['otra', 'resumen', 'cuenta'].includes(pasoActual()) && irALoQueFalta()) return irAPaso(state.paso, 'atras');
     irAPaso(state.paso + 1, 'adelante');
   },
   /** Tocar una bolita de la barra de pasos: hacia atrás siempre; hacia adelante, si el paso actual está bien. */
@@ -323,11 +329,13 @@ const acciones = {
       };
     });
     // a la academia (Supabase); quedan también en memoria (nada en el dispositivo) para la pantalla final
+    state.envio ??= crypto.randomUUID();
+    guardarBorrador();
     const texto = boton.innerHTML;
     boton.disabled = true;
     boton.textContent = CONTENIDO.formulario.enviando;
     try {
-      const enviada = await enviarMatricula(registros, state.comprobante, _trampa);
+      const enviada = await enviarMatricula(registros, state.comprobante, _trampa, state.envio);
       registros.forEach((r) => { r.enviada = enviada; });
     } catch (e) {
       if (['PR001', 'PR002'].includes(e.codigo)) {
@@ -341,7 +349,10 @@ const acciones = {
       }
       boton.disabled = false;
       boton.innerHTML = texto;
+      if (['PR005', '23505'].includes(e.codigo)) return mostrarError(CONTENIDO.formulario.yaRecibida);
+      if (e.codigo === 'PR004') return mostrarError(CONTENIDO.formulario.otrosPrecios);
       if (e.codigo === 'PR003') {
+        state.envio = null; // no se guardó
         // otra familia tomó el último campo mientras llenaba
         await cargarOcupacion();
         if (avisarSinCampo()) return;

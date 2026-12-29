@@ -234,10 +234,17 @@ export const CONTENIDO = {
         ['Qué le pedimos', 'Datos de contacto y documento de la persona encargada; datos de la atleta, incluida la información de salud que usted indique; y el comprobante de pago.'],
         ['Para qué', 'Para tramitar la matrícula y el pago, comunicarnos con la familia y cuidar a la atleta en los entrenamientos.'],
         ['Dónde se guardan', 'En servicios digitales que usa la academia (Supabase y Google Drive), que pueden tener sus servidores fuera de Costa Rica.'],
+        ['Mientras la llena', 'Para que no pierda lo que lleva si se cierra la página, una parte (nombres, correo y teléfonos) queda guardada en esta pestaña hasta que envíe la matrícula o la cierre. Documentos, fecha de nacimiento, dirección y salud no se guardan ahí.'],
         ['Fotos y videos', 'La autorización se le pregunta aparte, más adelante. Usted decide.'],
         ['Sus derechos', 'Puede pedir ver, corregir o eliminar sus datos y los de la atleta por WhatsApp al 7279-6033.'],
       ],
       nota: 'Sin los datos obligatorios no podemos completar la matrícula. Al continuar, usted acepta que los usemos como se explica aquí.',
+    },
+    // si la página se cerró a medias y se recuperó el borrador
+    recuperado: {
+      titulo: 'Recuperamos su matrícula.',
+      texto: 'Por seguridad no guardamos documentos, fecha de nacimiento, dirección ni salud: le pedimos solo eso otra vez.',
+      pago: 'Si ya hizo el SINPE, no pague de nuevo: al final adjunte ese mismo comprobante.',
     },
     reglamento: {
       titulo: 'Reglamento 2027',
@@ -456,6 +463,8 @@ export const CONTENIDO = {
       error: 'No se pudo abrir WhatsApp con el comprobante. Adjúntelo directamente en el chat de la academia.',
     },
     enviando: 'Enviando…',
+    yaRecibida: 'Ya habíamos recibido esta matrícula, pero con datos distintos a los de ahora. No la envíe ni pague otra vez: escríbanos por WhatsApp y la corregimos.',
+    otrosPrecios: 'Los precios o los horarios cambiaron. Recargue la página y revise el total. Si ya pagó, no pague de nuevo: escríbanos por WhatsApp.',
     noEnviada: 'No pudimos enviar la matrícula. Revise el internet y toque otra vez «Terminar matrícula»; si sigue sin salir, escríbanos por WhatsApp.',
   },
 

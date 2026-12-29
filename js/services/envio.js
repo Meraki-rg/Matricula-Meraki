@@ -88,9 +88,10 @@ function tipoDe(c) {
 /**
  * Manda la matrícula (o las de varias hermanas, con el mismo comprobante: llegan todas o ninguna). Devuelve true si llegó, null si todavía no hay backend configurado; si no se
  * pudo, lanza un error con un mensaje para la familia. Si el comprobante ya había subido en un
- * intento anterior, no lo vuelve a subir.
+ * intento anterior, no lo vuelve a subir. envio: el número de este envío, el mismo en cada reintento: si
+ * ya había quedado guardada (se cayó el internet antes de la respuesta), la base no la repite.
  */
-export async function enviarMatricula(registros, comprobante, trampa) {
+export async function enviarMatricula(registros, comprobante, trampa, envio) {
   if (!backendListo()) return null;
   if (trampa) return true; // un robot llenó el campo escondido: se hace como que salió
   // comprobante es null solo cuando no hay nada que pagar (un código que cubre todo)
@@ -103,6 +104,7 @@ export async function enviarMatricula(registros, comprobante, trampa) {
     comprobante.subido = nombre;
   }
   const matriculas = registros.map((r) => ({
+    envio,
     codigo_pago: r.codigoPago,
     sede: r.sede,
     modalidad: r.modalidad,

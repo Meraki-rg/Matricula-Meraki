@@ -22,13 +22,14 @@ export class ErrorApi extends Error {
  * Hace una petición a Supabase. token: el de la sesión (administración); sin token va como público.
  * Devuelve el JSON de la respuesta (o null si viene vacía).
  */
-export async function pedir(ruta, { metodo = 'GET', cuerpo, token, encabezados = {} } = {}) {
+export async function pedir(ruta, { metodo = 'GET', cuerpo, token, encabezados = {}, espera } = {}) {
   let r;
   try {
     r = await fetch(SUPABASE.url + ruta, {
       method: metodo,
       headers: { apikey: SUPABASE.llave, ...(token ? { Authorization: `Bearer ${token}` } : {}), ...encabezados },
       body: cuerpo,
+      signal: espera ? AbortSignal.timeout?.(espera) : undefined,
     });
   } catch {
     throw new ErrorApi('No hay conexión a internet.', 0, 'red');
@@ -45,9 +46,9 @@ export async function pedir(ruta, { metodo = 'GET', cuerpo, token, encabezados =
 
 const comoJson = { 'Content-Type': 'application/json' };
 
-/** Llama a una función de la base de datos (POST /rest/v1/rpc/…). */
+/** Llama a una función de la base de datos (POST /rest/v1/rpc/…). Si en 30 segundos no contesta, cuenta como sin internet. */
 export const rpc = (funcion, args = {}, token) =>
-  pedir(`/rest/v1/rpc/${funcion}`, { metodo: 'POST', cuerpo: JSON.stringify(args), token, encabezados: comoJson });
+  pedir(`/rest/v1/rpc/${funcion}`, { metodo: 'POST', cuerpo: JSON.stringify(args), token, encabezados: comoJson, espera: 30000 });
 
 /** Sube un archivo al almacenamiento (sin reemplazar si ya existe). */
 export const subirArchivo = (bucket, nombre, blob, token) =>

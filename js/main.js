@@ -4,14 +4,12 @@ import { ponerOcupacion } from './services/grupos.js';
 import { cargarPromocion } from './services/promocion.js';
 import { backendListo, rpc } from './services/supabase.js';
 import { initMovimiento } from './ui/movimiento.js';
-import { initStackTables } from './ui/stack-tables.js';
 import { initTipografia } from './ui/tipografia.js';
 import { initTelon } from './ui/telon.js';
 import { initToques } from './ui/toques.js';
 
 initMovimiento();
 initToques();
-initStackTables();
 initTelon(); // anota dónde se toca: el telón entre pantallas sale de ahí
 initTipografia(); // ¿ ¡ y tildes fuera de las letras de títulos (son DEMO y no las traen)
 
@@ -27,7 +25,7 @@ initRouter();
 // los cupos reales (cuántas ya se matricularon en cada grupo) y la promoción de hoy; llegan después y se vuelve a pintar
 if (backendListo()) {
   Promise.all([
-    rpc('ocupacion').then((lista) => { ponerOcupacion(lista); return true; }, () => false /* sin internet: quedan los cupos de este navegador */),
+    rpc('ocupacion').then((lista) => { ponerOcupacion(lista); return true; }, () => false /* sin internet: quedan los campos sin contar */),
     cargarPromocion(),
   ]).then((cambios) => {
     if (!cambios.includes(true)) return;

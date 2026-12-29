@@ -30,35 +30,19 @@ export function sedeElegida() {
   } catch { return null; }
 }
 
-// La edad (la menor del rango que tocó) y el día que escogió en esta visita. null = todas / cualquiera.
+// La edad (la menor del rango que tocó) que escogió en esta visita. null = todas.
 const CLAVE_EDAD = 'meraki-edad';
-const CLAVE_DIA = 'meraki-dia';
 const leer = (k) => { try { return sessionStorage.getItem(k); } catch { return null; } };
 const escribir = (k, v) => {
   try { if (v == null || v === '') sessionStorage.removeItem(k); else sessionStorage.setItem(k, String(v)); } catch { /* sin almacenamiento */ }
 };
 export const guardarEdad = (n) => escribir(CLAVE_EDAD, n);
 export const edadElegida = () => { const v = leer(CLAVE_EDAD); return v == null || v === '' ? null : Number(v); };
-export const guardarDia = (d) => escribir(CLAVE_DIA, d);
-export const diaElegido = () => leer(CLAVE_DIA) || null;
 
 // Competitiva: si la atleta es nueva ('nueva') o ya entrena con Meraki ('nivel'). null = no se sabe.
 const CLAVE_TIPO = 'meraki-tipo-atleta';
 export const guardarTipo = (t) => escribir(CLAVE_TIPO, ['nueva', 'nivel'].includes(t) ? t : null);
 export const tipoAtleta = () => { const v = leer(CLAVE_TIPO); return ['nueva', 'nivel'].includes(v) ? v : null; };
-
-// Los días que escogió para un grupo de "uno o ambos días" (competitiva), para llevarlos a la matrícula.
-const CLAVE_DIAS = 'meraki-dias-grupo';
-export function diasDeGrupo(grupo) {
-  try { return JSON.parse(sessionStorage.getItem(CLAVE_DIAS) || '{}')[grupo] ?? null; } catch { return null; }
-}
-export function guardarDiasDeGrupo(grupo, dias) {
-  try {
-    const todo = JSON.parse(sessionStorage.getItem(CLAVE_DIAS) || '{}');
-    todo[grupo] = dias;
-    sessionStorage.setItem(CLAVE_DIAS, JSON.stringify(todo));
-  } catch { /* sin almacenamiento */ }
-}
 
 /**
  * ¿Entró por «Es mi primera vez»? (el camino 'nuevo' que guarda components.js). En Competitiva no se le

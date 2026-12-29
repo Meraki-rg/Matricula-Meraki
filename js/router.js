@@ -1,7 +1,6 @@
 import { getModalidad, getSede } from './services/grupos.js';
 import { reducirMovimiento } from './ui/movimiento.js';
 import { revelar } from './ui/revelar.js';
-import { vistaCupos } from './views/cupos.js';
 import { vistaEdad, vistaEdadOk, vistaNivel, vistaNiveles } from './views/edad-dia.js';
 import { vistaElegida } from './views/elegida.js';
 import { vistaHorarios } from './views/horarios.js';
@@ -34,7 +33,6 @@ import { telon } from './ui/telon.js';
  *   #modalidad                    → escoger la modalidad (primer paso de quien ya es parte de Meraki)
  *   #modalidad/:id                → "¡Excelente elección!": guarda la modalidad escogida y guía al siguiente paso
  *   #matricula                    → matrícula desde cero
- *   #cupos                        → vista interna de cupos
  */
 const SUB_SEDE = {
   ubicacion: vistaUbicacion,
@@ -97,7 +95,6 @@ function resolver(hash = location.hash) {
   if (a === 'modalidades') return r(vistaModalidades);
   if (a === 'modalidad' && (!b || getModalidad(b))) return r(vistaElegida, null, b ?? null);
   if (a === 'matricula') return r(vistaMatricula);
-  if (a === 'cupos') return r(vistaCupos);
   return r(vistaInicio);
 }
 
@@ -324,7 +321,7 @@ async function navegar() {
 }
 
 /**
- * Vuelve a pintar la pantalla actual (usado por la matrícula y los cupos).
+ * Vuelve a pintar la pantalla actual (usado por la matrícula).
  * enfocar: selector del elemento que debe quedar con el foco; por defecto el título del paso,
  * y si es un cambio de paso, sube hasta la tarjeta cuando quedó arriba de la pantalla.
  */

@@ -1,4 +1,3 @@
-import { DIAS } from '../data/grupos.js';
 import { esc } from '../utils/format.js';
 import { img } from '../views/components.js';
 
@@ -54,21 +53,4 @@ export function columnasEdad(r, sel = null) {
           ${kikiHTML(k)}
         </button>`).join('')}
       </div>`;
-}
-
-/** Día de hoy en el formato de DIAS ('lun'…'sab'); null el domingo. */
-export const HOY = [null, 'lun', 'mar', 'mie', 'jue', 'vie', 'sab'][new Date().getDay()];
-
-export const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
-
-/** Las fechas de esta semana (de lunes a sábado; el domingo ya muestra la semana que viene). */
-export function semana() {
-  const hoy = new Date();
-  const lunes = new Date(hoy);
-  lunes.setDate(hoy.getDate() + (hoy.getDay() === 0 ? 1 : 1 - hoy.getDay()));
-  return Object.fromEntries(Object.keys(DIAS).map((id, i) => {
-    const f = new Date(lunes);
-    f.setDate(lunes.getDate() + i);
-    return [id, f];
-  }));
 }

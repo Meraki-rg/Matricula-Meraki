@@ -1,7 +1,7 @@
 # Matrículas en Supabase
 
 Las matrículas y los comprobantes del SINPE se guardan en el proyecto de Supabase **matricula-meraki**.
-La academia las ve, revisa y descarga en Excel desde la página de administración, que está en su propio repo (**Meraki-Admin**): https://yocxanychaves.github.io/Meraki-Admin/
+La academia las ve, revisa y descarga en Excel desde la página de administración, que está en su propio repo (**Meraki-Admin**): https://admin.meraki-rg.com/
 
 ## Cómo funciona
 
@@ -17,6 +17,7 @@ La academia las ve, revisa y descarga en Excel desde la página de administraci�
 - Las becas y ofertas con código se crean en el panel (**Promociones y becas → Con código**) y quedan en la tabla `codigos`. El público no la puede leer: solo pregunta por un código que ya tiene con `validar_codigo()`. Los descuentos no se suman (en la matrícula, y aparte en la mensualidad, queda el que más rebaja) y las anuladas devuelven el uso del código.
 - Solo cuando el total es ₡0 (un código que cubre todo) la matrícula entra sin comprobante.
 - Las anuladas no cuentan para los cupos.
+- En el panel (**Reiniciar**) una administradora puede borrar para siempre todas las matrículas o las de un grupo, con `borrar_matriculas()`. Un comprobante solo se puede borrar cuando ya no es de ninguna matrícula.
 - La llave que va en `js/config/constants.js` es la **publicable** (`sb_publishable_…`): está hecha para ir en la página. **Nunca** ponga ahí la llave secreta (`sb_secret_…` o `service_role`).
 - Todo el esquema está en `supabase/migrations/` (en orden).
 
@@ -45,7 +46,7 @@ Para quitarle el acceso: `delete from public.administradoras where user_id = (se
 ## Ajustes que se hacen una sola vez en el panel de Supabase
 
 - **Authentication → Sign In / Providers → Email:** desactivar **Allow new users to sign up** (las cuentas solo las crea la academia).
-- **Authentication → URL Configuration:** en **Site URL** poner `https://yocxanychaves.github.io/Meraki-Admin/`, y en **Redirect URLs** agregar esa misma dirección (y `http://localhost:5174/` para probar). Así los correos de invitación y de "olvidé mi contraseña" llegan a la página de administración.
+- **Authentication → URL Configuration:** en **Site URL** poner `https://admin.meraki-rg.com/`, y en **Redirect URLs** agregar esa misma dirección (y `http://localhost:5174/` para probar). Así los correos de invitación y de "olvidé mi contraseña" llegan a la página de administración.
 - Opcional: en **Authentication → Emails** se pueden traducir al español los correos de invitación y recuperación.
 
 ## Pasar el proyecto a la cuenta de la academia

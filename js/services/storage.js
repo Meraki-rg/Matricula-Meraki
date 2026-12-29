@@ -1,32 +1,22 @@
-import { STORAGE_KEY } from '../config/constants.js';
+/*
+ * Las matrículas que se enviaron en esta visita, para la pantalla final. Quedan solo en la memoria de la
+ * página: traen cédulas, salud y dirección de menores, así que nunca se guardan en el celular o la compu.
+ */
+const registros = [];
 
-// Persistencia de matrículas en localStorage (solo para la demo).
-let registros = [];
+// las primeras versiones sí las guardaban en el navegador: si quedó alguna, se borra
 try {
-  registros = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
-} catch { /* almacenamiento no disponible o corrupto */ }
-
-const guardar = () => {
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(registros));
-  } catch { /* sin espacio o modo privado */ }
-};
+  Object.keys(localStorage).filter((k) => k.startsWith('meraki-matriculas')).forEach((k) => localStorage.removeItem(k));
+} catch { /* sin almacenamiento */ }
 
 export const getRegistros = () => registros;
-export const ultimoRegistro = () => registros[registros.length - 1];
 
 /** Los de la última matrícula: uno, o uno por hermana si se matricularon juntas. */
 export const ultimosRegistros = () => {
-  const r = ultimoRegistro();
+  const r = registros.at(-1);
   return r?.lote ? registros.filter((x) => x.lote === r.lote) : [r];
 };
 
 export function agregarRegistro(registro) {
   registros.push(registro);
-  guardar();
-}
-
-export function borrarRegistros() {
-  registros = [];
-  guardar();
 }

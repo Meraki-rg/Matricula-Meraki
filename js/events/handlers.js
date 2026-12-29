@@ -4,11 +4,11 @@ import { guardarEdad } from '../services/eleccion.js';
 import { archivoComprobante, enviarMatricula, leerComprobante } from '../services/envio.js';
 import { getGrupo, libres } from '../services/grupos.js';
 import { cargarPromocion, limpiarCodigo, validarCodigo } from '../services/promocion.js';
-import { agregarRegistro, borrarRegistros, ultimosRegistros } from '../services/storage.js';
+import { agregarRegistro, ultimosRegistros } from '../services/storage.js';
 import { detalleDia } from '../views/steps/exito.js';
 import { abrirAtleta, agregarAtleta, atletas, confirmaNivel, datosFamilia, indicePaso, pasoActual, pasosActivos, ponerCodigo, quitarAtleta, state } from '../state/store.js';
 import { render } from '../router.js';
-import { ROLES, abrirRueda, avisoEdad, contacto, cuentaCompromisos, escogerLugar, escogerParte, familia, fechaHTML, MAX_WHATS, quienesWhats, formatoCedula, idsDoc, leerDatos, revisarEdad, validarDatos } from '../views/steps/datos.js';
+import { ROLES, abrirRueda, avisoEdad, cuentaCompromisos, escogerLugar, escogerParte, familia, fechaHTML, MAX_WHATS, quienesWhats, formatoCedula, idsDoc, leerDatos, revisarEdad, validarDatos } from '../views/steps/datos.js';
 import { reducirMovimiento } from '../ui/movimiento.js';
 import { codigoPago, codigoSinpe, cuadroComprobante } from '../views/steps/pago.js';
 import { diasQueViene, montosFamilia } from '../views/steps/su-grupo.js';
@@ -298,7 +298,6 @@ const acciones = {
         grupo: a.grupo,
         dias: diasQueViene(getGrupo(a.grupo), a.dias),
         ...datos,
-        ...contacto(datos),
         codigoPago: codigoPago({ sede: a.sede, grupo: a.grupo, nombre: a.datos.nombre }),
         codigoSinpe: codigoSinpe(),
         mensual,
@@ -310,7 +309,7 @@ const acciones = {
         fecha: new Date().toLocaleString('es-CR'),
       };
     });
-    // a la academia (Supabase); se guarda también en este navegador (sin el comprobante) para la pantalla final
+    // a la academia (Supabase); quedan también en memoria (nada en el dispositivo) para la pantalla final
     const texto = boton.innerHTML;
     boton.disabled = true;
     boton.textContent = CONTENIDO.formulario.enviando;
@@ -359,10 +358,6 @@ const acciones = {
       () => { boton.textContent = '¡Copiado!'; },
       () => { boton.textContent = 'Seleccione y copie el texto'; },
     );
-  },
-  borrar() {
-    borrarRegistros();
-    render();
   },
 };
 

@@ -5,7 +5,6 @@
 
 @media (min-width: 820px) {
   .ubicacion { grid-template-columns: 1fr 1.2fr; }
-  .foto-pendiente { grid-column: 1 / -1; }
 }
 
 .dir-card { position: relative; overflow: hidden; }
@@ -82,16 +81,6 @@
 
 .mapa-pin .ic { rotate: 45deg; width: 32px; height: 32px; }
 
-.foto-pendiente {
-  margin: 0;
-  min-height: 180px;
-  border-radius: var(--radio);
-  border: 2px dashed var(--line);
-  display: grid;
-  place-items: center;
-  color: var(--mute);
-  background: var(--blanco);
-}
 
 /* Quiz de modalidades */
 .quiz { margin-top: 32px; }

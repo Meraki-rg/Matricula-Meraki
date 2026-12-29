@@ -548,9 +548,3 @@ export function validarDatos(paso, d) {
   }
   return null;
 }
-
-/** Quien llena la matrícula y el teléfono del grupo de WhatsApp (el primero, para el mensaje y los cupos). */
-export function contacto(d) {
-  const r = quienesWhats(d)[0] || familia()[0];
-  return { enc: d.respNombre || d[r] || '', tel: d[`${r}Tel`] || '' };
-}

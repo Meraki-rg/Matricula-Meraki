@@ -24,7 +24,7 @@ export const filtrarGrupos = (sedeId, { modalidad, edad, dia, soloIngreso } = {}
 
 /*
  * Matrículas por grupo que ya están en la base de datos (las anuladas no cuentan). Mientras no
- * llegan (o si no hay backend), se cuentan las guardadas en este navegador.
+ * llegan (o si no hay backend), se cuentan las que se enviaron en esta visita.
  */
 let enLinea = null;
 export function ponerOcupacion(lista) {
@@ -58,9 +58,6 @@ export const horarioDeDias = (g, dias) => dias.map((d) => `${DIAS[d][1]} ${horaD
 
 /** "Lun y Mié · 3:00 – 4:00 pm" */
 export const horarioTexto = (g) => (g.tramos ? horaTexto(g) : `${diasTexto(g.dias, g.o)} · ${g.hora}`);
-
-/** "5–8", "12+" o null cuando va según nivel. */
-export const rangoTexto = (min, max) => (min == null ? null : max >= 99 ? `${min}+` : `${min}–${max}`);
 
 /** "5–8 años", "12 años o más", "Según nivel". */
 export const edadTexto = (g) =>

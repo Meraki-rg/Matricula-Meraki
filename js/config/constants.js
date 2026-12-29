@@ -4,15 +4,12 @@ export const MATRICULA = 12000;
 /**
  * El proyecto de Supabase donde se guardan las matrículas y los comprobantes (ver supabase/LEEME.md).
  * La llave es la "publicable": está hecha para ir en la página; lo que el público puede hacer lo
- * limitan las reglas de la base de datos. Si se dejan vacías, las matrículas solo quedan en este navegador.
+ * limitan las reglas de la base de datos. Si se dejan vacías, las matrículas no se guardan: la familia las manda por WhatsApp.
  */
 export const SUPABASE = {
   url: 'https://tedcfcvmqprtlqmxeuzq.supabase.co',
   llave: 'sb_publishable_TfXdGQjL7Zg2ETWIXrWdLg_z1IBYuS_',
 };
-
-/** Clave de localStorage donde se guardan las matrículas de prueba (v4: grupos 2027). */
-export const STORAGE_KEY = 'meraki-matriculas-demo-v4';
 
 /**
  * Pasos posibles del asistente de matrícula, en orden (icono: el dibujito de su bolita en la barra de pasos). Sede y modalidad se saltan si ya vienen escogidas;

@@ -37,11 +37,6 @@ export const vistaUbicacion = {
             </button>
           </section>
           <p class="mapa-nota" data-mapa-nota aria-live="polite" hidden></p>
-
-          <figure class="foto-pendiente" data-reveal style="--i:2">
-            <!-- TODO: texto real → foto de la sede (assets/img/sede-${s.id}.webp) -->
-            <span>${esc(U.foto)}</span>
-          </figure>
         </div>
       </div>`;
   },

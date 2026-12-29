@@ -12,10 +12,6 @@ export const CONTENIDO = {
   contacto: {
     // WhatsApp de la academia (del Canva), con código de país y sin espacios.
     whatsapp: '50672796033',
-    // TODO: enlace real de Instagram.
-    instagram: 'https://www.instagram.com/',
-    // TODO: enlace real de Facebook (o déjelo vacío para ocultarlo).
-    facebook: '',
   },
 
   inicio: {
@@ -83,7 +79,7 @@ export const CONTENIDO = {
 
   menuSede: {
     kicker: 'Meraki, sede',
-    texto: '¿Qué quiere ver?', // TODO
+    texto: '¿Qué quiere ver?',
     cambiar: 'Cambiar sede',
     ubicacion: { titulo: 'Ubicación', texto: 'Dirección, mapa y cómo llegar' },
     modalidades: { titulo: 'Modalidades', texto: 'Recreativa o competitiva' },
@@ -100,7 +96,6 @@ export const CONTENIDO = {
     buscando: 'Buscando dónde está…',
     sinUbicacion: 'No pudimos ver dónde está: le mostramos la sede en el mapa.',
     conRuta: 'La ruta desde donde está usted hasta la sede.',
-    foto: 'Foto de la sede pendiente', // TODO: foto de la fachada o del salón
     whatsapp: 'Escribir por WhatsApp',
   },
 
@@ -220,7 +215,7 @@ export const CONTENIDO = {
   },
 
   matricula: {
-    notaSinHoja: 'Por ahora las matrículas de prueba solo se guardan en este navegador.',
+    notaSinHoja: 'La matrícula en línea no está conectada: al final, envíenos el mensaje por WhatsApp.',
   },
 
   // Las preguntas de la matrícula (las del formulario de Google de la academia), una cosa por pantalla.

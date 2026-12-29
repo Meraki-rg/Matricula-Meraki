@@ -16,8 +16,6 @@ const P = {
   mapa: '<path d="M9 4 3.5 6v14L9 18l6 2 5.5-2V4L15 6 9 4ZM9 4v14M15 6v14"/>',
   auto: '<path d="M5 16V12l2-5h10l2 5v4M3.5 16h17M7 19.5a1.5 1.5 0 1 0 0-3M17 19.5a1.5 1.5 0 1 0 0-3"/><path d="M8 12h8"/>',
   whatsapp: '<path d="M4 20l1.3-4A8.5 8.5 0 1 1 8.4 19L4 20Z"/><path d="M9 8.5c0 3.5 3 6.5 6.5 6.5l1-1.6-2-1-1 .8a5 5 0 0 1-2.2-2.2l.8-1-1-2L9.5 8"/>',
-  instagram: '<rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17 7h.01"/>',
-  facebook: '<path d="M14 21v-7.5h2.5l.5-3h-3V8.8c0-.9.4-1.5 1.6-1.5H17V4.6A16 16 0 0 0 14.8 4.5c-2.3 0-3.8 1.4-3.8 3.9v2.1H8.5v3H11V21"/>',
   menu: '<rect x="4" y="4" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="2"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="2"/>',
   cerrar: '<path d="M6 6l12 12M18 6 6 18"/>',
   pausa: '<path d="M9 6v12M15 6v12"/>',

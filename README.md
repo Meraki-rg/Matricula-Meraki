@@ -16,7 +16,6 @@ Sitio de matrícula para las familias de la academia (sedes **Naranjo** y **San 
 | `#sede/:id/modalidades` · `#modalidades` | Recreativa vs Competitiva + mini test "¿No sabe cuál escoger?" |
 | `#sede/:id/matricula` | Matrícula con la sede ya escogida (pasos: modalidad → edad con Kiki → grupo → correo → reglamento → sus datos → su grupo (en Competitiva, «Su nivel») → atleta (nacionalidad y cédula, DIMEX o pasaporte; provincia, cantón y distrito, y la dirección exacta opcional) → más de ella (sangre, mano, centro educativo, salud) → familia → fotos → pago). Desde Horarios (`?grupo=…&dias=…`) se salta hasta «correo» |
 | `#matricula` | Matrícula completa, empezando por la sede |
-| `#cupos` | Vista interna de la academia: cupos y matrículas guardadas en este navegador |
 
 ## Dónde se cambia cada cosa
 
@@ -73,5 +72,5 @@ O con la extensión **Live Server** de VS Code (clic derecho en `index.html` →
 ## Notas
 
 - **Fuentes:** Mont Heavy, Mont ExtraLight y Eyeful son versiones *DEMO* y no traen tildes ni ¿ ¡. Para que no se note el cambio de letra, `js/ui/tipografia.js` quita el ¿ ¡ y las tildes solo en el texto que va con esas letras (la ñ se deja). Con la licencia completa se quita `initTipografia()` de `js/main.js`.
-- **Datos:** horarios y precios 2027 tomados de los Excel «MERAKI HORARIO N/SR 2027» de la academia; los cupos iniciales (`ocup` en `js/data/grupos.js`) todavía son de ejemplo y a eso se le suman las matrículas reales. Las matrículas y los comprobantes se guardan en **Supabase**: ver [`supabase/LEEME.md`](supabase/LEEME.md). La academia las ve y descarga en Excel desde una página aparte, en el repo **Meraki-Admin** (https://admin.meraki-rg.com/); esta página no tiene ningún enlace hacia esa. Si `SUPABASE` queda vacío, solo se guardan en el navegador (`localStorage`).
+- **Datos:** horarios y precios 2027 tomados de los Excel «MERAKI HORARIO N/SR 2027» de la academia; los ocupados salen de las matrículas reales; el máximo de cada grupo (`cupo` en `js/data/grupos.js`) en Naranjo todavía es de ejemplo. Las matrículas y los comprobantes se guardan en **Supabase**: ver [`supabase/LEEME.md`](supabase/LEEME.md). La academia las ve y descarga en Excel desde una página aparte, en el repo **Meraki-Admin** (https://admin.meraki-rg.com/); esta página no tiene ningún enlace hacia esa. En el dispositivo de la familia no se guarda ningún dato de la matrícula. Si `SUPABASE` queda vacío, la familia la manda por WhatsApp.
 - `recursos_meraki/` contiene los originales de marca (pesados); el sitio solo usa `assets/`.

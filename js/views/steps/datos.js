@@ -208,6 +208,13 @@ export function pasoCorreo() {
     ${campo('correo', F.correo.etiqueta, { tipo: 'email', extra: 'autocomplete="email" inputmode="email"' })}
     <!-- trampa para robots: las personas no la ven -->
     <div class="trampa" aria-hidden="true"><label>No llenar <input name="_trampa" tabindex="-1" autocomplete="off"></label></div>
+    <div class="privacidad">
+      <p>${esc(F.privacidad.corto)} ${esc(F.privacidad.nota)}</p>
+      <details>
+        <summary>${esc(F.privacidad.ver)}</summary>
+        <dl>${F.privacidad.puntos.map(([t, d]) => `<dt>${esc(t)}</dt><dd>${esc(d)}</dd>`).join('')}</dl>
+      </details>
+    </div>
     ${acciones('datos')}`;
 }
 

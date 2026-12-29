@@ -48,7 +48,7 @@ const entradas = (s) =>
 export const vistaNivel = {
   id: 'nivel',
   nivel: 2.8,
-  titulo: ({ sede }) => `Nivel · Sede ${getSede(sede).nombre}`,
+  titulo: ({ sede }) => `Nivel · Sede ${getSede(sede).nombre} · Info Meraki`,
   padre: () => ['#sedes?horarios=competitiva', 'Sedes'],
   entrar({ query }) { if (query.elegir) guardarModalidad('competitiva'); }, // escogida desde la hoja
   html({ sede }) {
@@ -109,7 +109,7 @@ export const vistaNivel = {
 export const vistaNiveles = {
   id: 'niveles',
   nivel: 2.9,
-  titulo: ({ sede }) => `Su nivel · Sede ${getSede(sede).nombre}`,
+  titulo: ({ sede }) => `Su nivel · Sede ${getSede(sede).nombre} · Info Meraki`,
   padre: ({ sede }) => [`#sede/${sede}/nivel?modalidad=competitiva`, 'Nivel'],
   entrar() { guardarTipo('nivel'); guardarEdad(null); },
   html({ sede }) {
@@ -142,7 +142,7 @@ export const vistaNiveles = {
 export const vistaEdad = {
   id: 'edad',
   nivel: 3,
-  titulo: ({ sede }) => `Edad · Sede ${getSede(sede).nombre}`,
+  titulo: ({ sede }) => `Edad · Sede ${getSede(sede).nombre} · Info Meraki`,
   padre: ({ sede, query }) => (comp(modDe(query)) && !esPrimeraVez() ? [`#sede/${sede}/nivel?modalidad=competitiva`, 'Nivel'] : [`#sede/${sede}`, `Sede ${getSede(sede).nombre}`]),
   entrar({ query }) {
     if (query.elegir && getModalidad(query.modalidad)) guardarModalidad(query.modalidad); // escogida desde la hoja
@@ -186,7 +186,7 @@ export const vistaEdad = {
 export const vistaEdadOk = {
   id: 'edad-ok',
   nivel: 3.5,
-  titulo: ({ sede }) => `Edad confirmada · Sede ${getSede(sede).nombre}`,
+  titulo: ({ sede }) => `Edad confirmada · Sede ${getSede(sede).nombre} · Info Meraki`,
   padre: ({ sede, query }) => [`#sede/${sede}/edad?${conMod(modDe(query))}`, 'Edad'],
   entrar({ query }) { guardarEdad(Number(query.e)); },
   html({ sede, query }) {

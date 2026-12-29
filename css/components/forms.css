@@ -633,3 +633,11 @@ select { appearance: auto; }
 .codigo-para .pastillas-ops { justify-content: center; }
 .codigo-pedir { display: grid; justify-items: center; gap: 10px; margin-top: 22px; padding-top: 18px; border-top: 1px dashed var(--line); text-align: center; }
 .codigo-pedir p { margin: 0; font-size: 15px; }
+
+/* El aviso de privacidad, en el paso del correo */
+.privacidad { margin-top: 18px; padding: 14px 16px; border-radius: var(--radio-sm); background: var(--lila-suave); font-size: 14px; }
+.privacidad p { margin: 0; }
+.privacidad summary { min-height: 44px; display: flex; align-items: center; color: var(--morado); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.privacidad dl { margin: 4px 0 0; }
+.privacidad dt { font-weight: 700; }
+.privacidad dd { margin: 2px 0 10px; }

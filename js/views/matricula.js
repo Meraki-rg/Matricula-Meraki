@@ -8,7 +8,7 @@ import { PASOS_VISTAS } from './steps/index.js';
 export const vistaMatricula = {
   id: 'matricula',
   nivel: ({ sede }) => (sede ? 3 : 1),
-  titulo: ({ sede }) => (sede ? `Matrícula · Sede ${getSede(sede).nombre}` : 'Matrícula · Meraki'),
+  titulo: ({ sede }) => (sede ? `Matrícula · Sede ${getSede(sede).nombre} · Info Meraki` : 'Matrícula · Info Meraki'),
   padre: ({ sede }) => (sede ? [`#sede/${sede}`, `Sede ${getSede(sede).nombre}`] : ['#inicio', 'Inicio']),
   entrar({ sede, query }) {
     reiniciarKiki();

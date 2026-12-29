@@ -13,7 +13,7 @@ const destino = (s, horarios) => {
 export const vistaSedes = {
   id: 'sedes',
   nivel: 1,
-  titulo: () => 'Escoger sede · Meraki',
+  titulo: () => 'Escoger sede · Info Meraki',
   padre: () => ['#inicio', 'Inicio'],
   html: ({ query = {} } = {}) => {
     const horarios = getModalidad(query.horarios) ? query.horarios : null;

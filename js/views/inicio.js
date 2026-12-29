@@ -158,7 +158,7 @@ function estallido(heroEl, punto) {
 export const vistaInicio = {
   id: 'inicio',
   nivel: 0,
-  titulo: () => 'Meraki · Academia de Gimnasia Rítmica',
+  titulo: () => 'Info Meraki · Academia de Gimnasia Rítmica',
   html: () => `<div class="inicio">${hero(tocaIntro())}</div>`,
 
   montar(root) {

@@ -256,7 +256,7 @@ function avisoEdadHTML(s) {
 export const vistaHorarios = {
   id: 'horarios',
   nivel: 3,
-  titulo: ({ sede }) => `Horarios · Sede ${getSede(sede).nombre}`,
+  titulo: ({ sede }) => `Horarios · Sede ${getSede(sede).nombre} · Info Meraki`,
   padre: ({ sede }) => [`#sede/${sede}`, `Sede ${getSede(sede).nombre}`],
   entrar({ query }) {
     if (query.elegir && getModalidad(query.modalidad)) guardarModalidad(query.modalidad); // "Cambiarme a…" desde la hoja

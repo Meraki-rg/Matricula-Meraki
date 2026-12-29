@@ -9,7 +9,7 @@ const U = CONTENIDO.ubicacion;
 export const vistaUbicacion = {
   id: 'ubicacion',
   nivel: 3,
-  titulo: ({ sede }) => `Ubicación · Sede ${getSede(sede).nombre}`,
+  titulo: ({ sede }) => `Ubicación · Sede ${getSede(sede).nombre} · Info Meraki`,
   padre: ({ sede }) => [`#sede/${sede}`, `Sede ${getSede(sede).nombre}`],
   html({ sede }) {
     const s = getSede(sede);

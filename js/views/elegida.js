@@ -27,7 +27,7 @@ const esNueva = () => caminoActual() !== 'equipo';
 export const vistaElegida = {
   id: 'elegida',
   nivel: ({ modalidad }) => (modalidad ? 2 : 1),
-  titulo: ({ modalidad }) => (modalidad ? `Su modalidad: ${getModalidad(modalidad).nombre} · Meraki` : 'Su modalidad · Meraki'),
+  titulo: ({ modalidad }) => (modalidad ? `Su modalidad: ${getModalidad(modalidad).nombre} · Info Meraki` : 'Su modalidad · Info Meraki'),
   padre: ({ modalidad }) => (modalidad && esNueva() ? [`#modalidades?ver=${modalidad}`, 'Modalidades'] : ['#inicio', 'Inicio']),
   entrar({ modalidad }) {
     if (!caminoActual()) guardarCamino('nuevo'); // escoger modalidad desde una ficha es el camino de "Es mi primera vez"

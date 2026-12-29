@@ -45,7 +45,7 @@ const deNina = (clave, n) => `
 export const vistaSedeMenu = {
   id: 'sede',
   nivel: 2,
-  titulo: ({ sede }) => `Sede ${getSede(sede).nombre} · Meraki`,
+  titulo: ({ sede }) => `Sede ${getSede(sede).nombre} · Info Meraki`,
   padre: () => ['#sedes', 'Sedes'],
   html({ sede }) {
     const s = getSede(sede);

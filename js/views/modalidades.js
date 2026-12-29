@@ -49,7 +49,7 @@ function quiz() {
 export const vistaModalidades = {
   id: 'modalidades',
   nivel: ({ sede }) => (sede ? 3 : 1),
-  titulo: ({ sede }) => (sede ? `Modalidades · Sede ${getSede(sede).nombre}` : 'Modalidades · Meraki'),
+  titulo: ({ sede }) => (sede ? `Modalidades · Sede ${getSede(sede).nombre} · Info Meraki` : 'Modalidades · Info Meraki'),
   padre: ({ sede }) => (sede ? [`#sede/${sede}`, `Sede ${getSede(sede).nombre}`] : ['#inicio', 'Inicio']),
   html({ sede }) {
     const s = sede ? getSede(sede) : null;

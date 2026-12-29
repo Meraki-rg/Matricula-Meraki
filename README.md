@@ -1,4 +1,4 @@
-# Meraki · Academia de Gimnasia Rítmica
+# Info Meraki · Academia de Gimnasia Rítmica
 
 Sitio de matrícula para las familias de la academia (sedes **Naranjo** y **San Ramón**). No es la página de marketing: es para quienes ya las conocen en persona o por redes. Reemplaza el link de Canva que hoy se envía por WhatsApp. Está pensado primero para el celular.
 

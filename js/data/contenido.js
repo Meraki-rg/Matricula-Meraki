@@ -225,6 +225,20 @@ export const CONTENIDO = {
       texto: 'Empecemos. Ahí le llega la información de la academia.',
       etiqueta: 'Correo electrónico',
     },
+    // el aviso de privacidad, donde se escribe el primer dato (borrador: lo tiene que revisar la academia)
+    privacidad: {
+      corto: 'Usamos sus datos y los de la atleta solo para la matrícula y su participación en la academia.',
+      ver: 'Aviso de privacidad',
+      puntos: [
+        ['Quién los recibe', 'La Academia de Gimnasia Rítmica Meraki. Solo los ve el personal autorizado de la academia.'],
+        ['Qué le pedimos', 'Datos de contacto y documento de la persona encargada; datos de la atleta, incluida la información de salud que usted indique; y el comprobante de pago.'],
+        ['Para qué', 'Para tramitar la matrícula y el pago, comunicarnos con la familia y cuidar a la atleta en los entrenamientos.'],
+        ['Dónde se guardan', 'En servicios digitales que usa la academia (Supabase y Google Drive), que pueden tener sus servidores fuera de Costa Rica.'],
+        ['Fotos y videos', 'La autorización se le pregunta aparte, más adelante. Usted decide.'],
+        ['Sus derechos', 'Puede pedir ver, corregir o eliminar sus datos y los de la atleta por WhatsApp al 7279-6033.'],
+      ],
+      nota: 'Sin los datos obligatorios no podemos completar la matrícula. Al continuar, usted acepta que los usemos como se explica aquí.',
+    },
     reglamento: {
       titulo: 'Reglamento 2027',
       texto: 'Antes de completar esta matrícula, es responsabilidad de quien la llena leer con atención el reglamento interno de la academia.',

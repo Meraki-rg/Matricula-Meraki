@@ -408,6 +408,8 @@ export const CONTENIDO = {
       nadaTexto: 'Su descuento cubre todo. Solo falta terminar la matrícula.',
       texto: 'Haga el SINPE Móvil y adjunte el comprobante para terminar la matrícula.',
       monto: 'Monto a pagar',
+      llenoSinPagar: 'No haga el SINPE todavía.',
+      llenoPagado: 'La matrícula no se envió. Si ya hizo el SINPE, no pague de nuevo: escríbanos por WhatsApp al 7279-6033 y le ayudamos.',
       promoCambio: 'Un descuento cambió o ya terminó mientras llenaba la matrícula: ahora el total es {total}. Si ya pagó otro monto, no pague de nuevo: escríbanos por WhatsApp.',
       sinpe: 'SINPE Móvil',
       aNombre: 'A nombre de',

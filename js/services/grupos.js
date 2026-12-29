@@ -3,6 +3,7 @@ import { MODALIDADES } from '../data/modalidades.js';
 import { SEDES } from '../data/sedes.js';
 import { crc } from '../utils/format.js';
 import { getRegistros } from './storage.js';
+import { backendListo, rpc } from './supabase.js';
 
 export const getGrupo = (id) => GRUPOS.find((g) => g.id === id);
 export const getSede = (id) => SEDES.find((s) => s.id === id);
@@ -27,8 +28,21 @@ export const filtrarGrupos = (sedeId, { modalidad, edad, dia, soloIngreso } = {}
  * llegan (o si no hay backend), se cuentan las que se enviaron en esta visita.
  */
 let enLinea = null;
-export function ponerOcupacion(lista) {
-  enLinea = Object.fromEntries(lista.map((f) => [f.grupo, f.ocupados]));
+
+/** Pide cuántas van y el máximo de cada grupo (se cambia en el panel). Devuelve true si cambió algo; sin internet, queda lo que había. */
+export async function cargarOcupacion() {
+  if (!backendListo()) return false;
+  const foto = () => JSON.stringify(GRUPOS.map((g) => [enLinea?.[g.id] ?? 0, g.cupo]));
+  const antes = foto();
+  try {
+    const lista = await rpc('ocupacion');
+    enLinea = Object.fromEntries(lista.map((f) => [f.grupo, f.ocupados]));
+    for (const f of lista) {
+      const g = getGrupo(f.grupo);
+      if (g && f.maximo != null) g.cupo = f.maximo;
+    }
+  } catch { return false; }
+  return foto() !== antes;
 }
 export function sumarOcupado(grupo) {
   if (enLinea) enLinea[grupo] = (enLinea[grupo] ?? 0) + 1;

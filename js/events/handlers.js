@@ -2,7 +2,7 @@ import { MAX_COMPROBANTE_MB } from '../config/constants.js';
 import { CONTENIDO } from '../data/contenido.js';
 import { guardarEdad } from '../services/eleccion.js';
 import { archivoComprobante, enviarMatricula, leerComprobante } from '../services/envio.js';
-import { getGrupo, libres } from '../services/grupos.js';
+import { cargarOcupacion, getGrupo, libres } from '../services/grupos.js';
 import { cargarPromocion, limpiarCodigo, validarCodigo } from '../services/promocion.js';
 import { agregarRegistro, ultimosRegistros } from '../services/storage.js';
 import { detalleDia } from '../views/steps/exito.js';
@@ -35,10 +35,14 @@ function irAPaso(paso, dir) {
   // antes de que pague, se confirman los descuentos de hoy (si ya adjuntó el comprobante, el monto no se mueve)
   const conMontos = () => ['cuenta', 'pago'].includes(pasoActual()) && !state.comprobante && !state.canje;
   if (conMontos()) {
-    cargarPromocion().then((cambio) => {
-      if (!cambio || !conMontos()) return;
-      state.dir = 'quieto';
-      render();
+    // y que todavía haya campo, para que nadie pague por un grupo lleno
+    Promise.all([cargarPromocion(), cargarOcupacion()]).then(([cambio]) => {
+      if (!conMontos()) return;
+      if (cambio) {
+        state.dir = 'quieto';
+        render();
+      }
+      avisarSinCampo();
     });
   }
 }
@@ -60,6 +64,15 @@ function revisarCampos() {
   const lleno = lista.find((g) => libres(g) < lista.filter((x) => x === g).length);
   if (!lleno) return null;
   return lista.length > 1 ? H.sinCampo.replace('{grupo}', lleno.nombre) : 'Este grupo se llenó. Vuelva atrás y escoja otro.';
+}
+
+/** En la cuenta o el pago: si el grupo se llenó, se lo dice y baja hasta el mensaje. Devuelve true si no hay campo. */
+function avisarSinCampo() {
+  const error = revisarCampos();
+  if (!error || !document.getElementById('err')) return false;
+  mostrarError(`${error} ${state.comprobante ? P.llenoPagado : P.llenoSinPagar}`);
+  document.getElementById('err').scrollIntoView({ block: 'center' });
+  return true;
 }
 
 /** Los códigos canjeados que ya no sirven (se apagaron, vencieron o alguien usó el último) se quitan. */
@@ -90,6 +103,7 @@ function revisarPaso() {
   if (paso === 'edad' && state.edad == null) return 'Escoja la edad.';
   if (paso === 'grupo') return state.grupo ? revisarCampos() : 'Escoja el grupo.';
   if (paso === 'su-grupo' && !diasQueViene().length) return 'Marque al menos un día.';
+  if (paso === 'cuenta') return revisarCampos();
   return null;
 }
 
@@ -278,8 +292,7 @@ const acciones = {
   },
 
   async fin(boton) {
-    const sinCampo = revisarCampos();
-    if (sinCampo) return mostrarError(sinCampo);
+    if (avisarSinCampo()) return;
     if (!state.comprobante && montosFamilia().total > 0) return mostrarError('Adjunte el comprobante del SINPE.');
     if (boton.disabled) return;
     const { _trampa, ...deLaFamilia } = datosFamilia();
@@ -328,6 +341,11 @@ const acciones = {
       }
       boton.disabled = false;
       boton.innerHTML = texto;
+      if (e.codigo === 'PR003') {
+        // otra familia tomó el último campo mientras llenaba
+        await cargarOcupacion();
+        if (avisarSinCampo()) return;
+      }
       return mostrarError(`${CONTENIDO.formulario.noEnviada} ${e.estado === 0 ? '' : `(${e.message})`}`.trim());
     }
     registros.forEach(agregarRegistro);

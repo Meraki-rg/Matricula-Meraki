@@ -46,7 +46,7 @@ function ficha(g, dias, s, r, n) {
   const color = k < 0 ? '#8A68B8' : colorEdad(r, k);
   const abre = abierto(g);
   const quedan = libres(g);
-  const pct = Math.min(100, Math.round((ocupados(g) / g.cupo) * 100));
+  const pct = g.cupo ? Math.min(100, Math.round((ocupados(g) / g.cupo) * 100)) : 100;
   const opcion = escogeDias(g);
   const id = `fc-${g.id}-${dias.join('-')}`;
   const veces = dias.length === 1 ? '1 día a la semana' : `${dias.length} días a la semana`;

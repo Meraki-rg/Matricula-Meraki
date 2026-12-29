@@ -12,7 +12,7 @@ const tarjetas = (grupos) => grupos.flatMap((g) => opcionesDias(g).map((dias) =>
 
 function tarjetaGrupo(g, dias = g.dias) {
   const quedan = libres(g);
-  const pct = Math.min(100, Math.round((ocupados(g) / g.cupo) * 100));
+  const pct = g.cupo ? Math.min(100, Math.round((ocupados(g) / g.cupo) * 100)) : 100;
   const op = escogeDias(g);
   const sel = state.grupo === g.id && (!op || String(state.dias) === String(dias));
   const cuales = dias.length === 1 ? `Solo ${DIAS[dias[0]][2].toLowerCase()}` : nombresDeDias(dias);

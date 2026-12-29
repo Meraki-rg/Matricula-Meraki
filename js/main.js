@@ -1,8 +1,8 @@
 import { initEventos } from './events/handlers.js';
 import { initRouter, render } from './router.js';
-import { ponerOcupacion } from './services/grupos.js';
+import { cargarOcupacion } from './services/grupos.js';
 import { cargarPromocion } from './services/promocion.js';
-import { backendListo, rpc } from './services/supabase.js';
+import { backendListo } from './services/supabase.js';
 import { initMovimiento } from './ui/movimiento.js';
 import { initTipografia } from './ui/tipografia.js';
 import { initTelon } from './ui/telon.js';
@@ -22,10 +22,10 @@ document.querySelector('.saltar').addEventListener('click', (e) => {
 initEventos(document.getElementById('app'));
 initRouter();
 
-// los cupos reales (cuántas ya se matricularon en cada grupo) y la promoción de hoy; llegan después y se vuelve a pintar
+// los cupos reales (cuántas van y el máximo de cada grupo) y la promoción de hoy; llegan después y se vuelve a pintar
 if (backendListo()) {
   Promise.all([
-    rpc('ocupacion').then((lista) => { ponerOcupacion(lista); return true; }, () => false /* sin internet: quedan los campos sin contar */),
+    cargarOcupacion(),
     cargarPromocion(),
   ]).then((cambios) => {
     if (!cambios.includes(true)) return;

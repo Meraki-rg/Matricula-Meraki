@@ -166,4 +166,4 @@ export const acciones = (accion, habilitado = true, etiqueta = 'Continuar') => {
     </div>`;
 };
 
-export const nota = () => `<p class="note">${esc(backendListo() ? CONTENIDO.matricula.nota : CONTENIDO.matricula.notaSinHoja)}</p>`;
+export const nota = () => (backendListo() ? '' : `<p class="note">${esc(CONTENIDO.matricula.notaSinHoja)}</p>`);

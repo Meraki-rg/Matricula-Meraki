@@ -220,8 +220,7 @@ export const CONTENIDO = {
   },
 
   matricula: {
-    nota: 'Horarios y precios 2027.',
-    notaSinHoja: 'Horarios y precios 2027. Por ahora las matrículas de prueba solo se guardan en este navegador.',
+    notaSinHoja: 'Por ahora las matrículas de prueba solo se guardan en este navegador.',
   },
 
   // Las preguntas de la matrícula (las del formulario de Google de la academia), una cosa por pantalla.
@@ -276,9 +275,10 @@ export const CONTENIDO = {
       texto: 'Revise que sea el grupo que quiere. Si no, vuelva a Horarios y escoja otro.',
       cambiar: 'Escoger otro grupo',
       dia: 'Día de clase',
-      // en Competitiva: los días no se escogen al matricular (cada atleta cumple sus horas por semana)
+      // en Competitiva: textoNivelDias si el nivel deja escoger días (Nivel 1: salen solo los escogidos); si no, textoNivel (salen todos)
       tituloNivel: 'Su nivel',
       textoNivel: 'Revise que sea su nivel. Estos son todos los días y horas en que su nivel tiene clases: no tiene que escoger días ahora, las horas por semana se coordinan con la entrenadora.',
+      textoNivelDias: 'Revise que sea su nivel, con los días que escogió. Si no, vuelva y escoja otra opción.',
       cambiarNivel: 'Escoger otro nivel',
     },
     atleta: {

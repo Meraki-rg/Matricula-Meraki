@@ -14,7 +14,6 @@ const H = CONTENIDO.formulario.hermanas;
 
 
 /** Los días a los que viene: los de la opción que escogió (si el grupo deja escoger) o todos los del grupo. */
-// (para el precio; en Competitiva la ficha muestra siempre todos los días del nivel)
 export function diasQueViene(g = getGrupo(state.grupo), dias = state.dias) {
   if (!g) return [];
   if (!escogeDias(g) || !dias?.length) return g.dias;
@@ -124,7 +123,7 @@ export function pasoSuGrupo() {
     : state.fijos.grupo
     ? `<a class="link" href="#sede/${s.id}/horarios?modalidad=${m.id}">${esc(S.cambiar)}</a>`
     : '';
-  const fichas = (comp ? g.dias : vienen).map((d, k) => {
+  const fichas = vienen.map((d, k) => {
     return `
       <article class="sg-ficha tono-${m.color}" style="--k:${k}">
         <header class="sg-dia">
@@ -142,7 +141,7 @@ export function pasoSuGrupo() {
   }).join('');
   return `
     <h2 tabindex="-1">${esc(comp ? S.tituloNivel : S.titulo)}</h2>
-    <p class="lead">${esc(comp ? S.textoNivel : S.texto)} ${cambiar}</p>
+    <p class="lead">${esc(!comp ? S.texto : escogeDias(g) ? S.textoNivelDias : S.textoNivel)} ${cambiar}</p>
     <div class="sg-fichas">${fichas}</div>
     ${m.nota ? `<p class="sg-nota">${icono('trofeo')} <span>${esc(m.nota)}</span></p>` : ''}
     ${sumaHTML(pagos)}

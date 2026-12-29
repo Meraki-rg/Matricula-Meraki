@@ -711,7 +711,7 @@ html:has(.hoja[open]) { overflow: hidden; }
 .tr-pie { fill: var(--morado); }
 
 /* ── Recreativa: la cinta ──
-   .cinta-ico da las vueltas (al tocarla y en «Elige tu camino»); .ci-todo se mece desde el mango;
+   .cinta-ico da las vueltas (al tocarla); .ci-todo se mece desde el mango;
    el listón ondea desde la punta del palito; un brillo de satín le pasa por encima; chispitas alrededor. */
 .cinta-ico { position: absolute; inset: 0; transform-origin: 50% 50%; }
 .ci-todo {
@@ -865,26 +865,8 @@ html:has(.hoja[open]) { overflow: hidden; }
 /* tablet: «Elige tu camino» un poco más grande, para que no se vea perdido en tanta pantalla */
 @media (min-width: 761px) { .caminos { max-width: 600px; margin-bottom: 104px; } }
 
-/* ── «Elige tu camino»: un solo ritmo para los dos dibujos (6,6 s, en bucle) ──
-   La cinta gira sobre su eje (1,4 s) · termina y pasa 1 s · el trofeo gira y brilla (1,2 s) ·
-   3 s sin vueltas (solo se mecen y brillan) y vuelve a empezar. Sin brinquitos ni letras que se hunden, para que no se crucen. */
+/* ── «Elige tu camino»: los dibujos se mueven igual que en «¿Cuál es su modalidad?» (quien ya es de Meraki):
+   la cinta se mece y ondea, el trofeo flota y brilla. Sin brinquitos ni letras que se hunden ── */
 .motion .caminos.listos .camino,
 .motion .caminos.listos .camino::after,
 .motion .caminos.listos .manta i { animation: none; }
-.motion .caminos.listos .cinta-ico { animation: cinta-turno 6.6s ease-in-out infinite; }
-.motion .caminos.listos .trofeo { animation: trofeo-turno 6.6s ease-in-out infinite; }
-.motion .caminos.listos .trofeo .tr-estrella { animation: estrella-turno 6.6s ease-in-out infinite; }
-@keyframes cinta-turno {
-  /* 0–1,4 s */
-  0% { transform: perspective(300px) translateY(0) rotateY(0deg) scale(1); }
-  10.6% { transform: perspective(300px) translateY(-10%) rotateY(180deg) scale(1.08); }
-  21.2%, 100% { transform: perspective(300px) translateY(0) rotateY(360deg) scale(1); }
-}
-@keyframes trofeo-turno {
-  /* 2,4–3,6 s */
-  0%, 36.4% { transform: perspective(300px) translateY(0) rotateY(0deg) scale(1); }
-  43% { transform: perspective(300px) translateY(-10%) rotateY(180deg) scale(1.08); }
-  50.5% { transform: perspective(300px) translateY(0) rotateY(360deg) scale(.96); }
-  54.5%, 100% { transform: perspective(300px) translateY(0) rotateY(360deg) scale(1); }
-}
-@keyframes estrella-turno { 0%, 48%, 60%, 100% { scale: 1; } 53% { scale: 1.45; } 57% { scale: .92; } }
